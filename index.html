@@ -74,7 +74,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- v2 Modern Glassmorphic Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=449" />
+  <link rel="stylesheet" href="style.css?v=450" />
 
   <!-- Google AdSense Library (Ready for approval) -->
   <meta name="google-adsense-account" content="ca-pub-6927010746708408" />
@@ -1387,6 +1387,23 @@
       </div>
     </div>
 
+    <!-- Reusable Profile Picker Modal (Avatar / Mood / Languages / Interests) -->
+    <div class="v2-modal-overlay hidden" id="v2-profile-picker-modal" style="z-index: 1000010;" onclick="closeProfilePickerModal(event)">
+      <div class="v2-modal-card v2-profile-picker-card" onclick="event.stopPropagation()">
+        <div class="v2-modal-header">
+          <div>
+            <h3 id="v2-profile-picker-title" style="margin: 0;">Edit Profile</h3>
+            <div id="v2-profile-picker-sub" class="v2-profile-sub" style="margin-top: 2px;"></div>
+          </div>
+          <button class="v2-close-btn" onclick="closeProfilePickerModal()">&times;</button>
+        </div>
+        <div class="v2-modal-body" id="v2-profile-picker-body" style="max-height: 62vh; overflow-y: auto;"></div>
+        <div style="padding: 10px 16px 14px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: flex-end;">
+          <button type="button" class="v2-btn-save-nick" style="width: 100%;" onclick="closeProfilePickerModal()">Done</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Hardware Media Permissions Guidance Modal (PWA & Mobile Aware) -->
     <div class="v2-modal-overlay hidden" id="v2-permission-modal" onclick="closePermissionModal(event)">
       <div class="v2-modal-card v2-perm-card" onclick="event.stopPropagation()">
@@ -1444,44 +1461,56 @@
             </div>
           </div>
 
-          <!-- Card 1B: My Avatar, Mood & Interests (Zero-PII Predefined Chips) -->
+          <!-- Card 1B: My Avatar, Mood & Interests (Compact Summary Rows) -->
           <div class="v2-settings-group" id="v2-settings-profile-card">
             <div class="v2-settings-group-title" style="justify-content: space-between;">
               <span><i class="fa-solid fa-sparkles text-cyan-400"></i> My Avatar, Mood &amp; Interests</span>
               <span id="v2-profile-save-status" class="v2-profile-save-status hidden"><i class="fa-solid fa-check"></i> Saved</span>
             </div>
-            <p class="v2-settings-desc">Shown on your chat bubble &amp; Profile Card:</p>
-
-            <div class="v2-profile-editor-block">
-              <div class="v2-avatar-editor-header">
-                <div class="v2-avatar-editor-title-row">
-                  <span id="v2-editor-avatar-preview" class="v2-avatar-preview-circle">S</span>
+            <div class="v2-profile-summary-list">
+              <div class="v2-profile-summary-row" onclick="openProfilePickerModal('avatar')">
+                <div class="v2-summary-left">
+                  <span id="v2-summary-avatar-preview" class="v2-avatar-preview-circle sm">S</span>
                   <div>
-                    <div class="v2-profile-editor-lbl" style="margin-bottom: 1px;">Avatar Icon</div>
-                    <div class="v2-profile-sub">Pick an emoji or use your first letter</div>
+                    <div class="v2-summary-lbl">Avatar Icon</div>
+                    <div id="v2-summary-avatar-text" class="v2-summary-val">First Letter</div>
                   </div>
                 </div>
-                <button type="button" id="v2-btn-avatar-reset" class="v2-avatar-reset-btn" onclick="selectProfileAvatarEmoji(null)">
-                  <i class="fa-solid fa-rotate-left"></i> Reset
-                </button>
+                <button type="button" class="v2-summary-pencil-btn" aria-label="Edit Avatar"><i class="fa-solid fa-pen"></i></button>
               </div>
-              <div id="v2-editor-avatar-tabs" class="v2-avatar-cat-tabs"></div>
-              <div id="v2-editor-avatar-grid" class="v2-avatar-emoji-grid"></div>
-            </div>
 
-            <div class="v2-profile-editor-block">
-              <div class="v2-profile-editor-lbl">Current Mood <span class="v2-profile-sub">(Displayed below your name)</span></div>
-              <div id="v2-editor-mood-chips" class="v2-editor-chips-wrap"></div>
-            </div>
+              <div class="v2-profile-summary-row" onclick="openProfilePickerModal('mood')">
+                <div class="v2-summary-left">
+                  <span class="v2-summary-ico"><i class="fa-regular fa-face-smile"></i></span>
+                  <div>
+                    <div class="v2-summary-lbl">Current Mood</div>
+                    <div id="v2-summary-mood-text" class="v2-summary-val">😎 Chilling</div>
+                  </div>
+                </div>
+                <button type="button" class="v2-summary-pencil-btn" aria-label="Edit Mood"><i class="fa-solid fa-pen"></i></button>
+              </div>
 
-            <div class="v2-profile-editor-block">
-              <div class="v2-profile-editor-lbl">Languages <span class="v2-profile-sub">(Select up to 3)</span></div>
-              <div id="v2-editor-lang-chips" class="v2-editor-chips-wrap"></div>
-            </div>
+              <div class="v2-profile-summary-row" onclick="openProfilePickerModal('languages')">
+                <div class="v2-summary-left">
+                  <span class="v2-summary-ico"><i class="fa-solid fa-language"></i></span>
+                  <div>
+                    <div class="v2-summary-lbl">Languages</div>
+                    <div id="v2-summary-langs-text" class="v2-summary-val">English</div>
+                  </div>
+                </div>
+                <button type="button" class="v2-summary-pencil-btn" aria-label="Edit Languages"><i class="fa-solid fa-pen"></i></button>
+              </div>
 
-            <div class="v2-profile-editor-block">
-              <div class="v2-profile-editor-lbl">Interests <span class="v2-profile-sub">(Select up to 5)</span></div>
-              <div id="v2-editor-interest-chips" class="v2-editor-chips-wrap"></div>
+              <div class="v2-profile-summary-row" onclick="openProfilePickerModal('interests')">
+                <div class="v2-summary-left">
+                  <span class="v2-summary-ico"><i class="fa-solid fa-heart"></i></span>
+                  <div>
+                    <div class="v2-summary-lbl">Interests</div>
+                    <div id="v2-summary-interests-text" class="v2-summary-val">🎬 Movies, 🎵 Music</div>
+                  </div>
+                </div>
+                <button type="button" class="v2-summary-pencil-btn" aria-label="Edit Interests"><i class="fa-solid fa-pen"></i></button>
+              </div>
             </div>
           </div>
 
@@ -1743,8 +1772,8 @@
     <script src="ad_mediation_config.js?v=351" defer></script>
     <script src="socket.io.min.js?v=301"></script>
     <script src="bad_words_config.js?v=386" defer></script>
-    <script src="ludo_game.js?v=449" defer></script>
-    <script src="app.js?v=449" defer></script>
+    <script src="ludo_game.js?v=450" defer></script>
+    <script src="app.js?v=450" defer></script>
 </body>
 
 </html>

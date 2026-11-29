@@ -519,7 +519,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v449";
+const APP_CLIENT_VERSION = "v450";
 let clientSessionDeployId = null;
 let isAppShellReloading = false;
 let pendingAppShellReload = false;
@@ -14158,56 +14158,107 @@ function getCrownIconHtml(tier) {
   return `<i class="fa-solid fa-crown v2-msg-crown tier-${tier}" title="${meta.label}"></i>`;
 }
 
+let activeProfilePickerMode = null;
+
+function openProfilePickerModal(mode) {
+  activeProfilePickerMode = mode;
+  const modal = document.getElementById("v2-profile-picker-modal");
+  if (!modal) return;
+  renderProfilePickerModalBody();
+  modal.classList.remove("hidden");
+}
+
+function closeProfilePickerModal(event) {
+  if (event && event.target && event.currentTarget && event.target !== event.currentTarget) return;
+  activeProfilePickerMode = null;
+  const modal = document.getElementById("v2-profile-picker-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function renderProfilePickerModalBody() {
+  if (!activeProfilePickerMode) return;
+  const titleEl = document.getElementById("v2-profile-picker-title");
+  const subEl = document.getElementById("v2-profile-picker-sub");
+  const bodyEl = document.getElementById("v2-profile-picker-body");
+  if (!bodyEl) return;
+
+  const prof = getSavedUserProfile();
+  const firstChar = ((typeof currentNickname === "string" && currentNickname) ? currentNickname : "S").trim().charAt(0).toUpperCase() || "S";
+
+  if (activeProfilePickerMode === "avatar") {
+    if (titleEl) titleEl.textContent = "Choose Avatar Icon";
+    if (subEl) subEl.textContent = "Pick an emoji or reset to your first letter";
+    const activeCat = PROFILE_AVATAR_CATEGORIES.find(c => c.key === activeAvatarCategoryKey) || PROFILE_AVATAR_CATEGORIES[0];
+    const tabsHtml = PROFILE_AVATAR_CATEGORIES.map(cat =>
+      `<button type="button" class="v2-avatar-cat-tab ${cat.key === activeAvatarCategoryKey ? "active" : ""}" onclick="selectProfileAvatarCategory('${cat.key}')">${escapeHtml(cat.label)}</button>`
+    ).join("");
+    const gridHtml = activeCat.emojis.map(em =>
+      `<button type="button" class="v2-avatar-emoji-btn ${prof.avatarEmoji === em ? "active" : ""}" onclick="selectProfileAvatarEmoji('${em}')">${em}</button>`
+    ).join("");
+    bodyEl.innerHTML = `
+      <div class="v2-avatar-editor-header">
+        <div class="v2-avatar-editor-title-row">
+          <span class="v2-avatar-preview-circle ${prof.avatarEmoji ? "is-emoji" : ""}">${escapeHtml(prof.avatarEmoji || firstChar)}</span>
+          <div class="v2-profile-sub">${prof.avatarEmoji ? "Emoji Avatar Active" : "Using First Letter"}</div>
+        </div>
+        <button type="button" class="v2-avatar-reset-btn" ${!prof.avatarEmoji ? 'disabled style="opacity:0.45;"' : ""} onclick="selectProfileAvatarEmoji(null)">
+          <i class="fa-solid fa-rotate-left"></i> Reset
+        </button>
+      </div>
+      <div class="v2-avatar-cat-tabs">${tabsHtml}</div>
+      <div class="v2-avatar-emoji-grid">${gridHtml}</div>
+    `;
+  } else if (activeProfilePickerMode === "mood") {
+    if (titleEl) titleEl.textContent = "Current Mood";
+    if (subEl) subEl.textContent = "Displayed on your Group Chat bubble (tap again to clear)";
+    bodyEl.innerHTML = `<div class="v2-editor-chips-wrap">${PROFILE_MOOD_OPTIONS.map(m =>
+      `<button type="button" class="v2-editor-chip ${prof.mood === m.key ? "active" : ""}" onclick="toggleProfileMood('${m.key}')">${escapeHtml(m.label)}</button>`
+    ).join("")}</div>`;
+  } else if (activeProfilePickerMode === "languages") {
+    if (titleEl) titleEl.textContent = "Languages Spoken";
+    if (subEl) subEl.textContent = `Select up to 3 (${prof.languages.length}/3 selected)`;
+    bodyEl.innerHTML = `<div class="v2-editor-chips-wrap">${PROFILE_LANGUAGE_OPTIONS.map(l =>
+      `<button type="button" class="v2-editor-chip ${prof.languages.includes(l) ? "active" : ""}" onclick="toggleProfileLanguage('${escapeHtml(l)}')">${escapeHtml(l)}</button>`
+    ).join("")}</div>`;
+  } else if (activeProfilePickerMode === "interests") {
+    if (titleEl) titleEl.textContent = "Interests";
+    if (subEl) subEl.textContent = `Select up to 5 (${prof.interests.length}/5 selected)`;
+    bodyEl.innerHTML = `<div class="v2-editor-chips-wrap">${PROFILE_INTEREST_OPTIONS.map(i =>
+      `<button type="button" class="v2-editor-chip ${prof.interests.includes(i) ? "active" : ""}" onclick="toggleProfileInterest('${escapeHtml(i)}')">${escapeHtml(i)}</button>`
+    ).join("")}</div>`;
+  }
+}
+
 function renderProfileEditorChips() {
   const prof = getSavedUserProfile();
-  const avatarPreviewEl = document.getElementById("v2-editor-avatar-preview");
-  const avatarResetBtn = document.getElementById("v2-btn-avatar-reset");
-  const avatarTabsEl = document.getElementById("v2-editor-avatar-tabs");
-  const avatarGridEl = document.getElementById("v2-editor-avatar-grid");
-  const moodWrap = document.getElementById("v2-editor-mood-chips");
-  const langWrap = document.getElementById("v2-editor-lang-chips");
-  const intWrap = document.getElementById("v2-editor-interest-chips");
+  const firstChar = ((typeof currentNickname === "string" && currentNickname) ? currentNickname : "S").trim().charAt(0).toUpperCase() || "S";
 
-  if (avatarPreviewEl) {
-    const firstChar = ((typeof currentNickname === "string" && currentNickname) ? currentNickname : "S").trim().charAt(0).toUpperCase() || "S";
-    avatarPreviewEl.textContent = prof.avatarEmoji || firstChar;
-    avatarPreviewEl.classList.toggle("is-emoji", Boolean(prof.avatarEmoji));
+  const sumAvatarEl = document.getElementById("v2-summary-avatar-preview");
+  const sumAvatarTxt = document.getElementById("v2-summary-avatar-text");
+  const sumMoodTxt = document.getElementById("v2-summary-mood-text");
+  const sumLangsTxt = document.getElementById("v2-summary-langs-text");
+  const sumIntTxt = document.getElementById("v2-summary-interests-text");
+
+  if (sumAvatarEl) {
+    sumAvatarEl.textContent = prof.avatarEmoji || firstChar;
+    sumAvatarEl.classList.toggle("is-emoji", Boolean(prof.avatarEmoji));
   }
-  if (avatarResetBtn) {
-    avatarResetBtn.disabled = !prof.avatarEmoji;
-    avatarResetBtn.style.opacity = prof.avatarEmoji ? "1" : "0.45";
+  if (sumAvatarTxt) {
+    sumAvatarTxt.textContent = prof.avatarEmoji ? `Emoji (${prof.avatarEmoji})` : `First Letter (${firstChar})`;
   }
-  if (avatarTabsEl) {
-    avatarTabsEl.innerHTML = PROFILE_AVATAR_CATEGORIES.map(cat => {
-      const active = cat.key === activeAvatarCategoryKey ? "active" : "";
-      return `<button type="button" class="v2-avatar-cat-tab ${active}" onclick="selectProfileAvatarCategory('${cat.key}')">${escapeHtml(cat.label)}</button>`;
-    }).join("");
+  if (sumMoodTxt) {
+    const moodObj = PROFILE_MOOD_OPTIONS.find(m => m.key === prof.mood);
+    sumMoodTxt.textContent = moodObj ? moodObj.label : "None";
   }
-  if (avatarGridEl) {
-    const activeCat = PROFILE_AVATAR_CATEGORIES.find(c => c.key === activeAvatarCategoryKey) || PROFILE_AVATAR_CATEGORIES[0];
-    avatarGridEl.innerHTML = activeCat.emojis.map(em => {
-      const active = prof.avatarEmoji === em ? "active" : "";
-      return `<button type="button" class="v2-avatar-emoji-btn ${active}" onclick="selectProfileAvatarEmoji('${em}')">${em}</button>`;
-    }).join("");
+  if (sumLangsTxt) {
+    sumLangsTxt.textContent = prof.languages.length > 0 ? prof.languages.join(", ") : "None";
+  }
+  if (sumIntTxt) {
+    sumIntTxt.textContent = prof.interests.length > 0 ? prof.interests.join(", ") : "None";
   }
 
-  if (moodWrap) {
-    moodWrap.innerHTML = PROFILE_MOOD_OPTIONS.map(m => {
-      const active = prof.mood === m.key ? "active" : "";
-      return `<button type="button" class="v2-editor-chip ${active}" onclick="toggleProfileMood('${m.key}')">${escapeHtml(m.label)}</button>`;
-    }).join("");
-  }
-  if (langWrap) {
-    langWrap.innerHTML = PROFILE_LANGUAGE_OPTIONS.map(l => {
-      const active = prof.languages.includes(l) ? "active" : "";
-      return `<button type="button" class="v2-editor-chip ${active}" onclick="toggleProfileLanguage('${escapeHtml(l)}')">${escapeHtml(l)}</button>`;
-    }).join("");
-  }
-  if (intWrap) {
-    intWrap.innerHTML = PROFILE_INTEREST_OPTIONS.map(i => {
-      const active = prof.interests.includes(i) ? "active" : "";
-      return `<button type="button" class="v2-editor-chip ${active}" onclick="toggleProfileInterest('${escapeHtml(i)}')">${escapeHtml(i)}</button>`;
-    }).join("");
+  if (activeProfilePickerMode) {
+    renderProfilePickerModalBody();
   }
 }
 
@@ -14418,6 +14469,8 @@ window.renderProfileEditorChips = renderProfileEditorChips;
 window.renderUserProfileCardModal = renderUserProfileCardModal;
 window.selectProfileAvatarCategory = selectProfileAvatarCategory;
 window.selectProfileAvatarEmoji = selectProfileAvatarEmoji;
+window.openProfilePickerModal = openProfilePickerModal;
+window.closeProfilePickerModal = closeProfilePickerModal;
 
 
 
