@@ -74,7 +74,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- v2 Modern Glassmorphic Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=448" />
+  <link rel="stylesheet" href="style.css?v=449" />
 
   <!-- Google AdSense Library (Ready for approval) -->
   <meta name="google-adsense-account" content="ca-pub-6927010746708408" />
@@ -1349,6 +1349,7 @@
       <div class="v2-modal-card v2-profile-card" onclick="event.stopPropagation()">
         <div class="v2-modal-header">
           <div class="v2-profile-card-title-wrap">
+            <span id="v2-profile-card-avatar" class="v2-profile-card-avatar">S</span>
             <span id="v2-profile-card-crown" class="v2-profile-card-crown hidden"></span>
             <h3 id="v2-profile-card-nick">Stranger</h3>
             <span id="v2-profile-regular-badge" class="v2-profile-regular-badge hidden" title="Active 7+ days with clean record">
@@ -1443,13 +1444,30 @@
             </div>
           </div>
 
-          <!-- Card 1B: My Profile & Mood (Zero-PII Predefined Chips) -->
+          <!-- Card 1B: My Avatar, Mood & Interests (Zero-PII Predefined Chips) -->
           <div class="v2-settings-group" id="v2-settings-profile-card">
             <div class="v2-settings-group-title" style="justify-content: space-between;">
-              <span><i class="fa-solid fa-sparkles text-cyan-400"></i> My Mood &amp; Interests</span>
+              <span><i class="fa-solid fa-sparkles text-cyan-400"></i> My Avatar, Mood &amp; Interests</span>
               <span id="v2-profile-save-status" class="v2-profile-save-status hidden"><i class="fa-solid fa-check"></i> Saved</span>
             </div>
-            <p class="v2-settings-desc">Shown under your name in Group Chat &amp; on your Profile Card:</p>
+            <p class="v2-settings-desc">Shown on your chat bubble &amp; Profile Card:</p>
+
+            <div class="v2-profile-editor-block">
+              <div class="v2-avatar-editor-header">
+                <div class="v2-avatar-editor-title-row">
+                  <span id="v2-editor-avatar-preview" class="v2-avatar-preview-circle">S</span>
+                  <div>
+                    <div class="v2-profile-editor-lbl" style="margin-bottom: 1px;">Avatar Icon</div>
+                    <div class="v2-profile-sub">Pick an emoji or use your first letter</div>
+                  </div>
+                </div>
+                <button type="button" id="v2-btn-avatar-reset" class="v2-avatar-reset-btn" onclick="selectProfileAvatarEmoji(null)">
+                  <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+              </div>
+              <div id="v2-editor-avatar-tabs" class="v2-avatar-cat-tabs"></div>
+              <div id="v2-editor-avatar-grid" class="v2-avatar-emoji-grid"></div>
+            </div>
 
             <div class="v2-profile-editor-block">
               <div class="v2-profile-editor-lbl">Current Mood <span class="v2-profile-sub">(Displayed below your name)</span></div>
@@ -1725,8 +1743,8 @@
     <script src="ad_mediation_config.js?v=351" defer></script>
     <script src="socket.io.min.js?v=301"></script>
     <script src="bad_words_config.js?v=386" defer></script>
-    <script src="ludo_game.js?v=448" defer></script>
-    <script src="app.js?v=448" defer></script>
+    <script src="ludo_game.js?v=449" defer></script>
+    <script src="app.js?v=449" defer></script>
 </body>
 
 </html>
