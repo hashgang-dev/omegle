@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hashgang-v453';
+const CACHE_NAME = 'hashgang-v454';
 
 const ASSETS_TO_CACHE = [
   '/',
