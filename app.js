@@ -519,7 +519,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v451";
+const APP_CLIENT_VERSION = "v452";
 let clientSessionDeployId = null;
 let isAppShellReloading = false;
 let pendingAppShellReload = false;
@@ -14284,10 +14284,18 @@ function renderProfileEditorChips() {
     sumMoodTxt.textContent = moodObj ? moodObj.label : "None";
   }
   if (sumLangsTxt) {
-    sumLangsTxt.textContent = prof.languages.length > 0 ? prof.languages.join(", ") : "None";
+    if (prof.languages.length > 0) {
+      sumLangsTxt.innerHTML = `<div class="v2-summary-chips-wrap">${prof.languages.map(l => `<span class="v2-summary-mini-chip lang">${escapeHtml(l)}</span>`).join("")}</div>`;
+    } else {
+      sumLangsTxt.textContent = "None";
+    }
   }
   if (sumIntTxt) {
-    sumIntTxt.textContent = prof.interests.length > 0 ? prof.interests.join(", ") : "None";
+    if (prof.interests.length > 0) {
+      sumIntTxt.innerHTML = `<div class="v2-summary-chips-wrap">${prof.interests.map(i => `<span class="v2-summary-mini-chip">${escapeHtml(i)}</span>`).join("")}</div>`;
+    } else {
+      sumIntTxt.textContent = "None";
+    }
   }
 
   if (activeProfilePickerMode) {
