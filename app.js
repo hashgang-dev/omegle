@@ -519,7 +519,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v447";
+const APP_CLIENT_VERSION = "v448";
 let clientSessionDeployId = null;
 let isAppShellReloading = false;
 let pendingAppShellReload = false;
@@ -7474,11 +7474,14 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
   ` : "";
 
   const crownHtml = getCrownIconHtml(msg.senderCrownTier);
+  const avatarInitial = escapeHtml((senderNickRaw || "S").trim().charAt(0).toUpperCase() || "S");
+  const avatarAccent = isSelf ? "#38bdf8" : senderColor;
   const profileBtnHtml = targetUid ? `
     <button type="button" class="v2-msg-profile-btn"
+            style="--avatar-accent: ${avatarAccent};"
             onclick="openUserProfileCard('${escapeHtml(targetUid)}', '${encodeURIComponent(senderNickRaw)}', event)"
             title="View Profile Card">
-      <i class="fa-regular fa-circle-user"></i>${crownHtml}
+      <span class="v2-avatar-initial">${avatarInitial}</span>${crownHtml}
     </button>
   ` : "";
   const hasMoodTag = Boolean(!canGroup && msg.senderMood);
@@ -7487,7 +7490,7 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
     : "";
 
   const senderLabel = canGroup ? "" : (isSelf
-    ? `<div class="v2-msg-author-block self ${hasMoodTag ? 'has-mood' : ''}"><span class="v2-msg-sender-wrap">${profileBtnHtml}<span class="v2-msg-sender-name self"><span class="v2-you-pill">You</span> ${senderNick}</span></span></div>`
+    ? `<div class="v2-msg-author-block self ${hasMoodTag ? 'has-mood' : ''}"><span class="v2-msg-sender-wrap"><span class="v2-msg-sender-name self"><span class="v2-you-pill">You</span> ${senderNick}</span>${profileBtnHtml}</span></div>`
     : `<div class="v2-msg-author-block ${hasMoodTag ? 'has-mood' : ''}"><span class="v2-msg-sender-wrap">${profileBtnHtml}<span class="v2-msg-sender-name clickable-tag" style="color: ${senderColor};" onclick="tagUserInGroupInput('${encodeURIComponent(senderNickRaw)}')" title="Click to mention @${senderNick}">${senderNick}</span>${starIconHtml}</span></div>`);
 
   const isMsgHidden = Boolean(
@@ -7578,9 +7581,10 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
 
   const bubbleLeftBorder = isSelf ? "" : (isSticker ? "" : `style="border-left: 3.5px solid ${senderColor};"`);
 
+  const hasAvatarBadge = Boolean(!canGroup && targetUid);
   row.innerHTML = `
     ${senderLabel}
-    <div class="v2-msg-bubble ${hasMoodTag ? 'has-mood-tag' : ''}" ${bubbleLeftBorder}>
+    <div class="v2-msg-bubble ${hasMoodTag ? 'has-mood-tag' : ''} ${hasAvatarBadge ? 'has-avatar-badge' : ''}" ${bubbleLeftBorder}>
       ${moodTagHtml}
       ${replyHtml}
       ${bubbleContentHtml}
