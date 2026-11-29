@@ -519,7 +519,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v452";
+const APP_CLIENT_VERSION = "v453";
 let clientSessionDeployId = null;
 let isAppShellReloading = false;
 let pendingAppShellReload = false;
@@ -2292,7 +2292,19 @@ function initSocketConnection() {
     });
 
     socket.on("user_profile_card_data", (data) => {
-      if (data && typeof renderUserProfileCardModal === "function") {
+      if (!data) return;
+      const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
+      if (myUid && data.targetUid === myUid) {
+        window.__myLatestCrownData = {
+          crownTier: data.crownTier || "none",
+          crownPoints: typeof data.crownPoints === "number" ? data.crownPoints : 0
+        };
+        if (typeof renderSettingsCrownLadder === "function") {
+          renderSettingsCrownLadder(window.__myLatestCrownData.crownTier, window.__myLatestCrownData.crownPoints);
+        }
+      }
+      const profileModal = document.getElementById("v2-user-profile-modal");
+      if (profileModal && !profileModal.classList.contains("hidden") && typeof renderUserProfileCardModal === "function") {
         renderUserProfileCardModal(data);
       }
     });
@@ -13015,9 +13027,17 @@ function openV2SettingsModal(e) {
     soundToggle.checked = localStorage.getItem("hg_sound_muted") !== "true";
   }
 
-  // 3B. Sync User Mood, Languages & Interests Editor
+  // 3B. Sync User Mood, Languages & Interests Editor + Live Crown Ladder
   if (typeof renderProfileEditorChips === "function") {
     renderProfileEditorChips();
+  }
+  if (typeof renderSettingsCrownLadder === "function") {
+    const cachedCrown = window.__myLatestCrownData || { crownTier: "none", crownPoints: 0 };
+    renderSettingsCrownLadder(cachedCrown.crownTier, cachedCrown.crownPoints);
+    const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
+    if (myUid && typeof socket !== "undefined" && socket && socket.connected) {
+      socket.emit("get_user_profile_card", { targetUid: myUid, fallbackNick: currentNickname || "Stranger" });
+    }
   }
 
   // 4. Sync Hardware Media Permissions
@@ -14074,6 +14094,59 @@ function getEffectiveMyAvatar(prof) {
   if (choice) return { isEmoji: true, value: choice, choice };
   return { isEmoji: true, value: getDefaultAvatarEmoji(uid), choice: null };
 }
+const CROWN_LADDER_STEPS = [
+  { key: "none", label: "New", icon: "🌱", minPts: 0, color: "#94a3b8" },
+  { key: "bronze", label: "Bronze", icon: "🥉", minPts: 30, color: "#cd7f32" },
+  { key: "silver", label: "Silver", icon: "🥈", minPts: 150, color: "#e2e8f0" },
+  { key: "gold", label: "Gold", icon: "🥇", minPts: 450, color: "#fbbf24" },
+  { key: "diamond", label: "Diamond", icon: "💎", minPts: 1200, color: "#38bdf8" },
+  { key: "purple", label: "Royal", icon: "👑", minPts: 2500, color: "#c084fc" }
+];
+
+function buildCrownLadderHtml(activeTier) {
+  const tierKey = activeTier || "none";
+  const activeIdx = Math.max(0, CROWN_LADDER_STEPS.findIndex(s => s.key === tierKey));
+  return CROWN_LADDER_STEPS.map((step, idx) => {
+    const stateCls = idx === activeIdx ? "current" : (idx < activeIdx ? "passed" : "upcoming");
+    const connector = idx > 0 ? `<span class="v2-crown-step-line ${idx <= activeIdx ? "filled" : ""}"></span>` : "";
+    return `${connector}<div class="v2-crown-step ${stateCls}" style="--step-color: ${step.color};" title="${step.label} (${step.minPts}+ pts)"><span class="v2-crown-step-dot">${step.icon}</span><span class="v2-crown-step-lbl">${step.label}</span></div>`;
+  }).join("");
+}
+
+function renderSettingsCrownLadder(crownTier, crownPoints) {
+  const trackEl = document.getElementById("v2-settings-crown-ladder");
+  const progEl = document.getElementById("v2-settings-crown-progress");
+  const tier = crownTier || "none";
+  const pts = typeof crownPoints === "number" ? crownPoints : 0;
+  if (trackEl) {
+    trackEl.innerHTML = buildCrownLadderHtml(tier);
+  }
+  if (progEl) {
+    const idx = Math.max(0, CROWN_LADDER_STEPS.findIndex(s => s.key === tier));
+    const currStep = CROWN_LADDER_STEPS[idx];
+    const nextStep = CROWN_LADDER_STEPS[idx + 1];
+    if (nextStep) {
+      const rem = Math.max(0, nextStep.minPts - pts);
+      progEl.textContent = `${currStep.label} • ${pts} pts (${rem} to ${nextStep.label})`;
+    } else {
+      progEl.textContent = `${currStep.label} • ${pts} pts (Max Tier)`;
+    }
+    progEl.style.color = currStep.color;
+  }
+}
+
+function openCrownInfoModal(event) {
+  if (event && event.stopPropagation) event.stopPropagation();
+  const modal = document.getElementById("v2-crown-info-modal");
+  if (modal) modal.classList.remove("hidden");
+}
+
+function closeCrownInfoModal(event) {
+  if (event && event.target && event.currentTarget && event.target !== event.currentTarget) return;
+  const modal = document.getElementById("v2-crown-info-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
 const CROWN_TIER_META = {
   bronze: { label: "Bronze Regular (30+ pts)", color: "#cd7f32" },
   silver: { label: "Silver Regular (150+ pts)", color: "#cbd5e1" },
@@ -14479,6 +14552,11 @@ function renderUserProfileCardModal(data) {
 
   if (emptyEl) emptyEl.classList.toggle("hidden", hasAny);
 
+  const profileLadderEl = document.getElementById("v2-profile-crown-ladder");
+  if (profileLadderEl) {
+    profileLadderEl.innerHTML = buildCrownLadderHtml(tier);
+  }
+
   const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
   if (selfActions) {
     selfActions.classList.toggle("hidden", !(myUid && data.targetUid === myUid));
@@ -14514,6 +14592,9 @@ window.selectProfileAvatarCategory = selectProfileAvatarCategory;
 window.selectProfileAvatarEmoji = selectProfileAvatarEmoji;
 window.openProfilePickerModal = openProfilePickerModal;
 window.closeProfilePickerModal = closeProfilePickerModal;
+window.openCrownInfoModal = openCrownInfoModal;
+window.closeCrownInfoModal = closeCrownInfoModal;
+window.renderSettingsCrownLadder = renderSettingsCrownLadder;
 
 
 

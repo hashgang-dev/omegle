@@ -74,7 +74,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- v2 Modern Glassmorphic Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=452" />
+  <link rel="stylesheet" href="style.css?v=453" />
 
   <!-- Google AdSense Library (Ready for approval) -->
   <meta name="google-adsense-account" content="ca-pub-6927010746708408" />
@@ -1363,6 +1363,15 @@
             <span id="v2-profile-member-since" class="v2-profile-meta-pill"><i class="fa-regular fa-calendar"></i> Member</span>
             <span id="v2-profile-crown-label" class="v2-profile-meta-pill hidden"></span>
           </div>
+          <div class="v2-crown-ladder-box" id="v2-profile-crown-ladder-box">
+            <div class="v2-crown-ladder-head">
+              <span class="v2-crown-ladder-title">Crown Level</span>
+              <button type="button" class="v2-crown-info-btn" onclick="openCrownInfoModal(event)" title="How Crown Levels Work">
+                <i class="fa-solid fa-circle-info"></i>
+              </button>
+            </div>
+            <div id="v2-profile-crown-ladder" class="v2-crown-ladder-track"></div>
+          </div>
           <div id="v2-profile-mood-section" class="v2-profile-section hidden">
             <div class="v2-profile-section-lbl">Current Mood</div>
             <div id="v2-profile-mood-pill" class="v2-profile-mood-display"></div>
@@ -1400,6 +1409,34 @@
         <div class="v2-modal-body" id="v2-profile-picker-body" style="max-height: 62vh; overflow-y: auto;"></div>
         <div style="padding: 10px 16px 14px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: flex-end;">
           <button type="button" class="v2-btn-save-nick" style="width: 100%;" onclick="closeProfilePickerModal()">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crown Level Info Modal -->
+    <div class="v2-modal-overlay hidden" id="v2-crown-info-modal" style="z-index: 1000020;" onclick="closeCrownInfoModal(event)">
+      <div class="v2-modal-card v2-crown-info-card" onclick="event.stopPropagation()">
+        <div class="v2-modal-header">
+          <h3 style="margin: 0;"><i class="fa-solid fa-crown" style="color: #fbbf24; margin-right: 6px;"></i> How Crown Levels Work</h3>
+          <button class="v2-close-btn" onclick="closeCrownInfoModal()">&times;</button>
+        </div>
+        <div class="v2-modal-body" style="font-size: 0.84rem; line-height: 1.55; color: #cbd5e1;">
+          <div class="v2-crown-info-item up">
+            <div class="v2-crown-info-lbl"><i class="fa-solid fa-arrow-trend-up"></i> Level Up</div>
+            <p>Stay active on screen, chat in Group or 1v1, join Voice/Video calls, and play Ludo to climb from <strong>New</strong> to <strong>Royal</strong>.</p>
+          </div>
+          <div class="v2-crown-info-item down">
+            <div class="v2-crown-info-lbl"><i class="fa-solid fa-arrow-trend-down"></i> Level Drop</div>
+            <p>Long inactivity gaps offline or receiving community/abuse reports gradually reduces your points and level.</p>
+          </div>
+          <div class="v2-crown-tiers-legend">
+            <span>🌱 New</span>
+            <span style="color:#cd7f32;">🥉 Bronze</span>
+            <span style="color:#e2e8f0;">🥈 Silver</span>
+            <span style="color:#fbbf24;">🥇 Gold</span>
+            <span style="color:#38bdf8;">💎 Diamond</span>
+            <span style="color:#c084fc;">👑 Royal</span>
+          </div>
         </div>
       </div>
     </div>
@@ -1458,6 +1495,19 @@
             <div id="v2-settings-nick-error" class="v2-nick-inline-error hidden"></div>
             <div class="v2-settings-hint" id="v2-settings-nick-hint">
               <i class="fa-solid fa-clock"></i> You can change your name once every 12 hours
+            </div>
+
+            <div class="v2-crown-ladder-box settings-inline" id="v2-settings-crown-box">
+              <div class="v2-crown-ladder-head">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span class="v2-crown-ladder-title">Crown Level</span>
+                  <span id="v2-settings-crown-progress" class="v2-crown-progress-pill">New</span>
+                </div>
+                <button type="button" class="v2-crown-info-btn" onclick="openCrownInfoModal(event)" title="How Crown Levels Work">
+                  <i class="fa-solid fa-circle-info"></i>
+                </button>
+              </div>
+              <div id="v2-settings-crown-ladder" class="v2-crown-ladder-track"></div>
             </div>
           </div>
 
@@ -1772,8 +1822,8 @@
     <script src="ad_mediation_config.js?v=351" defer></script>
     <script src="socket.io.min.js?v=301"></script>
     <script src="bad_words_config.js?v=386" defer></script>
-    <script src="ludo_game.js?v=452" defer></script>
-    <script src="app.js?v=452" defer></script>
+    <script src="ludo_game.js?v=453" defer></script>
+    <script src="app.js?v=453" defer></script>
 </body>
 
 </html>
