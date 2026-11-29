@@ -519,7 +519,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v450";
+const APP_CLIENT_VERSION = "v451";
 let clientSessionDeployId = null;
 let isAppShellReloading = false;
 let pendingAppShellReload = false;
@@ -7476,11 +7476,13 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
   const crownHtml = getCrownIconHtml(msg.senderCrownTier);
   const avatarInitial = escapeHtml((senderNickRaw || "S").trim().charAt(0).toUpperCase() || "S");
   const myLocalProf = isSelf && typeof getSavedUserProfile === "function" ? getSavedUserProfile() : null;
-  const rawAvatarEmoji = msg.senderAvatarEmoji || (myLocalProf && myLocalProf.avatarEmoji) || null;
-  const avatarDisplay = rawAvatarEmoji ? escapeHtml(rawAvatarEmoji) : avatarInitial;
+  const rawAvatarChoice = msg.senderAvatarEmoji || (myLocalProf && myLocalProf.avatarEmoji) || null;
+  const isLetterMode = rawAvatarChoice === "LETTER";
+  const resolvedEmoji = isLetterMode ? null : (rawAvatarChoice || (typeof getDefaultAvatarEmoji === "function" ? getDefaultAvatarEmoji(targetUid) : null));
+  const avatarDisplay = resolvedEmoji ? escapeHtml(resolvedEmoji) : avatarInitial;
   const avatarAccent = isSelf ? "#38bdf8" : senderColor;
   const profileBtnHtml = targetUid ? `
-    <button type="button" class="v2-msg-profile-btn ${rawAvatarEmoji ? 'is-emoji' : ''}"
+    <button type="button" class="v2-msg-profile-btn ${resolvedEmoji ? 'is-emoji' : ''}"
             style="--avatar-accent: ${avatarAccent};"
             onclick="openUserProfileCard('${escapeHtml(targetUid)}', '${encodeURIComponent(senderNickRaw)}', event)"
             title="View Profile Card">
@@ -14054,6 +14056,24 @@ const PROFILE_AVATAR_CATEGORIES = [
   }
 ];
 let activeAvatarCategoryKey = "animals";
+const ALL_PROFILE_AVATAR_EMOJIS = PROFILE_AVATAR_CATEGORIES.flatMap(c => c.emojis);
+
+function getDefaultAvatarEmoji(uid) {
+  if (!uid || typeof uid !== "string") return ALL_PROFILE_AVATAR_EMOJIS[0];
+  let h = 0;
+  for (let i = 0; i < uid.length; i++) {
+    h = ((h << 5) - h + uid.charCodeAt(i)) | 0;
+  }
+  return ALL_PROFILE_AVATAR_EMOJIS[Math.abs(h) % ALL_PROFILE_AVATAR_EMOJIS.length];
+}
+
+function getEffectiveMyAvatar(prof) {
+  const uid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : "";
+  const choice = prof ? prof.avatarEmoji : null;
+  if (choice === "LETTER") return { isEmoji: false, value: null, choice: "LETTER" };
+  if (choice) return { isEmoji: true, value: choice, choice };
+  return { isEmoji: true, value: getDefaultAvatarEmoji(uid), choice: null };
+}
 const CROWN_TIER_META = {
   bronze: { label: "Bronze Regular (30+ pts)", color: "#cd7f32" },
   silver: { label: "Silver Regular (150+ pts)", color: "#cbd5e1" },
@@ -14184,26 +14204,36 @@ function renderProfilePickerModalBody() {
 
   const prof = getSavedUserProfile();
   const firstChar = ((typeof currentNickname === "string" && currentNickname) ? currentNickname : "S").trim().charAt(0).toUpperCase() || "S";
+  const effAvatar = getEffectiveMyAvatar(prof);
 
   if (activeProfilePickerMode === "avatar") {
     if (titleEl) titleEl.textContent = "Choose Avatar Icon";
-    if (subEl) subEl.textContent = "Pick an emoji or reset to your first letter";
+    if (subEl) subEl.textContent = "Dynamic emoji assigned by default, or pick your own / first letter";
     const activeCat = PROFILE_AVATAR_CATEGORIES.find(c => c.key === activeAvatarCategoryKey) || PROFILE_AVATAR_CATEGORIES[0];
     const tabsHtml = PROFILE_AVATAR_CATEGORIES.map(cat =>
       `<button type="button" class="v2-avatar-cat-tab ${cat.key === activeAvatarCategoryKey ? "active" : ""}" onclick="selectProfileAvatarCategory('${cat.key}')">${escapeHtml(cat.label)}</button>`
     ).join("");
     const gridHtml = activeCat.emojis.map(em =>
-      `<button type="button" class="v2-avatar-emoji-btn ${prof.avatarEmoji === em ? "active" : ""}" onclick="selectProfileAvatarEmoji('${em}')">${em}</button>`
+      `<button type="button" class="v2-avatar-emoji-btn ${effAvatar.choice === em ? "active" : ""}" onclick="selectProfileAvatarEmoji('${em}')">${em}</button>`
     ).join("");
+    const previewDisplay = effAvatar.isEmoji ? effAvatar.value : firstChar;
+    const statusText = effAvatar.choice === "LETTER"
+      ? `First Letter (${firstChar})`
+      : (effAvatar.choice ? "Custom Emoji" : "Default Dynamic Emoji");
     bodyEl.innerHTML = `
       <div class="v2-avatar-editor-header">
         <div class="v2-avatar-editor-title-row">
-          <span class="v2-avatar-preview-circle ${prof.avatarEmoji ? "is-emoji" : ""}">${escapeHtml(prof.avatarEmoji || firstChar)}</span>
-          <div class="v2-profile-sub">${prof.avatarEmoji ? "Emoji Avatar Active" : "Using First Letter"}</div>
+          <span class="v2-avatar-preview-circle ${effAvatar.isEmoji ? "is-emoji" : ""}">${escapeHtml(previewDisplay)}</span>
+          <div class="v2-profile-sub">${statusText}</div>
         </div>
-        <button type="button" class="v2-avatar-reset-btn" ${!prof.avatarEmoji ? 'disabled style="opacity:0.45;"' : ""} onclick="selectProfileAvatarEmoji(null)">
-          <i class="fa-solid fa-rotate-left"></i> Reset
-        </button>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="v2-avatar-reset-btn ${effAvatar.choice === "LETTER" ? "active" : ""}" style="${effAvatar.choice === "LETTER" ? "border-color:#38bdf8;color:#fff;background:rgba(56,189,248,0.2);" : ""}" onclick="selectProfileAvatarEmoji('LETTER')">
+            ${escapeHtml(firstChar)} Letter
+          </button>
+          <button type="button" class="v2-avatar-reset-btn" ${!effAvatar.choice ? 'disabled style="opacity:0.45;"' : ""} onclick="selectProfileAvatarEmoji(null)">
+            <i class="fa-solid fa-rotate-left"></i> Reset
+          </button>
+        </div>
       </div>
       <div class="v2-avatar-cat-tabs">${tabsHtml}</div>
       <div class="v2-avatar-emoji-grid">${gridHtml}</div>
@@ -14232,6 +14262,7 @@ function renderProfilePickerModalBody() {
 function renderProfileEditorChips() {
   const prof = getSavedUserProfile();
   const firstChar = ((typeof currentNickname === "string" && currentNickname) ? currentNickname : "S").trim().charAt(0).toUpperCase() || "S";
+  const effAvatar = getEffectiveMyAvatar(prof);
 
   const sumAvatarEl = document.getElementById("v2-summary-avatar-preview");
   const sumAvatarTxt = document.getElementById("v2-summary-avatar-text");
@@ -14240,11 +14271,13 @@ function renderProfileEditorChips() {
   const sumIntTxt = document.getElementById("v2-summary-interests-text");
 
   if (sumAvatarEl) {
-    sumAvatarEl.textContent = prof.avatarEmoji || firstChar;
-    sumAvatarEl.classList.toggle("is-emoji", Boolean(prof.avatarEmoji));
+    sumAvatarEl.textContent = effAvatar.isEmoji ? effAvatar.value : firstChar;
+    sumAvatarEl.classList.toggle("is-emoji", effAvatar.isEmoji);
   }
   if (sumAvatarTxt) {
-    sumAvatarTxt.textContent = prof.avatarEmoji ? `Emoji (${prof.avatarEmoji})` : `First Letter (${firstChar})`;
+    sumAvatarTxt.textContent = effAvatar.choice === "LETTER"
+      ? `First Letter (${firstChar})`
+      : (effAvatar.choice ? `Emoji (${effAvatar.value})` : `Auto (${effAvatar.value})`);
   }
   if (sumMoodTxt) {
     const moodObj = PROFILE_MOOD_OPTIONS.find(m => m.key === prof.mood);
@@ -14365,8 +14398,10 @@ function renderUserProfileCardModal(data) {
   if (nickEl) nickEl.textContent = resolvedNick;
   if (avatarEl) {
     const firstChar = resolvedNick.trim().charAt(0).toUpperCase() || "S";
-    avatarEl.textContent = data.avatarEmoji || firstChar;
-    avatarEl.classList.toggle("is-emoji", Boolean(data.avatarEmoji));
+    const isLetter = data.avatarEmoji === "LETTER";
+    const cardEmoji = isLetter ? null : (data.avatarEmoji || getDefaultAvatarEmoji(data.targetUid || resolvedNick));
+    avatarEl.textContent = cardEmoji || firstChar;
+    avatarEl.classList.toggle("is-emoji", Boolean(cardEmoji));
   }
 
   const tier = data.crownTier || "none";
