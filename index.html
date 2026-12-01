@@ -74,7 +74,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- v2 Modern Glassmorphic Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=454" />
+  <link rel="stylesheet" href="style.css?v=455" />
 
   <!-- Google AdSense Library (Ready for approval) -->
   <meta name="google-adsense-account" content="ca-pub-6927010746708408" />
@@ -1396,6 +1396,9 @@
       </div>
     </div>
 
+    <!-- Floating Celebration Pill (Level-Up & Daily Streak) -->
+    <div id="v2-celebration-pill-banner" class="v2-celebration-pill hidden" onclick="handleCelebrationPillClick()"></div>
+
     <!-- Reusable Profile Picker Modal (Avatar / Mood / Languages / Interests) -->
     <div class="v2-modal-overlay hidden" id="v2-profile-picker-modal" style="z-index: 1000010;" onclick="closeProfilePickerModal(event)">
       <div class="v2-modal-card v2-profile-picker-card" onclick="event.stopPropagation()">
@@ -1422,12 +1425,16 @@
         </div>
         <div class="v2-modal-body" style="font-size: 0.84rem; line-height: 1.55; color: #cbd5e1;">
           <div class="v2-crown-info-item up">
-            <div class="v2-crown-info-lbl"><i class="fa-solid fa-arrow-trend-up"></i> Level Up</div>
-            <p>Stay active on screen, chat in Group or 1v1, join Voice/Video calls, and play Ludo to climb from <strong>New</strong> to <strong>Royal</strong>.</p>
+            <div class="v2-crown-info-lbl"><i class="fa-solid fa-arrow-trend-up"></i> Level Up &amp; Daily Streak</div>
+            <p>Stay active on screen, chat in Group or 1v1, join Voice/Video calls, play Ludo, and visit daily for <strong>Streak bonus points</strong>.</p>
           </div>
           <div class="v2-crown-info-item down">
-            <div class="v2-crown-info-lbl"><i class="fa-solid fa-arrow-trend-down"></i> Level Drop</div>
-            <p>Long inactivity gaps offline or receiving community/abuse reports gradually reduces your points and level.</p>
+            <div class="v2-crown-info-lbl"><i class="fa-solid fa-arrow-trend-down"></i> Level Drop &amp; Penalties</div>
+            <p>Long inactivity gaps offline or receiving reports in <strong>Group Chat or 1v1 Text/Audio/Video calls</strong> reduces your points and level.</p>
+          </div>
+          <div class="v2-crown-info-item perks">
+            <div class="v2-crown-info-lbl"><i class="fa-solid fa-star"></i> Crown Perks &amp; VIP (5,000+ pts)</div>
+            <p>Higher Crowns unlock glowing rings and up to <strong>12 Favorites slots</strong> (existing favorites are never deleted if you drop). Reaching <strong>5,000+ pts</strong> unlocks the <strong style="color:#fbbf24;">VIP</strong> badge &amp; <strong>reserves your nickname</strong> even while offline!</p>
           </div>
           <div class="v2-crown-tiers-legend">
             <span>🌱 New</span>
@@ -1508,6 +1515,9 @@
                 </button>
               </div>
               <div id="v2-settings-crown-ladder" class="v2-crown-ladder-track"></div>
+              <div class="v2-crown-progress-bar-wrap">
+                <div id="v2-settings-crown-bar-fill" class="v2-crown-progress-bar-fill" style="width: 0%;"></div>
+              </div>
             </div>
           </div>
 
@@ -1568,9 +1578,9 @@
           <div class="v2-settings-group" id="v2-settings-favorites-card">
             <div class="v2-settings-group-title">
               <i class="fa-solid fa-star text-amber-400"></i>
-              <span>My Favorites (<span id="v2-favorites-count">0</span>/5)</span>
+              <span>My Favorites (<span id="v2-favorites-count">0</span>/<span id="v2-favorites-max">5</span>)</span>
             </div>
-            <p class="v2-settings-desc">Favorite up to 5 people to get alerts when they're back online:</p>
+            <p class="v2-settings-desc">Favorite up to <span id="v2-favorites-desc-max">5</span> people to get alerts when they're back online:</p>
             <div class="v2-favorites-list" id="v2-settings-favorites-list">
               <div class="v2-favorites-empty-text">No favorites added yet. Tap ☆ next to any name in chat!</div>
             </div>
@@ -1822,8 +1832,8 @@
     <script src="ad_mediation_config.js?v=351" defer></script>
     <script src="socket.io.min.js?v=301"></script>
     <script src="bad_words_config.js?v=386" defer></script>
-    <script src="ludo_game.js?v=454" defer></script>
-    <script src="app.js?v=454" defer></script>
+    <script src="ludo_game.js?v=455" defer></script>
+    <script src="app.js?v=455" defer></script>
 </body>
 
 </html>

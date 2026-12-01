@@ -519,7 +519,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v454";
+const APP_CLIENT_VERSION = "v455";
 let clientSessionDeployId = null;
 let isAppShellReloading = false;
 let pendingAppShellReload = false;
@@ -2297,16 +2297,45 @@ function initSocketConnection() {
       if (myUid && data.targetUid === myUid) {
         window.__myLatestCrownData = {
           crownTier: data.crownTier || "none",
+          isVip: Boolean(data.isVip),
+          favoritesCap: data.favoritesCap || 5,
           crownPoints: typeof data.crownPoints === "number" ? data.crownPoints : 0
         };
         if (typeof renderSettingsCrownLadder === "function") {
-          renderSettingsCrownLadder(window.__myLatestCrownData.crownTier, window.__myLatestCrownData.crownPoints);
+          renderSettingsCrownLadder(window.__myLatestCrownData.crownTier, window.__myLatestCrownData.crownPoints, window.__myLatestCrownData.isVip);
+        }
+        if (typeof updateFavoritesUI === "function") {
+          updateFavoritesUI();
         }
       }
       const profileModal = document.getElementById("v2-user-profile-modal");
       if (profileModal && !profileModal.classList.contains("hidden") && typeof renderUserProfileCardModal === "function") {
         renderUserProfileCardModal(data);
       }
+    });
+
+    socket.on("crown_level_up", (data) => {
+      if (!data) return;
+      window.__myLatestCrownData = {
+        crownTier: data.newTier || "none",
+        isVip: Boolean(data.isVip),
+        favoritesCap: data.favoritesCap || 5,
+        crownPoints: typeof data.crownPoints === "number" ? data.crownPoints : 0
+      };
+      if (typeof renderSettingsCrownLadder === "function") {
+        renderSettingsCrownLadder(window.__myLatestCrownData.crownTier, window.__myLatestCrownData.crownPoints, window.__myLatestCrownData.isVip);
+      }
+      if (typeof updateFavoritesUI === "function") updateFavoritesUI();
+      if (typeof showCrownLevelUpPill === "function") showCrownLevelUpPill(data);
+    });
+
+    socket.on("daily_streak_reward", (data) => {
+      if (!data) return;
+      window.__myLatestCrownData = Object.assign({}, window.__myLatestCrownData || {}, {
+        crownTier: data.crownTier || (window.__myLatestCrownData && window.__myLatestCrownData.crownTier) || "none",
+        crownPoints: typeof data.crownPoints === "number" ? data.crownPoints : 0
+      });
+      if (typeof showDailyStreakPill === "function") showDailyStreakPill(data);
     });
 
     socket.on("favorite_online_alert", (data) => {
@@ -7493,8 +7522,11 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
   const resolvedEmoji = isLetterMode ? null : (rawAvatarChoice || (typeof getDefaultAvatarEmoji === "function" ? getDefaultAvatarEmoji(targetUid) : null));
   const avatarDisplay = resolvedEmoji ? escapeHtml(resolvedEmoji) : avatarInitial;
   const avatarAccent = isSelf ? "#38bdf8" : senderColor;
+  const tierCls = msg.senderCrownTier && msg.senderCrownTier !== "none" ? `tier-${escapeHtml(msg.senderCrownTier)}` : "";
+  const vipSupHtml = msg.senderIsVip ? `<sup class="v2-vip-tm-badge" title="VIP Member (5,000+ pts) — Reserved Name">VIP</sup>` : "";
+  const vipNameCls = msg.senderIsVip ? "is-vip" : "";
   const profileBtnHtml = targetUid ? `
-    <button type="button" class="v2-msg-profile-btn ${resolvedEmoji ? 'is-emoji' : ''}"
+    <button type="button" class="v2-msg-profile-btn ${resolvedEmoji ? 'is-emoji' : ''} ${tierCls}"
             style="--avatar-accent: ${avatarAccent};"
             onclick="openUserProfileCard('${escapeHtml(targetUid)}', '${encodeURIComponent(senderNickRaw)}', event)"
             title="View Profile Card">
@@ -7507,8 +7539,8 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
     : "";
 
   const senderLabel = canGroup ? "" : (isSelf
-    ? `<div class="v2-msg-author-block self ${hasMoodTag ? 'has-mood' : ''}"><span class="v2-msg-sender-wrap"><span class="v2-msg-sender-name self"><span class="v2-you-pill">You</span> ${senderNick}</span>${profileBtnHtml}</span></div>`
-    : `<div class="v2-msg-author-block ${hasMoodTag ? 'has-mood' : ''}"><span class="v2-msg-sender-wrap">${profileBtnHtml}<span class="v2-msg-sender-name clickable-tag" style="color: ${senderColor};" onclick="tagUserInGroupInput('${encodeURIComponent(senderNickRaw)}')" title="Click to mention @${senderNick}">${senderNick}</span>${starIconHtml}</span></div>`);
+    ? `<div class="v2-msg-author-block self ${hasMoodTag ? 'has-mood' : ''}"><span class="v2-msg-sender-wrap"><span class="v2-msg-sender-name self ${tierCls} ${vipNameCls}"><span class="v2-you-pill">You</span> ${senderNick}${vipSupHtml}</span>${profileBtnHtml}</span></div>`
+    : `<div class="v2-msg-author-block ${hasMoodTag ? 'has-mood' : ''}"><span class="v2-msg-sender-wrap">${profileBtnHtml}<span class="v2-msg-sender-name clickable-tag ${tierCls} ${vipNameCls}" style="color: ${senderColor};" onclick="tagUserInGroupInput('${encodeURIComponent(senderNickRaw)}')" title="Click to mention @${senderNick}">${senderNick}${vipSupHtml}</span>${starIconHtml}</span></div>`);
 
   const isMsgHidden = Boolean(
     msg.isRemoved ||
@@ -9684,11 +9716,20 @@ function saveFavoritesToStorage() {
   updateFavoritesUI();
 }
 
+function getMyFavoritesCap() {
+  const capByTier = { none: 5, bronze: 5, silver: 6, gold: 8, diamond: 10, purple: 12 };
+  const tier = (window.__myLatestCrownData && window.__myLatestCrownData.crownTier) || "none";
+  return (window.__myLatestCrownData && window.__myLatestCrownData.favoritesCap) || capByTier[tier] || 5;
+}
+
 function updateFavoritesUI() {
+  const cap = getMyFavoritesCap();
   const countSpan = document.getElementById("v2-favorites-count");
-  if (countSpan) {
-    countSpan.textContent = myFavorites.size;
-  }
+  const maxSpan = document.getElementById("v2-favorites-max");
+  const descMaxSpan = document.getElementById("v2-favorites-desc-max");
+  if (countSpan) countSpan.textContent = myFavorites.size;
+  if (maxSpan) maxSpan.textContent = cap;
+  if (descMaxSpan) descMaxSpan.textContent = cap;
   renderFavoritesListInSettings();
 }
 
@@ -9699,11 +9740,14 @@ function isUserFavorited(targetUid, targetNick) {
 window.isUserFavorited = isUserFavorited;
 
 function renderFavoritesListInSettings() {
+  const cap = getMyFavoritesCap();
   const listEl = document.getElementById("v2-settings-favorites-list");
   const countSpan = document.getElementById("v2-favorites-count");
-  if (countSpan) {
-    countSpan.textContent = myFavorites.size;
-  }
+  const maxSpan = document.getElementById("v2-favorites-max");
+  const descMaxSpan = document.getElementById("v2-favorites-desc-max");
+  if (countSpan) countSpan.textContent = myFavorites.size;
+  if (maxSpan) maxSpan.textContent = cap;
+  if (descMaxSpan) descMaxSpan.textContent = cap;
   if (!listEl) return;
 
   if (myFavorites.size === 0) {
@@ -9758,9 +9802,9 @@ function handleStarBtnClick(event, btn) {
       removeFavorite(targetUid, targetNick);
     }
   } else {
-    // Check 5 limit
-    if (myFavorites.size >= 5) {
-      v2ShowToast("⚠️ Favorites limit reached (5/5). Please go to Settings and remove a user to favorite this person.");
+    const favCap = getMyFavoritesCap();
+    if (myFavorites.size >= favCap) {
+      v2ShowToast(`⚠️ Favorites limit reached (${myFavorites.size}/${favCap}). Climb to higher Crowns for more slots or remove a user in Settings.`);
       return;
     }
 
@@ -9876,8 +9920,9 @@ function addFavorite(targetUid, targetNick, targetDeviceHash = null) {
     v2ShowToast("⚠️ You cannot favorite yourself.");
     return;
   }
-  if (myFavorites.size >= 5 && !myFavorites.has(targetUid)) {
-    v2ShowToast("⚠️ Favorites limit reached (5/5). Please go to Settings and remove a user to favorite this person.");
+  const favCap = getMyFavoritesCap();
+  if (myFavorites.size >= favCap && !myFavorites.has(targetUid)) {
+    v2ShowToast(`⚠️ Favorites limit reached (${myFavorites.size}/${favCap}). Climb to higher Crowns for more slots or remove a user in Settings.`);
     return;
   }
 
@@ -13032,8 +13077,8 @@ function openV2SettingsModal(e) {
     renderProfileEditorChips();
   }
   if (typeof renderSettingsCrownLadder === "function") {
-    const cachedCrown = window.__myLatestCrownData || { crownTier: "none", crownPoints: 0 };
-    renderSettingsCrownLadder(cachedCrown.crownTier, cachedCrown.crownPoints);
+    const cachedCrown = window.__myLatestCrownData || { crownTier: "none", crownPoints: 0, isVip: false };
+    renderSettingsCrownLadder(cachedCrown.crownTier, cachedCrown.crownPoints, cachedCrown.isVip);
     const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
     if (myUid && typeof socket !== "undefined" && socket && socket.connected) {
       socket.emit("get_user_profile_card", { targetUid: myUid, fallbackNick: currentNickname || "Stranger" });
@@ -14113,25 +14158,80 @@ function buildCrownLadderHtml(activeTier) {
   }).join("");
 }
 
-function renderSettingsCrownLadder(crownTier, crownPoints) {
+function renderSettingsCrownLadder(crownTier, crownPoints, isVipFlag = false) {
   const trackEl = document.getElementById("v2-settings-crown-ladder");
   const progEl = document.getElementById("v2-settings-crown-progress");
+  const barFillEl = document.getElementById("v2-settings-crown-bar-fill");
   const tier = crownTier || "none";
   const pts = typeof crownPoints === "number" ? crownPoints : 0;
+  const isVip = Boolean(isVipFlag || pts >= 5000);
   if (trackEl) {
     trackEl.innerHTML = buildCrownLadderHtml(tier);
   }
+  const idx = Math.max(0, CROWN_LADDER_STEPS.findIndex(s => s.key === tier));
+  const currStep = CROWN_LADDER_STEPS[idx];
+  const nextStep = CROWN_LADDER_STEPS[idx + 1];
+  let pct = 100;
   if (progEl) {
-    const idx = Math.max(0, CROWN_LADDER_STEPS.findIndex(s => s.key === tier));
-    const currStep = CROWN_LADDER_STEPS[idx];
-    const nextStep = CROWN_LADDER_STEPS[idx + 1];
     if (nextStep) {
       const rem = Math.max(0, nextStep.minPts - pts);
+      const span = Math.max(1, nextStep.minPts - currStep.minPts);
+      pct = Math.min(100, Math.max(4, Math.round(((pts - currStep.minPts) / span) * 100)));
       progEl.textContent = `${currStep.label} • ${pts} pts (${rem} to ${nextStep.label})`;
+      progEl.style.color = currStep.color;
+    } else if (!isVip) {
+      const remVip = Math.max(0, 5000 - pts);
+      pct = Math.min(100, Math.max(5, Math.round(((pts - 2500) / 2500) * 100)));
+      progEl.textContent = `Royal • ${pts} pts (${remVip} to VIP)`;
+      progEl.style.color = currStep.color;
     } else {
-      progEl.textContent = `${currStep.label} • ${pts} pts (Max Tier)`;
+      pct = 100;
+      progEl.textContent = `VIP Royal • ${pts} pts (Name Reserved)`;
+      progEl.style.color = "#fbbf24";
     }
-    progEl.style.color = currStep.color;
+  }
+  if (barFillEl) {
+    barFillEl.style.width = `${pct}%`;
+    barFillEl.style.background = isVip
+      ? "linear-gradient(90deg, #fbbf24, #c084fc)"
+      : `linear-gradient(90deg, #38bdf8, ${currStep.color})`;
+  }
+}
+
+function showCelebrationPill(htmlContent, durationMs = 6500) {
+  const pill = document.getElementById("v2-celebration-pill-banner");
+  if (!pill) return;
+  pill.innerHTML = htmlContent;
+  pill.classList.remove("hidden");
+  clearTimeout(window.__celebrationPillTimer);
+  window.__celebrationPillTimer = setTimeout(() => {
+    pill.classList.add("hidden");
+  }, durationMs);
+}
+
+function showCrownLevelUpPill(data) {
+  const tierMeta = CROWN_LADDER_STEPS.find(s => s.key === data.newTier) || CROWN_LADDER_STEPS[1];
+  const favCap = data.favoritesCap || 5;
+  if (data.justUnlockedVip) {
+    showCelebrationPill(`👑 <strong>VIP Unlocked!</strong> Your nickname is now reserved &amp; you have the <strong>VIP</strong> badge!`);
+  } else if (favCap > 5) {
+    showCelebrationPill(`🎉 <strong>Level Up!</strong> You reached ${tierMeta.icon} <strong>${tierMeta.label} Crown</strong>! You can now add up to <strong>${favCap} favorites</strong> ⭐`);
+  } else {
+    showCelebrationPill(`🎉 <strong>Level Up!</strong> You reached ${tierMeta.icon} <strong>${tierMeta.label} Crown!</strong>`);
+  }
+}
+
+function showDailyStreakPill(data) {
+  const days = data.streakDays || 1;
+  const bonus = data.bonusPoints || 15;
+  showCelebrationPill(`🔥 <strong>Day ${days} Streak!</strong> +${bonus} pts added toward your next Crown`, 5000);
+}
+
+function handleCelebrationPillClick() {
+  const pill = document.getElementById("v2-celebration-pill-banner");
+  if (pill) pill.classList.add("hidden");
+  if (typeof openV2SettingsModal === "function") {
+    openV2SettingsModal();
   }
 }
 
@@ -14476,7 +14576,11 @@ function renderUserProfileCardModal(data) {
   const selfActions = document.getElementById("v2-profile-self-actions");
 
   const resolvedNick = data.nickname || "Stranger";
-  if (nickEl) nickEl.textContent = resolvedNick;
+  if (nickEl) {
+    nickEl.innerHTML = data.isVip
+      ? `${escapeHtml(resolvedNick)}<sup class="v2-vip-tm-badge" title="VIP Member (5,000+ pts)">VIP</sup>`
+      : escapeHtml(resolvedNick);
+  }
   if (avatarEl) {
     const firstChar = resolvedNick.trim().charAt(0).toUpperCase() || "S";
     const isLetter = data.avatarEmoji === "LETTER";
@@ -14595,6 +14699,10 @@ window.closeProfilePickerModal = closeProfilePickerModal;
 window.openCrownInfoModal = openCrownInfoModal;
 window.closeCrownInfoModal = closeCrownInfoModal;
 window.renderSettingsCrownLadder = renderSettingsCrownLadder;
+window.showCrownLevelUpPill = showCrownLevelUpPill;
+window.showDailyStreakPill = showDailyStreakPill;
+window.handleCelebrationPillClick = handleCelebrationPillClick;
+window.getMyFavoritesCap = getMyFavoritesCap;
 
 
 

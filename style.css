@@ -12620,3 +12620,78 @@ html, body {
   font-weight: 700;
 }
 
+.v2-crown-info-item.perks .v2-crown-info-lbl {
+  color: #fbbf24;
+}
+
+.v2-crown-progress-bar-wrap {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.v2-crown-progress-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.v2-vip-tm-badge {
+  display: inline-block;
+  font-size: 0.5rem;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  padding: 1px 4px;
+  margin-left: 3px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #fbbf24, #c084fc);
+  color: #090514;
+  vertical-align: super;
+  line-height: 1.1;
+  box-shadow: 0 0 6px rgba(251, 191, 36, 0.45);
+}
+
+.v2-msg-profile-btn.tier-gold {
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.55);
+}
+
+.v2-msg-profile-btn.tier-diamond {
+  box-shadow: 0 0 9px rgba(56, 189, 248, 0.65);
+}
+
+.v2-msg-profile-btn.tier-purple {
+  box-shadow: 0 0 11px rgba(192, 132, 252, 0.75);
+}
+
+.v2-msg-sender-name.is-vip {
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.35);
+}
+
+.v2-celebration-pill {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999990;
+  max-width: min(92vw, 420px);
+  padding: 9px 15px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(30, 20, 56, 0.96), rgba(17, 24, 39, 0.96));
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 14px rgba(251, 191, 36, 0.22);
+  cursor: pointer;
+  animation: v2PillSlideDown 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes v2PillSlideDown {
+  from { opacity: 0; transform: translate(-50%, -10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
