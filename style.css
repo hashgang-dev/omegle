@@ -12670,29 +12670,31 @@ html, body {
   text-shadow: 0 0 8px rgba(251, 191, 36, 0.35);
 }
 
-.v2-celebration-pill {
-  position: fixed;
-  top: 56px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 999990;
-  width: fit-content;
-  max-width: 92vw;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, rgba(30, 20, 56, 0.96), rgba(17, 24, 39, 0.96));
-  border: 1px solid rgba(251, 191, 36, 0.55);
-  color: #f8fafc;
-  font-size: 0.74rem;
+.v2-group-celebration-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 8px auto;
+  padding: 6px 15px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(251, 191, 36, 0.16));
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  color: #fef3c7;
+  font-size: 0.78rem;
   font-weight: 500;
-  line-height: 1.25;
+  max-width: fit-content;
   text-align: center;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 12px rgba(251, 191, 36, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: v2FadeInMsg 0.3s ease-out;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.2);
   cursor: pointer;
-  animation: v2PillSlideDown 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+.v2-group-celebration-pill strong {
+  color: #ffffff;
+  font-weight: 700;
 }
 
 .v2-vip-benefits-box {

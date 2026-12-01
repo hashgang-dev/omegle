@@ -519,7 +519,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v456";
+const APP_CLIENT_VERSION = "v457";
 let clientSessionDeployId = null;
 let isAppShellReloading = false;
 let pendingAppShellReload = false;
@@ -14198,15 +14198,26 @@ function renderSettingsCrownLadder(crownTier, crownPoints, isVipFlag = false) {
   }
 }
 
-function showCelebrationPill(htmlContent, durationMs = 6500) {
-  const pill = document.getElementById("v2-celebration-pill-banner");
-  if (!pill) return;
+function showCelebrationPill(htmlContent) {
+  const isPrivateCall = typeof inCall !== "undefined" && inCall;
+  const feed = isPrivateCall
+    ? document.getElementById("v2-chat-messages")
+    : document.getElementById("v2-group-messages-feed");
+  if (!feed) return;
+
+  const isNearBottom = isPrivateCall
+    ? (feed.scrollHeight - feed.scrollTop - feed.clientHeight < 120)
+    : (typeof isGroupFeedNearBottom === "function" ? isGroupFeedNearBottom(120) : true);
+
+  const pill = document.createElement("div");
+  pill.className = "v2-group-celebration-pill";
   pill.innerHTML = htmlContent;
-  pill.classList.remove("hidden");
-  clearTimeout(window.__celebrationPillTimer);
-  window.__celebrationPillTimer = setTimeout(() => {
-    pill.classList.add("hidden");
-  }, durationMs);
+  pill.onclick = handleCelebrationPillClick;
+  feed.appendChild(pill);
+
+  if (isNearBottom) {
+    feed.scrollTop = feed.scrollHeight;
+  }
 }
 
 function showCrownLevelUpPill(data) {
@@ -14224,12 +14235,10 @@ function showCrownLevelUpPill(data) {
 function showDailyStreakPill(data) {
   const days = data.streakDays || 1;
   const bonus = data.bonusPoints || 15;
-  showCelebrationPill(`🔥 <strong>Day ${days} Streak</strong> • +${bonus} pts`, 5000);
+  showCelebrationPill(`🔥 <strong>Day ${days} Streak</strong> • +${bonus} pts`);
 }
 
 function handleCelebrationPillClick() {
-  const pill = document.getElementById("v2-celebration-pill-banner");
-  if (pill) pill.classList.add("hidden");
   if (typeof openV2SettingsModal === "function") {
     openV2SettingsModal();
   }
