@@ -519,7 +519,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v455";
+const APP_CLIENT_VERSION = "v456";
 let clientSessionDeployId = null;
 let isAppShellReloading = false;
 let pendingAppShellReload = false;
@@ -14177,16 +14177,16 @@ function renderSettingsCrownLadder(crownTier, crownPoints, isVipFlag = false) {
       const rem = Math.max(0, nextStep.minPts - pts);
       const span = Math.max(1, nextStep.minPts - currStep.minPts);
       pct = Math.min(100, Math.max(4, Math.round(((pts - currStep.minPts) / span) * 100)));
-      progEl.textContent = `${currStep.label} • ${pts} pts (${rem} to ${nextStep.label})`;
+      progEl.textContent = `${pts} pts (${rem} to ${nextStep.label})`;
       progEl.style.color = currStep.color;
     } else if (!isVip) {
       const remVip = Math.max(0, 5000 - pts);
       pct = Math.min(100, Math.max(5, Math.round(((pts - 2500) / 2500) * 100)));
-      progEl.textContent = `Royal • ${pts} pts (${remVip} to VIP)`;
+      progEl.textContent = `${pts} pts (${remVip} to VIP)`;
       progEl.style.color = currStep.color;
     } else {
       pct = 100;
-      progEl.textContent = `VIP Royal • ${pts} pts (Name Reserved)`;
+      progEl.textContent = `${pts} pts • VIP`;
       progEl.style.color = "#fbbf24";
     }
   }
@@ -14213,18 +14213,18 @@ function showCrownLevelUpPill(data) {
   const tierMeta = CROWN_LADDER_STEPS.find(s => s.key === data.newTier) || CROWN_LADDER_STEPS[1];
   const favCap = data.favoritesCap || 5;
   if (data.justUnlockedVip) {
-    showCelebrationPill(`👑 <strong>VIP Unlocked!</strong> Your nickname is now reserved &amp; you have the <strong>VIP</strong> badge!`);
+    showCelebrationPill(`👑 <strong>VIP Unlocked!</strong> Name Reserved`);
   } else if (favCap > 5) {
-    showCelebrationPill(`🎉 <strong>Level Up!</strong> You reached ${tierMeta.icon} <strong>${tierMeta.label} Crown</strong>! You can now add up to <strong>${favCap} favorites</strong> ⭐`);
+    showCelebrationPill(`🎉 <strong>Level Up!</strong> ${tierMeta.icon} ${tierMeta.label} • <strong>${favCap} Favs</strong> ⭐`);
   } else {
-    showCelebrationPill(`🎉 <strong>Level Up!</strong> You reached ${tierMeta.icon} <strong>${tierMeta.label} Crown!</strong>`);
+    showCelebrationPill(`🎉 <strong>Level Up!</strong> ${tierMeta.icon} ${tierMeta.label} Crown`);
   }
 }
 
 function showDailyStreakPill(data) {
   const days = data.streakDays || 1;
   const bonus = data.bonusPoints || 15;
-  showCelebrationPill(`🔥 <strong>Day ${days} Streak!</strong> +${bonus} pts added toward your next Crown`, 5000);
+  showCelebrationPill(`🔥 <strong>Day ${days} Streak</strong> • +${bonus} pts`, 5000);
 }
 
 function handleCelebrationPillClick() {

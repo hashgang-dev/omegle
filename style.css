@@ -12672,22 +12672,52 @@ html, body {
 
 .v2-celebration-pill {
   position: fixed;
-  top: 64px;
+  top: 56px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 999990;
-  max-width: min(92vw, 420px);
-  padding: 9px 15px;
+  width: fit-content;
+  max-width: 92vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 6px 14px;
   border-radius: 999px;
   background: linear-gradient(135deg, rgba(30, 20, 56, 0.96), rgba(17, 24, 39, 0.96));
   border: 1px solid rgba(251, 191, 36, 0.55);
   color: #f8fafc;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 500;
+  line-height: 1.25;
   text-align: center;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 14px rgba(251, 191, 36, 0.22);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 12px rgba(251, 191, 36, 0.2);
   cursor: pointer;
   animation: v2PillSlideDown 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.v2-vip-benefits-box {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.v2-vip-benefits-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #fbbf24;
+  margin-bottom: 4px;
+}
+
+.v2-vip-benefits-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 0.73rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.v2-vip-benefits-list li {
+  margin-bottom: 2px;
 }
 
 @keyframes v2PillSlideDown {
