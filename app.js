@@ -519,7 +519,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v458";
+const APP_CLIENT_VERSION = "v459";
 let clientSessionDeployId = null;
 let isAppShellReloading = false;
 let pendingAppShellReload = false;
@@ -2238,9 +2238,8 @@ function initSocketConnection() {
     });
 
     socket.on("user_joined_group", (data) => {
-      if (inCall) return;
-      if (!data || !data.nickname) return;
-      triggerUserJoinNotification(data.nickname);
+      // Join notification pill replaced by server-side Auto-Hi greeting message (10m cooldown / 3h activity guard)
+      return;
     });
 
     socket.on("nickname_updated", (data) => {
@@ -7523,8 +7522,8 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
   const avatarDisplay = resolvedEmoji ? escapeHtml(resolvedEmoji) : avatarInitial;
   const avatarAccent = isSelf ? "#38bdf8" : senderColor;
   const tierCls = msg.senderCrownTier && msg.senderCrownTier !== "none" ? `tier-${escapeHtml(msg.senderCrownTier)}` : "";
-  const vipSupHtml = msg.senderIsVip ? `<sup class="v2-vip-tm-badge" title="VIP Member (5,000+ pts) — Reserved Name">VIP</sup>` : "";
-  const vipNameCls = msg.senderIsVip ? "is-vip" : "";
+  const vipSupHtml = buildPrestigeBadgeHtml(msg.senderPrestigeBadge, msg.senderIsVip);
+  const vipNameCls = (msg.senderPrestigeBadge || msg.senderIsVip) ? "is-vip" : "";
   const profileBtnHtml = targetUid ? `
     <button type="button" class="v2-msg-profile-btn ${resolvedEmoji ? 'is-emoji' : ''} ${tierCls}"
             style="--avatar-accent: ${avatarAccent};"
@@ -7625,7 +7624,10 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
   } else {
     const formattedText = formatGroupMentions(cleanText, currentNickname);
     const mentionBadgeHtml = isMentioned ? `<div class="v2-mention-badge"><i class="fa-solid fa-at"></i> Mentioned You</div>` : "";
-    bubbleContentHtml = `${mentionBadgeHtml}<span>${formattedText}</span>`;
+    const autoGreetWaveHtml = (msg.isAutoGreet && !isSelf)
+      ? `<div class="v2-wave-back-wrap"><button type="button" class="v2-wave-back-btn" onclick="handleQuickWaveBack('${msg.id}', '${encodeURIComponent(senderNickRaw)}', '${encodeURIComponent(msg.text || "Hi 👋")}')"><span class="v2-wave-hand">👋</span> Wave Back</button></div>`
+      : "";
+    bubbleContentHtml = `${mentionBadgeHtml}<span>${formattedText}</span>${autoGreetWaveHtml}`;
   }
 
   const bubbleLeftBorder = isSelf ? "" : (isSticker ? "" : `style="border-left: 3.5px solid ${senderColor};"`);
@@ -9368,11 +9370,11 @@ function handleQuickWaveBack(msgId, encodedNick, encodedText) {
     return;
   }
   socket.emit("send_group_msg", {
-    text: "Hi! How are you? 👋",
+    text: `Hi @${nick}! How are you? 👋`,
     replyTo: {
       id: msgId,
       nickname: nick,
-      text: `🏷️ [Sticker] ${text}`
+      text: text || "Hi 👋"
     },
     nickname: currentNickname
   });
@@ -14158,13 +14160,30 @@ function buildCrownLadderHtml(activeTier) {
   }).join("");
 }
 
+function getPrestigeBadgeFromPts(pts) {
+  const p = Number(pts) || 0;
+  if (p >= 12000) return "LEGEND";
+  if (p >= 8500) return "BOSS";
+  if (p >= 6000) return "ELITE";
+  if (p >= 4000) return "VIP";
+  return null;
+}
+
+function buildPrestigeBadgeHtml(badgeName, isVipFlag) {
+  const badge = badgeName || (isVipFlag ? "VIP" : null);
+  if (!badge) return "";
+  const safeBadge = escapeHtml(String(badge).toUpperCase());
+  const cls = `badge-${safeBadge.toLowerCase()}`;
+  return `<sup class="v2-vip-tm-badge ${cls}" title="${safeBadge} Member (4,000+ pts) — Reserved Name">${safeBadge}</sup>`;
+}
+
 function renderSettingsCrownLadder(crownTier, crownPoints, isVipFlag = false) {
   const trackEl = document.getElementById("v2-settings-crown-ladder");
   const progEl = document.getElementById("v2-settings-crown-progress");
   const barFillEl = document.getElementById("v2-settings-crown-bar-fill");
   const tier = crownTier || "none";
   const pts = typeof crownPoints === "number" ? crownPoints : 0;
-  const isVip = Boolean(isVipFlag || pts >= 5000);
+  const isVip = Boolean(isVipFlag || pts >= 4000);
   if (trackEl) {
     trackEl.innerHTML = buildCrownLadderHtml(tier);
   }
@@ -14179,15 +14198,27 @@ function renderSettingsCrownLadder(crownTier, crownPoints, isVipFlag = false) {
       pct = Math.min(100, Math.max(4, Math.round(((pts - currStep.minPts) / span) * 100)));
       progEl.textContent = `${pts} pts (${rem} to ${nextStep.label})`;
       progEl.style.color = currStep.color;
-    } else if (!isVip) {
-      const remVip = Math.max(0, 5000 - pts);
-      pct = Math.min(100, Math.max(5, Math.round(((pts - 2500) / 2500) * 100)));
+    } else if (pts < 4000) {
+      const remVip = Math.max(0, 4000 - pts);
+      pct = Math.min(100, Math.max(5, Math.round(((pts - 2500) / 1500) * 100)));
       progEl.textContent = `${pts} pts (${remVip} to VIP)`;
       progEl.style.color = currStep.color;
+    } else if (pts < 6000) {
+      pct = Math.min(100, Math.max(5, Math.round(((pts - 4000) / 2000) * 100)));
+      progEl.textContent = `${pts} pts • VIP (${6000 - pts} to ELITE)`;
+      progEl.style.color = "#fbbf24";
+    } else if (pts < 8500) {
+      pct = Math.min(100, Math.max(5, Math.round(((pts - 6000) / 2500) * 100)));
+      progEl.textContent = `${pts} pts • ELITE (${8500 - pts} to BOSS)`;
+      progEl.style.color = "#38bdf8";
+    } else if (pts < 12000) {
+      pct = Math.min(100, Math.max(5, Math.round(((pts - 8500) / 3500) * 100)));
+      progEl.textContent = `${pts} pts • BOSS (${12000 - pts} to LEGEND)`;
+      progEl.style.color = "#fb7185";
     } else {
       pct = 100;
-      progEl.textContent = `${pts} pts • VIP`;
-      progEl.style.color = "#fbbf24";
+      progEl.textContent = `${pts} pts • LEGEND`;
+      progEl.style.color = "#fde047";
     }
   }
   if (barFillEl) {
@@ -14223,7 +14254,9 @@ function showCelebrationPill(htmlContent) {
 function showCrownLevelUpPill(data) {
   const tierMeta = CROWN_LADDER_STEPS.find(s => s.key === data.newTier) || CROWN_LADDER_STEPS[1];
   const favCap = data.favoritesCap || 5;
-  if (data.justUnlockedVip) {
+  if (data.justUnlockedBadge && data.justUnlockedBadge !== "VIP") {
+    showCelebrationPill(`🏆 <strong>${escapeHtml(data.justUnlockedBadge)} Unlocked!</strong>`);
+  } else if (data.justUnlockedVip || data.justUnlockedBadge === "VIP") {
     showCelebrationPill(`👑 <strong>VIP Unlocked!</strong> Name Reserved`);
   } else if (favCap > 5) {
     showCelebrationPill(`🎉 <strong>Level Up!</strong> ${tierMeta.icon} ${tierMeta.label} • <strong>${favCap} Favs</strong> ⭐`);
@@ -14586,9 +14619,8 @@ function renderUserProfileCardModal(data) {
 
   const resolvedNick = data.nickname || "Stranger";
   if (nickEl) {
-    nickEl.innerHTML = data.isVip
-      ? `${escapeHtml(resolvedNick)}<sup class="v2-vip-tm-badge" title="VIP Member (5,000+ pts)">VIP</sup>`
-      : escapeHtml(resolvedNick);
+    const badgeHtml = buildPrestigeBadgeHtml(data.prestigeBadge, data.isVip);
+    nickEl.innerHTML = `${escapeHtml(resolvedNick)}${badgeHtml}`;
   }
   if (avatarEl) {
     const firstChar = resolvedNick.trim().charAt(0).toUpperCase() || "S";
