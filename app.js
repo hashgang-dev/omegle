@@ -45,7 +45,19 @@ function ensureInputFieldsVisibility() {
   const appContainer = document.querySelector(".v2-app-container");
   if (mainStage) mainStage.scrollTop = 0;
   if (viewportArea) viewportArea.scrollTop = 0;
-  if (appContainer) appContainer.scrollTop = 0;
+  if (appContainer) {
+    appContainer.scrollTop = 0;
+    const activeGroupEl = document.getElementById("v2-group-input-field");
+    const isTypingNow = activeGroupEl && document.activeElement === activeGroupEl;
+    if (window.visualViewport && !isTypingNow && window.visualViewport.height > 200) {
+      const vvH = Math.round(window.visualViewport.height);
+      appContainer.style.height = `${vvH}px`;
+      appContainer.style.maxHeight = `${vvH}px`;
+    } else {
+      appContainer.style.height = "";
+      appContainer.style.maxHeight = "";
+    }
+  }
 
   const searchStage = document.getElementById("v2-search-stage");
   const isSearchingActive = (typeof isStoppedByUser !== "undefined" && !isStoppedByUser) ||
@@ -519,7 +531,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v459";
+const APP_CLIENT_VERSION = "v460";
 let clientSessionDeployId = null;
 let isAppShellReloading = false;
 let pendingAppShellReload = false;

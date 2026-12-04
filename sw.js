@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hashgang-v459';
+const CACHE_NAME = 'hashgang-v460';
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -209,9 +209,10 @@ self.addEventListener('notificationclick', (event) => {
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      const hasDeepLink = /[?&](invite|ludo|room|source=favorite_alert)=?/i.test(targetUrl);
       for (const client of windowClients) {
         if (client.url.includes(self.location.origin) && 'focus' in client) {
-          if ('navigate' in client && targetUrl !== '/') {
+          if (hasDeepLink && 'navigate' in client) {
             client.navigate(targetUrl).catch(() => {});
           }
           return client.focus();
