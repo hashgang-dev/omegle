@@ -531,7 +531,74 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v461";
+const APP_CLIENT_VERSION = "v466";
+
+var PROFILE_MOOD_OPTIONS = [
+  { key: "chilling", label: "😎 Chilling" },
+  { key: "ludo", label: "🎲 Ready for Ludo" },
+  { key: "music", label: "🎧 Listening to Music" },
+  { key: "night_owl", label: "🌙 Night Owl" },
+  { key: "coffee", label: "☕ Coffee Break" },
+  { key: "memes", label: "😂 Memes & Fun" },
+  { key: "deep_talks", label: "🧠 Deep Talks" },
+  { key: "quiet", label: "😶 Quiet Listener" }
+];
+var PROFILE_LANGUAGE_OPTIONS = ["Telugu", "English", "Hindi", "Tamil", "Kannada", "Malayalam"];
+var PROFILE_INTEREST_OPTIONS = [
+  "🎬 Movies", "🎮 Gaming", "🏏 Cricket", "🎵 Music", "💻 Tech",
+  "📚 Books", "✈️ Travel", "🍔 Food", "📺 Anime", "💪 Fitness"
+];
+var PROFILE_AVATAR_CATEGORIES = [
+  {
+    key: "animals",
+    label: "🐾 Animals",
+    emojis: ["🦁","🦊","🐼","🐯","🐨","🐸","🐙","🦋","🦄","🐉","🐺","🦉","🐧","🐬","🦈","🦅","🐝","🐾"]
+  },
+  {
+    key: "vibes",
+    label: "😎 Vibes",
+    emojis: ["😎","🥳","🤩","😇","🤓","🧐","😴","🤯","🤠","🥷","🤖","👾","👻","🎭","🥶","🫠"]
+  },
+  {
+    key: "space",
+    label: "🚀 Space",
+    emojis: ["🔥","⚡","🚀","🌙","⭐","🌟","☄️","🌈","❄️","🌊","🌪️","✨","💫","🪐"]
+  },
+  {
+    key: "fun",
+    label: "🎮 Fun",
+    emojis: ["🎮","🎲","🎯","🎧","🎵","🎸","🎬","📸","🎨","📚","💻","🏆","🏏","⚽","🏀","♟️"]
+  },
+  {
+    key: "nature",
+    label: "🌸 Chill",
+    emojis: ["🌸","🌺","🌻","🍀","🌵","🌴","☕","🍕","🍔","🍦","🍩","🍿"]
+  }
+];
+var activeAvatarCategoryKey = "animals";
+var activeProfilePickerMode = null;
+var CROWN_LADDER_STEPS = [
+  { key: "none", label: "New", icon: "🌱", minPts: 0, color: "#94a3b8" },
+  { key: "bronze", label: "Bronze", icon: "🥉", minPts: 30, color: "#cd7f32" },
+  { key: "silver", label: "Silver", icon: "🥈", minPts: 150, color: "#e2e8f0" },
+  { key: "gold", label: "Gold", icon: "🥇", minPts: 450, color: "#fbbf24" },
+  { key: "diamond", label: "Diamond", icon: "💎", minPts: 1200, color: "#38bdf8" },
+  { key: "purple", label: "Royal", icon: "👑", minPts: 2500, color: "#c084fc" }
+];
+var CROWN_TIER_META = {
+  bronze: { label: "Bronze Regular (30+ pts)", color: "#cd7f32" },
+  silver: { label: "Silver Regular (150+ pts)", color: "#cbd5e1" },
+  gold: { label: "Gold Regular (450+ pts)", color: "#fbbf24" },
+  diamond: { label: "Diamond VIP (1,200+ pts)", color: "#38bdf8" },
+  purple: { label: "Royal Legend (2,500+ pts)", color: "#c084fc" }
+};
+var ALL_PROFILE_AVATAR_EMOJIS = PROFILE_AVATAR_CATEGORIES.flatMap(c => c.emojis);
+var DEFAULT_USER_PROFILE = {
+  avatarEmoji: null,
+  mood: "chilling",
+  languages: ["English"],
+  interests: ["🎬 Movies", "🎵 Music"]
+};
 let clientSessionDeployId = null;
 let isAppShellReloading = false;
 let pendingAppShellReload = false;
@@ -13458,27 +13525,6 @@ function updatePermStateDisplay(type, state) {
 }
 
 async function requestMicPermission() {
-  const badge = document.getElementById("v2-perm-status-mic");
-  const help = document.getElementById("v2-mic-unblock-help");
-  if (badge && badge.classList.contains("blocked")) {
-    if (help) help.classList.remove("hidden");
-    v2ShowToast("⚠️ Microphone is blocked. Tap Lock (🔒) in URL bar > Site settings > Allow Microphone.");
-    return;
-  }
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    stream.getTracks().forEach((t) => t.stop());
-    v2ShowToast("✅ Microphone allowed!");
-    checkHardwarePermissions();
-  } catch (err) {
-    if (help) help.classList.remove("hidden");
-    v2ShowToast("⚠️ Microphone blocked. Tap Lock (🔒) in URL bar to enable.");
-    checkHardwarePermissions();
-  }
-}
-
-async function requestCamPermission() {
-  const badge = document.getElementById("v2-perm-status-cam");
   const help = document.getElementById("v2-cam-unblock-help");
   if (badge && badge.classList.contains("blocked")) {
     if (help) help.classList.remove("hidden");
@@ -14105,58 +14151,16 @@ window.submitGroupReport = submitGroupReport;
 /* ==========================================================================
    User Profile Card, Mood Subtitle & Active-Time Crown Tiers
    ========================================================================== */
-const PROFILE_MOOD_OPTIONS = [
-  { key: "chilling", label: "😎 Chilling" },
-  { key: "ludo", label: "🎲 Ready for Ludo" },
-  { key: "music", label: "🎧 Listening to Music" },
-  { key: "night_owl", label: "🌙 Night Owl" },
-  { key: "coffee", label: "☕ Coffee Break" },
-  { key: "memes", label: "😂 Memes & Fun" },
-  { key: "deep_talks", label: "🧠 Deep Talks" },
-  { key: "quiet", label: "😶 Quiet Listener" }
-];
-const PROFILE_LANGUAGE_OPTIONS = ["Telugu", "English", "Hindi", "Tamil", "Kannada", "Malayalam"];
-const PROFILE_INTEREST_OPTIONS = [
-  "🎬 Movies", "🎮 Gaming", "🏏 Cricket", "🎵 Music", "💻 Tech",
-  "📚 Books", "✈️ Travel", "🍔 Food", "📺 Anime", "💪 Fitness"
-];
-const PROFILE_AVATAR_CATEGORIES = [
-  {
-    key: "animals",
-    label: "🐾 Animals",
-    emojis: ["🦁","🦊","🐼","🐯","🐨","🐸","🐙","🦋","🦄","🐉","🐺","🦉","🐧","🐬","🦈","🦅","🐝","🐾"]
-  },
-  {
-    key: "vibes",
-    label: "😎 Vibes",
-    emojis: ["😎","🥳","🤩","😇","🤓","🧐","😴","🤯","🤠","🥷","🤖","👾","👻","🎭","🥶","🫠"]
-  },
-  {
-    key: "space",
-    label: "🚀 Space",
-    emojis: ["🔥","⚡","🚀","🌙","⭐","🌟","☄️","🌈","❄️","🌊","🌪️","✨","💫","🪐"]
-  },
-  {
-    key: "fun",
-    label: "🎮 Fun",
-    emojis: ["🎮","🎲","🎯","🎧","🎵","🎸","🎬","📸","🎨","📚","💻","🏆","🏏","⚽","🏀","♟️"]
-  },
-  {
-    key: "nature",
-    label: "🌸 Chill",
-    emojis: ["🌸","🌺","🌻","🍀","🌵","🌴","☕","🍕","🍔","🍦","🍩","🍿"]
-  }
-];
-let activeAvatarCategoryKey = "animals";
-const ALL_PROFILE_AVATAR_EMOJIS = PROFILE_AVATAR_CATEGORIES.flatMap(c => c.emojis);
-
 function getDefaultAvatarEmoji(uid) {
-  if (!uid || typeof uid !== "string") return ALL_PROFILE_AVATAR_EMOJIS[0];
+  const list = Array.isArray(ALL_PROFILE_AVATAR_EMOJIS) && ALL_PROFILE_AVATAR_EMOJIS.length
+    ? ALL_PROFILE_AVATAR_EMOJIS
+    : ["🦊", "🐼", "🦁", "🐯", "🐨", "🐸", "🐙", "🦋", "🦄", "🦅"];
+  if (!uid || typeof uid !== "string") return list[0];
   let h = 0;
   for (let i = 0; i < uid.length; i++) {
     h = ((h << 5) - h + uid.charCodeAt(i)) | 0;
   }
-  return ALL_PROFILE_AVATAR_EMOJIS[Math.abs(h) % ALL_PROFILE_AVATAR_EMOJIS.length];
+  return list[Math.abs(h) % list.length];
 }
 
 function getEffectiveMyAvatar(prof) {
@@ -14166,14 +14170,6 @@ function getEffectiveMyAvatar(prof) {
   if (choice) return { isEmoji: true, value: choice, choice };
   return { isEmoji: true, value: getDefaultAvatarEmoji(uid), choice: null };
 }
-const CROWN_LADDER_STEPS = [
-  { key: "none", label: "New", icon: "🌱", minPts: 0, color: "#94a3b8" },
-  { key: "bronze", label: "Bronze", icon: "🥉", minPts: 30, color: "#cd7f32" },
-  { key: "silver", label: "Silver", icon: "🥈", minPts: 150, color: "#e2e8f0" },
-  { key: "gold", label: "Gold", icon: "🥇", minPts: 450, color: "#fbbf24" },
-  { key: "diamond", label: "Diamond", icon: "💎", minPts: 1200, color: "#38bdf8" },
-  { key: "purple", label: "Royal", icon: "👑", minPts: 2500, color: "#c084fc" }
-];
 
 function buildCrownLadderHtml(activeTier) {
   const tierKey = activeTier || "none";
@@ -14314,39 +14310,30 @@ function closeCrownInfoModal(event) {
   if (modal) modal.classList.add("hidden");
 }
 
-const CROWN_TIER_META = {
-  bronze: { label: "Bronze Regular (30+ pts)", color: "#cd7f32" },
-  silver: { label: "Silver Regular (150+ pts)", color: "#cbd5e1" },
-  gold: { label: "Gold Regular (450+ pts)", color: "#fbbf24" },
-  diamond: { label: "Diamond VIP (1,200+ pts)", color: "#38bdf8" },
-  purple: { label: "Royal Legend (2,500+ pts)", color: "#c084fc" }
-};
-
-const DEFAULT_USER_PROFILE = {
-  avatarEmoji: null,
-  mood: "chilling",
-  languages: ["English"],
-  interests: ["🎬 Movies", "🎵 Music"]
-};
-
 function getSavedUserProfile() {
+  const fallback = DEFAULT_USER_PROFILE || {
+    avatarEmoji: null,
+    mood: "chilling",
+    languages: ["English"],
+    interests: ["🎬 Movies", "🎵 Music"]
+  };
   try {
     const raw = localStorage.getItem("hg_user_profile");
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
         avatarEmoji: parsed.avatarEmoji || null,
-        mood: parsed.mood !== undefined ? parsed.mood : DEFAULT_USER_PROFILE.mood,
-        languages: Array.isArray(parsed.languages) ? parsed.languages : [...DEFAULT_USER_PROFILE.languages],
-        interests: Array.isArray(parsed.interests) ? parsed.interests : [...DEFAULT_USER_PROFILE.interests]
+        mood: parsed.mood !== undefined ? parsed.mood : fallback.mood,
+        languages: Array.isArray(parsed.languages) ? parsed.languages : [...fallback.languages],
+        interests: Array.isArray(parsed.interests) ? parsed.interests : [...fallback.interests]
       };
     }
   } catch (e) {}
   return {
     avatarEmoji: null,
-    mood: DEFAULT_USER_PROFILE.mood,
-    languages: [...DEFAULT_USER_PROFILE.languages],
-    interests: [...DEFAULT_USER_PROFILE.interests]
+    mood: fallback.mood,
+    languages: [...fallback.languages],
+    interests: [...fallback.interests]
   };
 }
 
@@ -14417,8 +14404,6 @@ function getCrownIconHtml(tier) {
   const meta = CROWN_TIER_META[tier];
   return `<i class="fa-solid fa-crown v2-msg-crown tier-${tier}" title="${meta.label}"></i>`;
 }
-
-let activeProfilePickerMode = null;
 
 function openProfilePickerModal(mode) {
   activeProfilePickerMode = mode;
