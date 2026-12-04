@@ -531,7 +531,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v460";
+const APP_CLIENT_VERSION = "v461";
 let clientSessionDeployId = null;
 let isAppShellReloading = false;
 let pendingAppShellReload = false;
@@ -7460,12 +7460,14 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
     const safeReplyNick = escapeHtml(displayReplyNick);
     const cleanReplyRaw = decodeHtmlEntities(msg.replyTo.text || "");
     const safeReplyText = escapeHtml(maskSocialKeywords(maskPhoneNumbers(cleanReplyRaw)));
+    const cleanReplyFullRaw = decodeHtmlEntities(msg.replyTo.fullText || msg.replyTo.text || "");
+    const safeReplyFull = escapeHtml(maskSocialKeywords(maskPhoneNumbers(cleanReplyFullRaw)));
     const replyColor = (displayReplyNick === "You" || displayReplyNick === currentNickname) ? "#38bdf8" : getUserAccentColor(displayReplyNick);
     const safeParentId = escapeHtml(String(msg.replyTo.id || ""));
     const replyBadgeHtml = isReplyToMe ? `<div class="v2-reply-to-me-badge"><i class="fa-solid fa-reply"></i> Replied to You</div>` : "";
     replyHtml = `
       ${replyBadgeHtml}
-      <div class="v2-bubble-reply-quote" style="border-left-color: ${replyColor};" onclick="handleQuotedReplyClick(this)" data-target-id="${safeParentId}" data-reply-nick="${safeReplyNick}" data-reply-snippet="${safeReplyText}" title="Click to view original message">
+      <div class="v2-bubble-reply-quote" style="border-left-color: ${replyColor};" onclick="handleQuotedReplyClick(this)" data-target-id="${safeParentId}" data-reply-nick="${safeReplyNick}" data-reply-snippet="${safeReplyText}" data-reply-full="${safeReplyFull}" title="Click to view original message">
         <strong style="color: ${replyColor};">${safeReplyNick}</strong>: ${safeReplyText}
       </div>
     `;
@@ -10895,12 +10897,22 @@ function playBalloonSynthSound(type) {
 
 function scheduleBalloonGameAutoStart() {
   if (window.balloonGameAutoStarted || window.balloonGameDismissed) return;
+  try {
+    const nowMs = Date.now();
+    const dismissedUntil = Number(localStorage.getItem("hg_balloon_dismissed_until") || "0");
+    const lastAutoAt = Number(localStorage.getItem("hg_balloon_last_auto_at") || "0");
+    if ((dismissedUntil && nowMs < dismissedUntil) || (lastAutoAt && nowMs - lastAutoAt < 6 * 60 * 60 * 1000)) {
+      window.balloonGameAutoStarted = true;
+      return;
+    }
+  } catch (e) {}
   window.balloonGameAutoStarted = true;
 
   setTimeout(() => {
     const groupInput = document.getElementById("v2-group-input-field");
     const isTyping = groupInput && (document.activeElement === groupInput || (groupInput.value && groupInput.value.trim().length > 0));
     if (!window.balloonGameDismissed && !inCall && !currentMatchTargetId && !isTyping) {
+      try { localStorage.setItem("hg_balloon_last_auto_at", String(Date.now())); } catch (e) {}
       initBalloonGame();
       ensureInputFieldsVisibility();
     }
@@ -11629,6 +11641,7 @@ function expandBalloonGame() {
 
 function dismissBalloonGame() {
   window.balloonGameDismissed = true;
+  try { localStorage.setItem("hg_balloon_dismissed_until", String(Date.now() + 24 * 60 * 60 * 1000)); } catch (e) {}
   balloonGameState.isActive = false;
   if (balloonGameState.autoMinimizeTimer) {
     clearTimeout(balloonGameState.autoMinimizeTimer);
@@ -14012,7 +14025,7 @@ function handleQuotedReplyClick(targetOrEl, authorNick, snippetText) {
   if (targetOrEl && typeof targetOrEl === "object" && targetOrEl.getAttribute) {
     targetMsgId = targetOrEl.getAttribute("data-target-id") || "";
     authorNick = targetOrEl.getAttribute("data-reply-nick") || authorNick;
-    snippetText = targetOrEl.getAttribute("data-reply-snippet") || snippetText;
+    snippetText = targetOrEl.getAttribute("data-reply-full") || targetOrEl.getAttribute("data-reply-snippet") || snippetText;
   }
   if (!targetMsgId && !snippetText) return;
 
