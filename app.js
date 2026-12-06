@@ -531,7 +531,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v479";
+const APP_CLIENT_VERSION = "v480";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -2167,7 +2167,9 @@ function initSocketConnection() {
     });
 
     socket.on("my_gangs_list", (data) => {
-      renderPublicGangsList(data && Array.isArray(data.gangs) ? data.gangs : []);
+      const list = data && Array.isArray(data.gangs) ? data.gangs : [];
+      window._lastMyGangsList = list;
+      renderPublicGangsList(list);
     });
 
     socket.on("gang_logo_uploaded", (data) => {

@@ -9,6 +9,7 @@ var _selectedCreateGangLangs = ["English"];
 var _pendingFormLogoData = null;
 window._editingGangCode = null;
 window._lastGangsByCode = {};
+window._lastMyGangsList = [];
 window.currentGangMeta = null;
 
 function getMyProfileLanguagesSafe() {
@@ -278,6 +279,8 @@ function refreshMyAndJoinedGangs() {
       anonUserId: getOrCreateAnonUserId(),
       joinedCodes: getJoinedGangCodesSafe(),
     });
+  } else {
+    renderPublicGangsList(Array.isArray(window._lastMyGangsList) ? window._lastMyGangsList : []);
   }
 }
 
@@ -287,6 +290,7 @@ function openV2GangsModal() {
   modal.classList.remove("hidden");
   toggleCreateGangPane(false);
   renderGangLanguageChips();
+  renderPublicGangsList(Array.isArray(window._lastMyGangsList) ? window._lastMyGangsList : []);
   refreshMyAndJoinedGangs();
 }
 
