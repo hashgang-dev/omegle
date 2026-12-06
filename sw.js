@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hashgang-v466';
+const CACHE_NAME = 'hashgang-v479';
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -7,6 +7,7 @@ const ASSETS_TO_CACHE = [
   '/app.js',
   '/bad_words_config.js',
   '/ludo_game.js',
+  '/gangs_ui.js',
   '/assets/dice-roll.mp3',
   '/rubberband-processor.js',
   '/rubberband.wasm',

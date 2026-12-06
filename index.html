@@ -74,7 +74,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- v2 Modern Glassmorphic Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=466" />
+  <link rel="stylesheet" href="style.css?v=479" />
 
   <!-- Google AdSense Library (Ready for approval) -->
   <meta name="google-adsense-account" content="ca-pub-6927010746708408" />
@@ -258,11 +258,11 @@
     <header class="v2-top-bar">
       <div class="v2-header-brand-col">
         <a href="index.html" class="v2-brand-logo" title="HashGANG Home">
-          <img src="logo-sm.webp" alt="HashGANG Logo" class="v2-brand-img" width="40" height="40" />
+          <img src="logo-sm.webp" alt="HashGANG Logo" class="v2-brand-img" id="v2-brand-logo-img" width="40" height="40" />
         </a>
         <div class="v2-brand-meta-col">
           <div class="v2-brand-title-row">
-            <span class="v2-brand-name" id="v2-brand-title-text">HashGANG</span>
+            <span class="v2-brand-name" id="v2-brand-title-text" dir="auto">HashGANG</span>
           </div>
           <div class="v2-header-submeta" id="v2-header-submeta">
             <span id="v2-group-room-badge" style="display: none;" aria-hidden="true">Group #1</span>
@@ -277,50 +277,23 @@
       <span id="v2-group-online-count" style="display: none;" aria-hidden="true">1</span>
 
       <div class="v2-top-right">
+        <!-- Custom #GANGs Hub Button (Icon-only on mobile) -->
+        <button class="v2-gangs-pill-btn" id="v2-top-gangs-btn" title="Discover & Create #GANGs"
+          onclick="openV2GangsModal()">
+          <i class="fa-solid fa-users"></i>
+          <span class="v2-gangs-btn-label">#GANGs</span>
+        </button>
+
         <!-- Report & Block Stranger Flag Button (Visible only during private call) -->
         <button class="v2-icon-btn v2-top-flag-btn hidden" id="v2-btn-flag-report" title="Report & Block Stranger"
           onclick="v2ReportAndBlockStranger()">
           <i class="fa-solid fa-flag text-rose-500"></i>
         </button>
 
-        <!-- Settings Button (Swapped with Flag during private call) -->
+        <!-- Settings Button -->
         <button class="v2-icon-btn" id="v2-btn-settings-toggle" title="Settings" onclick="openV2SettingsModal()">
           <i class="fa-solid fa-gear"></i>
         </button>
-
-        <!-- Top Hamburger Menu -->
-        <button class="v2-icon-btn" id="v2-btn-menu-toggle" title="Menu" onclick="toggleV2Menu(event)">
-          <i class="fa-solid fa-bars"></i>
-        </button>
-      </div>
-
-      <!-- Top Dropdown Popover Menu -->
-      <div class="v2-popover-menu hidden" id="v2-popover-menu">
-        <a href="#" id="v2-menu-share-app" onclick="handleMenuShareClick(event)"
-          style="color: #34d399; font-weight: 700">
-          <i class="fa-solid fa-user-plus"></i> Invite Friends
-        </a>
-        <a href="#" id="v2-menu-settings" onclick="openV2SettingsModal(event)"
-          style="color: #c084fc; font-weight: 700">
-          <i class="fa-solid fa-gear"></i> Settings
-        </a>
-        <a href="#" id="v2-menu-pwa-install" onclick="handlePwaInstallPrompt(event)"
-          style="color: #38bdf8; font-weight: 700">
-          <i class="fa-solid fa-download"></i> Install App
-        </a>
-        <div class="v2-menu-divider"></div>
-        <a href="website.html"><i class="fa-solid fa-house"></i> Home</a>
-        <a href="about.html"><i class="fa-solid fa-circle-info"></i> About Us</a>
-        <a href="contact.html"><i class="fa-solid fa-envelope"></i> Contact Us</a>
-        <a href="blog/index.html"><i class="fa-solid fa-newspaper"></i> Blog</a>
-        <a href="press.html"><i class="fa-solid fa-bullhorn"></i> Press</a>
-        <div class="v2-menu-divider"></div>
-        <a href="privacy-policy.html" target="_blank"><i class="fa-solid fa-user-shield"></i> Privacy Policy</a>
-        <a href="terms-of-service.html" target="_blank"><i class="fa-solid fa-file-contract"></i> Terms of Service</a>
-        <a href="https://hashgang.com/?utm_source=chat_subdomain&utm_medium=header&utm_campaign=internal_referral"
-          target="_blank" rel="noopener" style="color: #f066ff; font-weight: 700">
-          <i class="fa-solid fa-globe"></i> HashGANG
-        </a>
       </div>
     </header>
 
@@ -414,6 +387,8 @@
 
         <!-- STAGE 1: Real-Time Multiplayer Group Chat & 1v1 Invitation Hub -->
         <div class="v2-stage-overlay v2-group-chat-stage" id="v2-group-chat-stage">
+          <!-- Subtle GANG Code Watermark (Visible only in Custom GANGs) -->
+          <div class="v2-gang-code-watermark hidden" id="v2-gang-code-watermark" aria-hidden="true"></div>
           <!-- Group Chat Messages Feed (Timeless, No Timestamps) -->
           <div class="v2-group-feed" id="v2-group-messages-feed">
             <div class="v2-feed-skeleton-wrap" id="v2-lounge-skeleton">
@@ -474,7 +449,7 @@
               <button class="v2-dock-call-trigger" id="v2-btn-open-1v1-drawer" onclick="toggleV2CallDrawer()" title="Start Private Chat">
                 <i class="fa-solid fa-paperclip"></i>
               </button>
-              <textarea id="v2-group-input-field" placeholder="Share your thoughts, feelings or day..." maxlength="180" rows="1" autocomplete="off"></textarea>
+              <textarea id="v2-group-input-field" dir="auto" placeholder="Share your thoughts, feelings or day..." maxlength="180" rows="1" autocomplete="off"></textarea>
               <button class="v2-group-send-btn" id="v2-btn-group-send" onclick="sendGroupMessage()" title="Send Message">
                 <i class="fa-solid fa-paper-plane"></i>
               </button>
@@ -537,7 +512,7 @@
               </div>
 
               <!-- Section 2: Invite your friends via private link -->
-              <div class="v2-drawer-section">
+              <div class="v2-drawer-section" id="v2-drawer-private-link-section">
                 <div class="v2-drawer-section-title">
                   <i class="fa-solid fa-link text-indigo-400"></i>
                   <span>Invite your friends via private link</span>
@@ -590,6 +565,34 @@
                   </div>
                   <button class="v2-btn-play-tile ludo-btn" title="Invite Group to Ludo">
                     <i class="fa-solid fa-play"></i> PLAY
+                  </button>
+                </div>
+              </div>
+
+              <!-- GANG Share & Install Quick Row (Below Mini Games, visible inside Custom GANGs) -->
+              <div class="v2-drawer-section hidden" id="v2-drawer-gang-actions-section">
+                <div class="v2-drawer-section-title">
+                  <i class="fa-solid fa-users text-indigo-400"></i>
+                  <span>GANG Actions</span>
+                </div>
+                <div class="v2-attach-top-row">
+                  <button class="v2-attach-quick-btn" id="v2-attach-gang-share-tile" onclick="closeV2CallDrawer(); copyCurrentGangInviteLink();" type="button" style="border-color:rgba(167,139,250,0.4);">
+                    <span class="v2-quick-btn-icon"><i class="fa-solid fa-share-nodes" style="color:#a78bfa;"></i></span>
+                    <span class="v2-quick-btn-label" id="v2-attach-gang-share-label">Share GANG</span>
+                  </button>
+                  <button class="v2-attach-quick-btn" id="v2-attach-gang-install-tile" onclick="closeV2CallDrawer(); installCurrentGangPwa();" type="button" style="border-color:rgba(56,189,248,0.4);">
+                    <span class="v2-quick-btn-icon"><i class="fa-solid fa-download" style="color:#38bdf8;"></i></span>
+                    <span class="v2-quick-btn-label" id="v2-attach-gang-install-label">Install App</span>
+                  </button>
+                </div>
+                <div class="v2-attach-top-row" style="margin-top:8px;">
+                  <button class="v2-attach-quick-btn" id="v2-attach-gang-report-tile" onclick="closeV2CallDrawer(); reportCurrentGang();" type="button" style="border-color:rgba(244,63,94,0.4);">
+                    <span class="v2-quick-btn-icon"><i class="fa-solid fa-flag" style="color:#f43f5e;"></i></span>
+                    <span class="v2-quick-btn-label">Report GANG</span>
+                  </button>
+                  <button class="v2-attach-quick-btn" id="v2-attach-gang-leave-tile" onclick="closeV2CallDrawer(); leaveCurrentGang();" type="button" style="border-color:rgba(148,163,184,0.35);">
+                    <span class="v2-quick-btn-icon"><i class="fa-solid fa-right-from-bracket" style="color:#cbd5e1;"></i></span>
+                    <span class="v2-quick-btn-label">Leave GANG</span>
                   </button>
                 </div>
               </div>
@@ -1740,7 +1743,20 @@
             </div>
           </div>
 
-          <!-- Card 9: App Version & Diagnostics -->
+          <!-- Card 9: Install App (Dedicated Card) -->
+          <div class="v2-settings-group" id="v2-settings-install-app-card">
+            <div class="v2-settings-group-title">
+              <i class="fa-solid fa-mobile-screen-button text-sky-400"></i> <span id="v2-settings-install-card-title">Install App</span>
+            </div>
+            <p class="v2-settings-desc" id="v2-settings-install-desc" style="margin-bottom: 10px;">
+              Add this app directly to your home screen for instant 1-tap access.
+            </p>
+            <button type="button" class="v2-diag-btn update" id="v2-btn-settings-install-app" onclick="installCurrentGangPwa()" style="width:100%; justify-content:center; background:rgba(56,189,248,0.16); border-color:rgba(56,189,248,0.4); color:#38bdf8;">
+              <i class="fa-solid fa-download"></i> <span id="v2-settings-install-label">Install HashGANG App</span>
+            </button>
+          </div>
+
+          <!-- Card 10: App Version & Diagnostics -->
           <div class="v2-settings-group" id="v2-settings-app-info-card">
             <div class="v2-settings-group-title">
               <i class="fa-solid fa-circle-info text-sky-400"></i> App Info &amp; Diagnostics
@@ -1767,6 +1783,10 @@
           <!-- Card 10: Legal, Safety & Trust Footer Links -->
           <div class="v2-settings-legal-footer">
             <div class="v2-settings-legal-links">
+              <a href="website.html" target="_blank" rel="noopener">Home</a>
+              <span class="v2-legal-sep">•</span>
+              <a href="blog/index.html" target="_blank" rel="noopener">Blog</a>
+              <span class="v2-legal-sep">•</span>
               <a href="terms-of-service.html" target="_blank" rel="noopener">Terms of Service</a>
               <span class="v2-legal-sep">•</span>
               <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>
@@ -1830,13 +1850,145 @@
       </div>
     </div>
 
+    <!-- Custom #GANGs Fullscreen Modal (Discover, Search, FAB Create & Manage) -->
+    <div class="v2-modal-overlay v2-gangs-fullscreen-overlay hidden" id="v2-gangs-hub-modal" onclick="if(event.target===this) closeV2GangsModal()">
+      <div class="v2-modal-card v2-gangs-modal-card v2-gangs-fullscreen" role="dialog" aria-modal="true" aria-labelledby="v2-gangs-modal-title">
+        <div class="v2-modal-header">
+          <div class="v2-modal-title-wrap">
+            <i class="fa-solid fa-users" style="color:#a78bfa;"></i>
+            <h3 id="v2-gangs-modal-title">#GANGs</h3>
+          </div>
+          <button type="button" class="v2-modal-close" onclick="closeV2GangsModal()" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="v2-gangs-body">
+          <!-- View 1: #GANGs Listing (Visual App Promo + HashGANG + My GANGs + Link-Joined GANGs + FAB) -->
+          <div id="v2-gangs-pane-discover">
+            <div style="margin-bottom:14px; padding:14px; border-radius:14px; background:linear-gradient(135deg, rgba(99,102,241,0.18), rgba(168,85,247,0.16)); border:1px solid rgba(167,139,250,0.35);">
+              <!-- Visual Home-Screen App Transformation Preview (Before -> After with distinct icon) -->
+              <div style="display:flex; align-items:center; justify-content:center; gap:18px; margin-bottom:12px;">
+                <div style="display:flex; flex-direction:column; align-items:center; gap:5px; width:74px;">
+                  <img src="logo-sm.webp" alt="#GANG" style="width:48px; height:48px; border-radius:13px; object-fit:cover; box-shadow:0 4px 12px rgba(0,0,0,0.4);" />
+                  <span style="font-size:0.7rem; color:#94a3b8; font-weight:600;">#GANG</span>
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:center; color:#a78bfa; font-size:1.05rem;">
+                  <i class="fa-solid fa-arrow-right"></i>
+                  <span style="font-size:0.62rem; color:#c4b5fd; margin-top:2px;">Your App</span>
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:5px; width:86px;">
+                  <div style="width:48px; height:48px; border-radius:13px; background:linear-gradient(135deg, #f59e0b, #ec4899); display:flex; align-items:center; justify-content:center; font-size:1.45rem; border:2px solid rgba(255,255,255,0.28); box-shadow:0 4px 14px rgba(236,72,153,0.35);">🎓</div>
+                  <span style="font-size:0.72rem; color:#f8fafc; font-weight:700;">Classmates</span>
+                </div>
+              </div>
+              <div style="text-align:center; margin-bottom:10px;">
+                <div style="font-size:0.86rem; font-weight:700; color:#f8fafc;">✨ Launch Your Own #GANG App</div>
+                <div style="font-size:0.73rem; color:#cbd5e1; margin-top:2px;">Your custom name, your custom logo &amp; installable home-screen app for friends!</div>
+              </div>
+              <button type="button" class="v2-gangs-create-btn" onclick="toggleCreateGangPane(true)" style="width:100%; padding:10px 14px; font-size:0.82rem;">
+                + Create My #GANG App
+              </button>
+            </div>
+            <div id="v2-gangs-discover-list" class="v2-gangs-list">
+              <div class="v2-gangs-empty">Loading your #GANGs...</div>
+            </div>
+          </div>
+
+          <!-- View 2: Unified Create / Edit GANG Form -->
+          <div id="v2-gangs-pane-create" class="hidden">
+            <button type="button" class="v2-gang-mini-btn" onclick="toggleCreateGangPane(false)" style="margin-bottom:12px;">
+              <i class="fa-solid fa-arrow-left"></i> Back to #GANGs
+            </button>
+            <div class="v2-gangs-create-box">
+              <!-- Visual Home-Screen App Transformation Preview -->
+              <div id="v2-gang-visual-preview" style="margin-bottom:14px; padding:12px; border-radius:12px; background:linear-gradient(135deg, rgba(99,102,241,0.14), rgba(15,23,42,0.85)); border:1px solid rgba(167,139,250,0.28); display:flex; align-items:center; justify-content:center; gap:16px;">
+                <div style="display:flex; flex-direction:column; align-items:center; gap:5px; width:74px;">
+                  <img src="logo-sm.webp" alt="#GANG" style="width:48px; height:48px; border-radius:13px; object-fit:cover; box-shadow:0 4px 12px rgba(0,0,0,0.4);" />
+                  <span style="font-size:0.7rem; color:#94a3b8; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:74px;">#GANG</span>
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:center; color:#a78bfa; font-size:1rem;">
+                  <i class="fa-solid fa-arrow-right"></i>
+                  <span style="font-size:0.6rem; color:#c4b5fd; margin-top:2px;">Your App</span>
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:5px; width:86px;">
+                  <img id="v2-gang-visual-after-logo" src="logo-sm.webp" alt="Your GANG" style="width:48px; height:48px; border-radius:13px; object-fit:cover; border:2px solid rgba(167,139,250,0.6); box-shadow:0 4px 14px rgba(139,92,246,0.35);" />
+                  <span id="v2-gang-visual-after-name" dir="auto" style="font-size:0.72rem; color:#f8fafc; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:86px;">Your GANG</span>
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label for="v2-gang-create-name" class="v2-gangs-label" id="v2-gang-form-title" style="margin-bottom:0; font-size:0.92rem;">Create Your Own GANG</label>
+                <span id="v2-gang-name-counter" style="font-size:0.72rem; color:#94a3b8;">0/25</span>
+              </div>
+              <input type="text" id="v2-gang-create-name" dir="auto" class="v2-gangs-input" style="width:100%; box-sizing:border-box;" placeholder="e.g. Classmates, Night Owls..." maxlength="25" oninput="updateGangNameCounter(); clearGangFormError();" />
+
+              <!-- Optional GANG Logo Picker -->
+              <div style="margin-top:12px;">
+                <label class="v2-gangs-label" style="margin-bottom:6px;">GANG Logo <span style="color:#94a3b8; font-weight:400;">(Optional • PNG/JPG/WebP under 150KB)</span></label>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <img id="v2-gang-form-logo-preview" src="logo-sm.webp" alt="Logo Preview" style="width:44px; height:44px; border-radius:10px; object-fit:cover; border:1px solid rgba(255,255,255,0.14);" />
+                  <button type="button" class="v2-gang-mini-btn" onclick="triggerFormLogoPicker()">
+                    <i class="fa-solid fa-image"></i> Choose Logo
+                  </button>
+                  <button type="button" class="v2-gang-mini-btn hidden" id="v2-gang-form-logo-clear" onclick="clearFormLogoPicker()">
+                    Remove
+                  </button>
+                </div>
+              </div>
+
+              <label class="v2-gangs-label" style="margin-top: 12px;">Languages (Select up to 5 • English default)</label>
+              <div class="v2-gang-lang-chips-row" id="v2-gang-create-lang-chips"></div>
+
+              <div id="v2-gang-rules-box" style="margin-top:14px; padding:10px 12px; border-radius:10px; background:rgba(15,23,42,0.72); border:1px solid rgba(255,255,255,0.09); font-size:0.74rem; color:#cbd5e1; line-height:1.45;">
+                <strong style="color:#f8fafc; display:block; margin-bottom:5px;">📜 GANG Rules &amp; Terms</strong>
+                <div>⏳ <strong>Auto-Expiry:</strong> Inactive GANGs are automatically removed after 60 mins of inactivity (installed GANG PWAs fall back to HashGANG).</div>
+                <div style="margin-top:4px;">🖼️ <strong>Logo &amp; Copyright:</strong> Custom logos require admin approval. Copyrighted, trademarked, NSFW, or illegal logos will be removed, and the uploader bears 100% legal responsibility.</div>
+                <div style="margin-top:4px;">🛡️ <strong>Safety:</strong> Zero tolerance for phone leaks, links, harassment, or CSAM — violations trigger immediate freeze &amp; ban.</div>
+                <label style="display:flex; align-items:center; gap:8px; margin-top:8px; color:#f8fafc; font-weight:600; cursor:pointer;">
+                  <input type="checkbox" id="v2-gang-terms-agree" onchange="clearGangFormError()" style="width:16px; height:16px; accent-color:#8b5cf6;" />
+                  <span>I agree to the GANG Rules &amp; Terms</span>
+                </label>
+              </div>
+
+              <div id="v2-gang-form-error" class="hidden" style="margin-top:10px; padding:8px 10px; border-radius:8px; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; font-size:0.78rem;"></div>
+
+              <button type="button" class="v2-gangs-create-btn" id="v2-gang-create-submit-btn" onclick="submitCreateOrUpdateGang()" style="width:100%; margin-top:14px; padding:12px;">
+                Create GANG
+              </button>
+            </div>
+          </div>
+          <input type="file" id="v2-gang-logo-input" class="hidden" accept="image/png,image/jpeg,image/webp" onchange="handleGangLogoFileSelected(event)" />
+        </div>
+
+        <!-- Floating Action Button (+ Icon Only) -->
+        <button type="button" class="v2-gangs-fab-btn" id="v2-gangs-fab-btn" onclick="toggleCreateGangPane(true)" title="Create New GANG" aria-label="Create New GANG">
+          <i class="fa-solid fa-plus"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Busy GANG Modal (Shown when 26th member tries to join a 25/25 full GANG) -->
+    <div class="v2-modal-overlay hidden" id="v2-gang-busy-modal" onclick="if(event.target===this) closeGangBusyModal()">
+      <div class="v2-modal-card" style="max-width:380px; padding:20px; text-align:center;">
+        <div style="font-size:2rem; margin-bottom:8px;">⏳</div>
+        <h3 style="margin:0 0 8px; color:#f8fafc;">GANG is Busy Right Now</h3>
+        <p id="v2-gang-busy-msg" style="font-size:0.86rem; color:#cbd5e1; margin-bottom:16px;">This GANG is currently at full capacity. Please try again in a moment or join HashGANG Public Lounge.</p>
+        <div style="display:flex; gap:10px; justify-content:center;">
+          <button type="button" class="v2-gang-mini-btn" onclick="retryBusyGangJoin()" style="padding:9px 16px;">🔄 Retry</button>
+          <button type="button" class="v2-gang-join-btn" onclick="closeGangBusyModal(); switchToPublicLounge();" style="padding:9px 16px;">🌍 Join HashGANG</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Scripts Injection -->
     <script src="ads.js?v=351" defer></script>
     <script src="ad_mediation_config.js?v=351" defer></script>
     <script src="socket.io.min.js?v=301"></script>
     <script src="bad_words_config.js?v=386" defer></script>
-    <script src="ludo_game.js?v=466" defer></script>
-    <script src="app.js?v=466" defer></script>
+    <script src="ludo_game.js?v=479" defer></script>
+    <script src="app.js?v=479" defer></script>
+    <script src="gangs_ui.js?v=479" defer></script>
 </body>
 
 </html>

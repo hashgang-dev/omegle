@@ -942,6 +942,9 @@
       <button class="tab-btn" onclick="switchTab('callOps')">
         <i class="fa-solid fa-phone-volume"></i> 7. Call Traffic & Reports Queue
       </button>
+      <button class="tab-btn" onclick="switchTab('gangLogos')">
+        <i class="fa-solid fa-images"></i> 8. #GANGs &amp; Logos
+      </button>
     </nav>
 
     <main>
@@ -1789,6 +1792,53 @@
           </div>
         </div>
       </section>
+      <!-- ==================== TAB 8: #GANG LOGOS MODERATION ==================== -->
+      <section id="gangLogos" class="tab-content">
+        <div class="card">
+          <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <h2><i class="fa-solid fa-images"></i> All #GANGs &amp; Logo Moderation</h2>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="text" id="adminGangSearchInput" placeholder="Filter by name or #CODE..." oninput="filterAdminGangsGrid()" style="padding:8px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:rgba(15,23,42,0.8); color:#f8fafc; font-size:0.84rem;" />
+              <button class="btn btn-primary" onclick="loadGangLogosQueue()">
+                <i class="fa-solid fa-rotate"></i> Refresh
+              </button>
+            </div>
+          </div>
+          <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:14px;">
+            Review logos uploaded by #GANG creators &amp; community reports before approving icons or suspending a GANG.
+          </p>
+          <div id="gangLogosGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px;">
+            <div style="color:#94a3b8;">Click Refresh Queue to load uploaded GANG logos...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Edit GANG Modal (Name, Languages, Logo) -->
+      <div id="adminEditGangModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+        <div style="background:#0f172a; border:1px solid rgba(255,255,255,0.15); border-radius:14px; max-width:420px; width:100%; padding:18px; color:#f8fafc;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="margin:0; font-size:1rem;">✏️ Edit #GANG (<span id="adminEditGangCodeLabel"></span>)</h3>
+            <button onclick="closeAdminEditGangModal()" style="background:none; border:none; color:#94a3b8; font-size:1.2rem; cursor:pointer;">&times;</button>
+          </div>
+          <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:4px;">GANG Name (3-25 chars)</label>
+          <input type="text" id="adminEditGangName" maxlength="25" style="width:100%; box-sizing:border-box; padding:9px 11px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:#1e293b; color:#fff; margin-bottom:10px;" />
+
+          <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:4px;">Languages (comma-separated, max 5)</label>
+          <input type="text" id="adminEditGangLangs" placeholder="English, Telugu, Hindi" style="width:100%; box-sizing:border-box; padding:9px 11px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:#1e293b; color:#fff; margin-bottom:10px;" />
+
+          <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:6px;">GANG Logo (PNG/JPG/WebP &lt; 150KB)</label>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+            <img id="adminEditGangLogoPreview" src="../logo-sm.webp" style="width:46px; height:46px; border-radius:10px; object-fit:cover; border:1px solid rgba(255,255,255,0.18);" />
+            <input type="file" id="adminEditGangLogoInput" accept="image/png,image/jpeg,image/webp" onchange="handleAdminGangLogoFile(event)" style="font-size:0.76rem; color:#cbd5e1; flex:1; min-width:0;" />
+            <button type="button" onclick="clearAdminGangEditLogo()" style="padding:6px 9px; border-radius:6px; border:1px solid rgba(255,255,255,0.15); background:#1e293b; color:#cbd5e1; font-size:0.74rem; cursor:pointer;">Reset</button>
+          </div>
+
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" onclick="closeAdminEditGangModal()" style="padding:8px 14px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:transparent; color:#cbd5e1; cursor:pointer;">Cancel</button>
+            <button type="button" onclick="saveAdminEditGang()" style="padding:8px 16px; border-radius:8px; border:none; background:#6366f1; color:#fff; font-weight:700; cursor:pointer;">Save Changes</button>
+          </div>
+        </div>
+      </div>
     </main>
   </div>
 
@@ -1892,6 +1942,186 @@
       else if (tabId === "loungeOps") loadLoungeRooms();
       else if (tabId === "userDirectory") { loadUserDirectory(currentUserDirPage || 1); loadFavoritesNetwork(); }
       else if (tabId === "callOps") loadCallOpsData();
+      else if (tabId === "gangLogos") loadGangLogosQueue();
+    }
+
+    async function loadGangLogosQueue() {
+      const grid = document.getElementById("gangLogosGrid");
+      if (!grid) return;
+      grid.innerHTML = `<div style="color:#94a3b8;">Loading logos...</div>`;
+      try {
+        const res = await fetch(`${API_BASE}/admin/gang-logos`, {
+          headers: { "x-admin-secret": getAdminSecret() },
+        });
+        const data = await res.json();
+        if (!data.success || !Array.isArray(data.logos) || data.logos.length === 0) {
+          grid.innerHTML = `<div style="color:#94a3b8;">No pending or reviewed custom #GANG logos yet.</div>`;
+          return;
+        }
+        window._adminAllGangs = data.logos;
+        renderAdminGangsGrid(data.logos);
+      } catch (e) {
+        grid.innerHTML = `<div style="color:#f87171;">Failed to load GANGs: ${e.message}</div>`;
+      }
+    }
+
+    function filterAdminGangsGrid() {
+      const q = (document.getElementById("adminGangSearchInput")?.value || "").trim().toLowerCase();
+      const all = Array.isArray(window._adminAllGangs) ? window._adminAllGangs : [];
+      if (!q) return renderAdminGangsGrid(all);
+      renderAdminGangsGrid(all.filter((g) => (g.name || "").toLowerCase().includes(q) || (g.gangCode || "").toLowerCase().includes(q)));
+    }
+
+    function renderAdminGangsGrid(list) {
+      const grid = document.getElementById("gangLogosGrid");
+      if (!grid) return;
+      if (!Array.isArray(list) || list.length === 0) {
+        grid.innerHTML = `<div style="color:#94a3b8;">No matching #GANGs found.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map((g) => {
+          const badgeColor = g.logoStatus === "approved" ? "#10b981" : g.logoStatus === "rejected" ? "#ef4444" : "#f59e0b";
+          const reportBadge = (g.reportCount || 0) > 0 ? `<span style="color:#f87171; font-weight:700; margin-left:6px;">🚩 ${g.reportCount} reports (24h)</span>` : "";
+          const frozenBadge = g.isFrozen ? `<span style="color:#ef4444; font-weight:700; margin-left:6px;">⛔ SUSPENDED</span>` : "";
+          const langsStr = Array.isArray(g.languages) && g.languages.length > 0 ? g.languages.join(", ") : "All";
+          const reasonsHtml = Array.isArray(g.reportEntries) && g.reportEntries.length > 0
+            ? `<div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.28); border-radius:8px; padding:6px 8px; font-size:0.72rem; color:#fca5a5;">
+                <strong>Report Reasons:</strong>
+                ${g.reportEntries.slice(-3).reverse().map((r) => `<div>• ${escapeHtml(r.reason || "Unsafe GANG")} (${new Date(r.timestamp).toLocaleTimeString()})</div>`).join("")}
+               </div>`
+            : "";
+          const safeLogoSrc = (typeof g.logoData === "string" && /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(g.logoData))
+            ? g.logoData
+            : "../logo-sm.webp";
+          return `
+            <div style="background:rgba(15,23,42,0.7); border:1px solid ${g.isFrozen ? 'rgba(239,68,68,0.45)' : 'rgba(255,255,255,0.1)'}; border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <img src="${safeLogoSrc}" style="width:54px; height:54px; border-radius:10px; object-fit:cover; border:1px solid rgba(255,255,255,0.15);" />
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:700; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(g.name)}</div>
+                  <div style="font-size:0.75rem; color:#94a3b8;">#${escapeHtml(g.gangCode)} • Score ${g.activeScore || 0}${reportBadge}${frozenBadge}</div>
+                  <div style="font-size:0.7rem; color:#a5b4fc; margin-top:2px;">🌐 ${escapeHtml(langsStr)}</div>
+                  <span style="display:inline-block; margin-top:3px; font-size:0.7rem; font-weight:700; color:${badgeColor}; text-transform:uppercase;">Logo: ${g.logoStatus}</span>
+                </div>
+              </div>
+              ${reasonsHtml}
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${g.logoData ? `<button class="btn" style="flex:1; background:#10b981; color:#fff; border:none; padding:7px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="reviewGangLogoDecision('${escapeHtml(g.gangCode)}', 'approved')">✅ Approve</button>
+                <button class="btn" style="flex:1; background:#ef4444; color:#fff; border:none; padding:7px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="reviewGangLogoDecision('${escapeHtml(g.gangCode)}', 'rejected')">❌ Reject</button>` : ""}
+                <button class="btn" style="flex:1; background:#6366f1; color:#fff; border:none; padding:7px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="editAdminGangPrompt('${escapeHtml(g.gangCode)}', '${escapeHtml(g.name)}', '${escapeHtml(Array.isArray(g.languages) ? g.languages.join(',') : 'English')}')">✏️ Edit</button>
+                <button class="btn" style="width:100%; background:${g.isFrozen ? '#3b82f6' : '#7f1d1d'}; color:#fff; border:none; padding:7px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="toggleAdminGangSuspend('${escapeHtml(g.gangCode)}', ${!g.isFrozen})">${g.isFrozen ? '🔓 Unsuspend GANG' : '⛔ Suspend / Freeze GANG'}</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+    }
+
+    var _adminEditGangState = { code: "", logoData: null, clearLogo: false };
+
+    function editAdminGangPrompt(gangCode) {
+      const g = (window._adminAllGangs || []).find((x) => x.gangCode === gangCode);
+      if (!g) return;
+      _adminEditGangState = { code: gangCode, logoData: null, clearLogo: false };
+      document.getElementById("adminEditGangCodeLabel").textContent = "#" + gangCode;
+      document.getElementById("adminEditGangName").value = g.name || "";
+      document.getElementById("adminEditGangLangs").value = Array.isArray(g.languages) ? g.languages.join(", ") : "English";
+      document.getElementById("adminEditGangLogoPreview").src = g.logoData || "../logo-sm.webp";
+      document.getElementById("adminEditGangLogoInput").value = "";
+      document.getElementById("adminEditGangModal").style.display = "flex";
+    }
+
+    function closeAdminEditGangModal() {
+      document.getElementById("adminEditGangModal").style.display = "none";
+    }
+
+    function handleAdminGangLogoFile(e) {
+      const f = e && e.target && e.target.files ? e.target.files[0] : null;
+      if (!f) return;
+      if (f.size > 150 * 1024) { alert("Logo must be under 150KB"); return; }
+      const r = new FileReader();
+      r.onload = () => {
+        _adminEditGangState.logoData = r.result;
+        _adminEditGangState.clearLogo = false;
+        document.getElementById("adminEditGangLogoPreview").src = r.result;
+      };
+      r.readAsDataURL(f);
+    }
+
+    function clearAdminGangEditLogo() {
+      _adminEditGangState.logoData = null;
+      _adminEditGangState.clearLogo = true;
+      document.getElementById("adminEditGangLogoPreview").src = "../logo-sm.webp";
+      document.getElementById("adminEditGangLogoInput").value = "";
+    }
+
+    async function saveAdminEditGang() {
+      const name = document.getElementById("adminEditGangName").value.trim();
+      if (name.length < 3) { alert("Name must be at least 3 chars"); return; }
+      const languages = document.getElementById("adminEditGangLangs").value.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 5);
+      try {
+        const res = await fetch(`${API_BASE}/admin/gang-edit`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-admin-secret": getAdminSecret() },
+          body: JSON.stringify({
+            gangCode: _adminEditGangState.code,
+            name,
+            languages,
+            logoData: _adminEditGangState.logoData,
+            clearLogo: _adminEditGangState.clearLogo,
+          }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          closeAdminEditGangModal();
+          loadGangLogosQueue();
+        } else {
+          alert(data.message || "Edit failed");
+        }
+      } catch (e) {
+        alert("Edit error: " + e.message);
+      }
+    }
+
+    async function reviewGangLogoDecision(gangCode, decision) {
+      try {
+        const res = await fetch(`${API_BASE}/admin/gang-logo-review`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-secret": getAdminSecret(),
+          },
+          body: JSON.stringify({ gangCode, decision }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          loadGangLogosQueue();
+        } else {
+          alert(data.message || "Review failed");
+        }
+      } catch (e) {
+        alert("Review error: " + e.message);
+      }
+    }
+
+    async function toggleAdminGangSuspend(gangCode, suspend) {
+      try {
+        const res = await fetch(`${API_BASE}/admin/gang-suspend`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-secret": getAdminSecret(),
+          },
+          body: JSON.stringify({ gangCode, suspend }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          loadGangLogosQueue();
+        } else {
+          alert(data.message || "Action failed");
+        }
+      } catch (e) {
+        alert("Suspend error: " + e.message);
+      }
     }
 
     // ==================== TAB 1: THREAT RADAR & PAGINATION ====================

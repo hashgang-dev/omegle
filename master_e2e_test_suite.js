@@ -1648,15 +1648,15 @@ async function runMasterE2ESuite() {
     const reloadedCooldown = await pNick.evaluate(() => window.getNicknameCooldownRemainingMs());
     logResult("1-Hour Cooldown Persistence Across Page Reload (F5)", reloadedCooldown > 3400000);
 
-    // Fast forward 61 minutes
+    // Fast forward 12 hours + 1 minute (NICKNAME_CHANGE_COOLDOWN_MS = 12h)
     await pNick.evaluate(() => {
-      localStorage.setItem("hg_nick_last_changed", (Date.now() - (61 * 60 * 1000)).toString());
+      localStorage.setItem("hg_nick_last_changed", (Date.now() - ((12 * 60 + 1) * 60 * 1000)).toString());
     });
     await pNick.click("#v2-btn-edit-nick");
     await pNick.waitForTimeout(300);
     const modalUnlocked = await pNick.locator("#v2-nickname-modal").isVisible();
     const saveUnlocked = !(await pNick.locator("#v2-btn-nickname-save").isDisabled());
-    logResult("Nickname Change Unlocked After 1-Hour Elapsed", modalUnlocked && saveUnlocked);
+    logResult("Nickname Change Unlocked After 12-Hour Cooldown Elapsed", modalUnlocked && saveUnlocked);
     await bNick.close();
 
     // 6.5 Asset Version Numbers Verification
@@ -2498,19 +2498,19 @@ async function runMasterE2ESuite() {
     const unsubRes = await axios.post(`${BACKEND_BASE}/push-unsubscribe`, { endpoint: testEndpoint });
     logResult("POST /push-unsubscribe safely deactivates subscription", unsubRes.status === 200);
 
-    // 10.7 Frontend Admin Console HTML Verification
-    const pageRes = await axios.get(`${FRONTEND_BASE}/admin-broadcast-push.html`);
+    // 10.7 Frontend Admin Console HTML Verification (Unified admin/index.html Push Suite)
+    const pageRes = await axios.get(`${FRONTEND_BASE}/admin/index.html`);
     const hasConsoleFeatures = pageRes.status === 200 &&
-      pageRes.data.includes("title-counter") &&
-      pageRes.data.includes("body-counter") &&
-      pageRes.data.includes("push-image") &&
-      pageRes.data.includes("preview-media-box") &&
-      pageRes.data.includes("push-title-error") &&
-      pageRes.data.includes("validateAllFields") &&
-      pageRes.data.includes("confirm-modal-overlay") &&
+      pageRes.data.includes("pushTitleCounter") &&
+      pageRes.data.includes("pushBodyCounter") &&
+      pageRes.data.includes("pushMediaInput") &&
+      pageRes.data.includes("previewPushMediaContainer") &&
+      pageRes.data.includes("pushTitleError") &&
+      pageRes.data.includes("validatePushTitle") &&
+      pageRes.data.includes("confirmPushModalOverlay") &&
       pageRes.data.includes("logo-sm.webp") &&
-      pageRes.data.includes("Admin Password *");
-    logResult("Frontend serves admin-broadcast-push.html with validation engine & live preview", hasConsoleFeatures);
+      pageRes.data.includes("Admin Password");
+    logResult("Frontend serves admin/index.html with Push Suite validation & live preview", hasConsoleFeatures);
 
     // 10.8 Secret Star ⭐ In-App Online Alert Delivery on Peer Connect
     const FAVORITES_API_URL = "http://localhost:5000/api/v1/strangerchat/favorites";
@@ -3599,6 +3599,110 @@ async function runMasterE2ESuite() {
 
   } catch (err) {
     logResult("Phase 12 Load & Concurrency Suite Execution", false, err.message);
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  // 📌 PHASE 13: User-Created Custom #GANGs, Isolation, Moderation & PWA
+  // ─────────────────────────────────────────────────────────────────────
+  console.log("\n───────────────────────────────────────────────────────────────────────");
+  console.log("📌 PHASE 13: Custom #GANGs, Isolation, Anti-Poach, Admin & PWA Suite");
+  console.log("───────────────────────────────────────────────────────────────────────");
+
+  try {
+    const gCreatorUid = `e2e_gang_host_${Date.now()}`;
+    const gLoungeUid = `e2e_gang_lounge_${Date.now()}`;
+    const gHost = io(SOCKET_URL, { transports: ["websocket"], forceNew: true });
+    const gLounge = io(SOCKET_URL, { transports: ["websocket"], forceNew: true });
+    await Promise.all([
+      new Promise((r, rej) => { gHost.on("connect", r); setTimeout(() => rej(new Error("gHost connect timeout")), 6000); }),
+      new Promise((r, rej) => { gLounge.on("connect", r); setTimeout(() => rej(new Error("gLounge connect timeout")), 6000); }),
+    ]);
+
+    // 1. Phone number GANG name rejection
+    const phoneErr = await new Promise((r) => {
+      gHost.once("custom_gang_error", r);
+      gHost.emit("create_custom_gang", { name: "Call 9876543210", languages: ["English"], anonUserId: gCreatorUid });
+    });
+    logResult("Custom GANG Phone Number Name Rejected", !!(phoneErr && phoneErr.message));
+
+    // 2. Create GANG with logo & languages (0-pt Newcomer allowed)
+    const samplePng = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    const createdGang = await new Promise((r, rej) => {
+      gHost.once("custom_gang_created", r);
+      gHost.once("custom_gang_error", (e) => rej(new Error(e.message)));
+      gHost.emit("create_custom_gang", {
+        name: "E2EGang",
+        languages: ["English", "Telugu"],
+        logoData: samplePng,
+        anonUserId: gCreatorUid,
+      });
+    });
+    logResult("Custom GANG Created with Languages & Pending Logo", !!(createdGang && createdGang.gangCode && createdGang.logoStatus === "pending"), `[#${createdGang.gangCode}]`);
+
+    // 3. Join GANG vs Public Lounge & Verify Isolation
+    const [joinedGang, joinedLounge] = await Promise.all([
+      new Promise((r) => { gHost.once("group_joined", r); gHost.emit("join_group_chat", { nickname: "GangHost", anonUserId: gCreatorUid, gangCode: createdGang.gangCode }); }),
+      new Promise((r) => { gLounge.once("group_joined", r); gLounge.emit("join_group_chat", { nickname: "LoungePeer", anonUserId: gLoungeUid }); }),
+    ]);
+    logResult("Custom GANG Room Isolation (gang_<CODE> vs group_room_1)", joinedGang.isCustomGang === true && !joinedLounge.isCustomGang);
+
+    let loungeLeaked = false;
+    gLounge.on("new_group_msg", (m) => {
+      if (m && m.text && m.text.includes("E2E_GANG_ISOLATED_MSG")) loungeLeaked = true;
+    });
+    gHost.emit("send_group_msg", { text: "E2E_GANG_ISOLATED_MSG" });
+    await sleep(500);
+    logResult("Custom GANG Message Never Leaks to Public Lounge", !loungeLeaked);
+
+    // 4. Public Lounge Anti-Poaching (GANG code shadow-drop)
+    let gangHostSawPoachCode = false;
+    gHost.on("new_group_msg", (m) => {
+      if (m && m.text && m.text.includes(createdGang.gangCode)) gangHostSawPoachCode = true;
+    });
+    gLounge.emit("send_group_msg", { text: `Join ${createdGang.gangCode}` });
+    await sleep(500);
+    logResult("Public Lounge Anti-Poaching Shadow-Drops Active GANG Code", !gangHostSawPoachCode);
+
+    // 5. Unified Update + 24h Rename Cooldown
+    const updatedGang = await new Promise((r) => {
+      gHost.once("custom_gang_updated", r);
+      gHost.emit("update_custom_gang", {
+        gangCode: createdGang.gangCode,
+        name: "E2EGangV2",
+        languages: ["English", "Hindi"],
+        anonUserId: gCreatorUid,
+      });
+    });
+    const renameCooldownErr = await new Promise((r) => {
+      gHost.once("custom_gang_error", r);
+      gHost.emit("update_custom_gang", {
+        gangCode: createdGang.gangCode,
+        name: "E2EGangV3",
+        languages: ["English"],
+        anonUserId: gCreatorUid,
+      });
+    });
+    logResult("Unified GANG Update & 24h Rename Cooldown Enforced", updatedGang.name === "E2EGangV2" && !!(renameCooldownErr && renameCooldownErr.message));
+
+    // 6. Admin Logo Approval, Dynamic Manifest Name (Pure GANG Name) & Expired Fallback
+    const GANG_API_BASE = "http://localhost:5000/api/v1/strangerchat";
+    const adminSecret = process.env.PUSH_ADMIN_SECRET || "GANG_PUSH_SECRET_2026";
+    const approveRes = await axios.post(
+      `${GANG_API_BASE}/admin/gang-logo-review`,
+      { gangCode: createdGang.gangCode, decision: "approved" },
+      { headers: { "x-admin-secret": adminSecret } }
+    );
+    const manRes = await axios.get(`${GANG_API_BASE}/gang-manifest/${createdGang.gangCode}?origin=${encodeURIComponent("https://chat.hashgang.com")}`);
+    const expManRes = await axios.get(`${GANG_API_BASE}/gang-manifest/EXPIRED9?origin=${encodeURIComponent("https://chat.hashgang.com")}`);
+    logResult(
+      "Admin Logo Approve & Dynamic PWA Manifest (Pure Name + Expired Fallback)",
+      approveRes.data.success && manRes.data.name === "E2EGangV2" && expManRes.data.name === "HashGANG Chat"
+    );
+
+    gHost.disconnect();
+    gLounge.disconnect();
+  } catch (err) {
+    logResult("Phase 13 Custom #GANGs Suite Execution", false, err.message);
   }
 
   console.log("\n=======================================================================");

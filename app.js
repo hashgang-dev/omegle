@@ -531,7 +531,15 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v466";
+const APP_CLIENT_VERSION = "v479";
+
+// Parse ?gang=CODE deep-link on initial boot
+try {
+  const _gangParam = new URLSearchParams(window.location.search).get("gang");
+  if (_gangParam && /^[a-z0-9]{4,8}$/i.test(_gangParam.trim())) {
+    window.currentGangCode = _gangParam.trim().toUpperCase();
+  }
+} catch (e) {}
 
 var PROFILE_MOOD_OPTIONS = [
   { key: "chilling", label: "😎 Chilling" },
@@ -543,7 +551,12 @@ var PROFILE_MOOD_OPTIONS = [
   { key: "deep_talks", label: "🧠 Deep Talks" },
   { key: "quiet", label: "😶 Quiet Listener" }
 ];
-var PROFILE_LANGUAGE_OPTIONS = ["Telugu", "English", "Hindi", "Tamil", "Kannada", "Malayalam"];
+var PROFILE_LANGUAGE_OPTIONS = [
+  "English", "Telugu", "Hindi", "Tamil", "Kannada", "Malayalam",
+  "Spanish", "Arabic", "French", "German", "Portuguese", "Russian",
+  "Japanese", "Korean", "Chinese", "Indonesian", "Bengali", "Urdu",
+  "Turkish", "Italian"
+];
 var PROFILE_INTEREST_OPTIONS = [
   "🎬 Movies", "🎮 Gaming", "🏏 Cricket", "🎵 Music", "💻 Tech",
   "📚 Books", "✈️ Travel", "🍔 Food", "📺 Anime", "💪 Fitness"
@@ -851,12 +864,15 @@ function registerV2ServiceWorker() {
 }
 
 function startBrandTitleAnimation() {
-  const titles = ["HashGANG", "#GANG"];
+  const defaultTitles = ["HashGANG", "#GANG"];
   let index = 0;
 
   setInterval(() => {
-    index = (index + 1) % titles.length;
-    const currentName = titles[index];
+    const activeTitles = (window.currentGangMeta && window.currentGangMeta.isCustomGang && window.currentGangMeta.gangName)
+      ? [window.currentGangMeta.gangName, "#GANG"]
+      : defaultTitles;
+    index = (index + 1) % activeTitles.length;
+    const currentName = activeTitles[index];
     const brandEl = document.getElementById("v2-brand-title-text");
 
     if (brandEl) {
@@ -2108,6 +2124,91 @@ function initSocketConnection() {
     // GROUP CHAT & DUAL-TRACK 1v1 CALL HANDLERS
     // ==========================================
 
+    socket.on("custom_gang_created", (data) => {
+      const btn = document.getElementById("v2-gang-create-submit-btn");
+      if (btn) { btn.disabled = false; btn.textContent = "Create GANG"; }
+      if (!data || !data.gangCode) return;
+      const nameInput = document.getElementById("v2-gang-create-name");
+      if (nameInput) nameInput.value = "";
+      v2ShowToast(`🔥 GANG "${data.name}" created!`, 3200);
+      closeV2GangsModal();
+      joinCustomGangByCode(data.gangCode);
+    });
+
+    socket.on("custom_gang_updated", (data) => {
+      const btn = document.getElementById("v2-gang-create-submit-btn");
+      if (btn) { btn.disabled = false; btn.textContent = "Save Changes"; }
+      if (!data || !data.gangCode) return;
+      v2ShowToast(`✅ GANG "${data.name}" updated!`, 3000);
+      if (typeof toggleCreateGangPane === "function") toggleCreateGangPane(false);
+      if (typeof refreshMyAndJoinedGangs === "function") refreshMyAndJoinedGangs();
+    });
+
+    socket.on("custom_gang_reported", (data) => {
+      v2ShowToast((data && data.message) || "🚩 GANG reported to safety moderation.", 3200);
+    });
+
+    socket.on("custom_gang_error", (data) => {
+      const btn = document.getElementById("v2-gang-create-submit-btn");
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = window._editingGangCode ? "Save Changes" : "Create GANG";
+      }
+      const msg = (data && data.message) || "GANG action failed.";
+      if (typeof showGangFormError === "function" && !document.getElementById("v2-gangs-pane-create")?.classList.contains("hidden")) {
+        showGangFormError(msg);
+      } else {
+        v2ShowToast(msg, 3800);
+      }
+    });
+
+    socket.on("public_gangs_list", (data) => {
+      renderPublicGangsList(data && Array.isArray(data.gangs) ? data.gangs : []);
+    });
+
+    socket.on("my_gangs_list", (data) => {
+      renderPublicGangsList(data && Array.isArray(data.gangs) ? data.gangs : []);
+    });
+
+    socket.on("gang_logo_uploaded", (data) => {
+      v2ShowToast((data && data.message) || "Logo uploaded for review!", 3500);
+      if (socket && socket.connected && typeof refreshMyAndJoinedGangs === "function") {
+        refreshMyAndJoinedGangs();
+      }
+    });
+
+    socket.on("custom_gang_renamed", (data) => {
+      if (!data || !data.gangCode || !data.name) return;
+      if (window.currentGangMeta && window.currentGangMeta.gangCode === data.gangCode) {
+        window.currentGangMeta.gangName = data.name;
+        updateActiveGangBannerUI(window.currentGangMeta);
+        const welcomeH4 = document.querySelector("#v2-feed-welcome-card h4");
+        if (welcomeH4) welcomeH4.textContent = `👋 Welcome to ${data.name} ✨`;
+      }
+      v2ShowToast(`✏️ GANG renamed to "${data.name}"!`, 3000);
+      if (socket && socket.connected && typeof refreshMyAndJoinedGangs === "function") {
+        refreshMyAndJoinedGangs();
+      }
+    });
+
+    socket.on("gang_room_busy", (data) => {
+      showGangBusyModal(data || {});
+    });
+
+    socket.on("gang_logo_updated", (data) => {
+      if (!data || !data.gangCode) return;
+      if (window.currentGangMeta && window.currentGangMeta.gangCode === data.gangCode) {
+        window.currentGangMeta.logoStatus = data.logoStatus;
+        window.currentGangMeta.logoUrl = data.logoUrl || null;
+        if (typeof updateActiveGangBannerUI === "function") {
+          updateActiveGangBannerUI(window.currentGangMeta);
+        }
+        if (data.logoStatus === "approved") {
+          v2ShowToast("✅ GANG logo approved & updated!", 3200);
+        }
+      }
+    });
+
     socket.on("group_joined", (data) => {
       console.log("💬 [Group Chat] Successfully joined group room:", data.roomId);
       activeGroupRoomId = data.roomId;
@@ -2116,6 +2217,17 @@ function initSocketConnection() {
       window.activeGroupRoomNumber = activeGroupRoomNumber;
       liveGroupMsgCounter = 0;
       acquireScreenWakeLock();
+
+      if (data.gangFallback && data.gangFallbackReason) {
+        window.currentGangCode = null;
+        v2ShowToast(`ℹ️ ${data.gangFallbackReason}`, 4500);
+      } else if (data.isCustomGang && data.gangCode) {
+        window.currentGangCode = data.gangCode;
+        if (typeof recordJoinedGangCode === "function") recordJoinedGangCode(data.gangCode);
+      } else {
+        window.currentGangCode = null;
+      }
+      updateActiveGangBannerUI(data);
 
       if (data.requestedRoomFull) {
         v2ShowToast(`ℹ️ Group #${window.pendingV2RequestedRoom || 1} is at full capacity (25/25). Joined Group #${activeGroupRoomNumber}!`, 4500);
@@ -3708,7 +3820,9 @@ function v2StopCall() {
   ensureInputFieldsVisibility();
   if (socket && socket.connected) {
     socket.emit("leave_queue", { clientVersion: "v2" });
-    socket.emit("join_group_chat", { nickname: currentNickname, anonUserId: getOrCreateAnonUserId() });
+    const returnPayload = { nickname: currentNickname, anonUserId: getOrCreateAnonUserId() };
+    if (window.currentGangCode) returnPayload.gangCode = window.currentGangCode;
+    socket.emit("join_group_chat", returnPayload);
   }
 }
 
@@ -5846,9 +5960,9 @@ function appendChatMessage(sender, text, type, replyTo = null, msgId = null) {
     if (truncatedText.length > 320) {
       truncatedText = truncatedText.substring(0, 320);
     }
-    textHtml = `<span class="v2-msg-text-content" data-expanded="false" data-full-text="${escapeHtml(text)}" data-trunc-text="${escapeHtml(truncatedText)}">${escapeHtml(truncatedText)}... <span class="v2-read-more-btn" onclick="toggleV2ReadMore(this)">Read More</span></span>`;
+    textHtml = `<span class="v2-msg-text-content" dir="auto" data-expanded="false" data-full-text="${escapeHtml(text)}" data-trunc-text="${escapeHtml(truncatedText)}">${escapeHtml(truncatedText)}... <span class="v2-read-more-btn" onclick="toggleV2ReadMore(this)">Read More</span></span>`;
   } else {
-    textHtml = `<span class="v2-msg-text-content">${escapeHtml(text)}</span>`;
+    textHtml = `<span class="v2-msg-text-content" dir="auto">${escapeHtml(text)}</span>`;
   }
 
   let actionsHtml = "";
@@ -7010,6 +7124,11 @@ function generateCoolNickname() {
 
 let lastGroupJoinEmitTime = 0;
 function joinGroupChatOnConnect() {
+  if (typeof is18Confirmed !== "undefined" && !is18Confirmed) {
+    const ageModal = document.getElementById("v2-age-modal");
+    if (ageModal) ageModal.classList.remove("hidden");
+    return;
+  }
   if (window.isJoiningPrivateInvite || window.pendingV2InviteCode) {
     console.log("🛡️ [Group Chat] Prevented auto-join: 1-on-1 private invite is active.");
     return;
@@ -7055,7 +7174,9 @@ function joinGroupChatOnConnect() {
   console.log("💬 [Group Chat] Emitting join_group_chat with nickname:", currentNickname);
   ensureInputFieldsVisibility();
   const payload = { nickname: currentNickname, anonUserId: getOrCreateAnonUserId() };
-  if (window.pendingV2RequestedRoom) {
+  if (window.currentGangCode) {
+    payload.gangCode = window.currentGangCode;
+  } else if (window.pendingV2RequestedRoom) {
     payload.requestedRoomNumber = window.pendingV2RequestedRoom;
   }
   socket.emit("join_group_chat", payload);
@@ -8340,7 +8461,7 @@ function renderWelcomeKnowledgeCard(roomNumber = 1) {
     <div class="v2-welcome-top">
       <div class="v2-welcome-headings">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-          <h4>👋 Welcome to HashGANG ✨</h4>
+          <h4>👋 Welcome to ${window.currentGangMeta && window.currentGangMeta.isCustomGang ? _gangEsc(window.currentGangMeta.gangName) : "HashGANG"} ✨</h4>
           <span class="v2-welcome-cooldown-badge ${remaining > 0 ? '' : 'hidden'}" id="v2-welcome-cooldown-indicator">${remaining > 0 ? '<i class="fa-solid fa-hourglass-half"></i> Wait ' + remaining + 's' : ''}</span>
         </div>
         <div class="v2-welcome-motive-list">
@@ -8370,6 +8491,16 @@ function renderWelcomeKnowledgeCard(roomNumber = 1) {
         <i class="fa-solid fa-comment-dots"></i> <span>Text Chat</span>
       </button>
     </div>
+    ${window.currentGangMeta && window.currentGangMeta.isCustomGang ? `
+      <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+        <button type="button" class="v2-gang-mini-btn" style="flex:1; justify-content:center; padding:8px;" onclick="copyCurrentGangInviteLink()">
+          <i class="fa-solid fa-share-nodes"></i> Share ${_gangEsc(window.currentGangMeta.gangName)}
+        </button>
+        <button type="button" class="v2-gang-mini-btn" style="flex:1; justify-content:center; padding:8px; border-color:rgba(56,189,248,0.4); color:#38bdf8;" onclick="installCurrentGangPwa()">
+          <i class="fa-solid fa-download"></i> Install ${_gangEsc(window.currentGangMeta.gangName)} App
+        </button>
+      </div>
+    ` : ""}
   `;
   if (remaining > 0) {
     const btns = card.querySelectorAll(".v2-welcome-mode-btn");
