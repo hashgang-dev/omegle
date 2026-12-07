@@ -3231,7 +3231,7 @@ Issuing Authority: Grievance Officer, HASHGANG SOLUTIONS PRIVATE LIMITED`;
           container.innerHTML = rooms.map(r => `
             <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border-glass); border-radius: 12px; padding: 18px; margin-bottom: 16px;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-                <h4 style="color: var(--accent);"><i class="fa-solid fa-door-open"></i> Room: ${r.roomId}</h4>
+                <h4 style="color: var(--accent);"><i class="fa-solid fa-door-open"></i> ${escapeHtml(r.roomName || (r.roomId && r.roomId.startsWith("gang_") ? "Custom GANG" : "Public Lounge"))} <span style="font-size:0.78rem; color:#94a3b8; font-weight:600;">(${escapeHtml(r.gangCode ? "#" + r.gangCode : r.roomId)})</span></h4>
                 <span class="badge ${r.activeMembersCount > 0 ? 'badge-success' : 'badge-medium'}">
                   <i class="fa-solid fa-users" style="margin-right: 4px;"></i> Active: ${r.activeMembersCount}/25 | Buffer: ${r.messagesCount} msgs
                 </span>
