@@ -1823,9 +1823,6 @@
           <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:4px;">GANG Name (3-25 chars)</label>
           <input type="text" id="adminEditGangName" maxlength="25" style="width:100%; box-sizing:border-box; padding:9px 11px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:#1e293b; color:#fff; margin-bottom:10px;" />
 
-          <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:6px;">Languages (Select up to 5)</label>
-          <div id="adminEditGangLangChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;"></div>
-
           <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:6px;">GANG Logo (PNG/JPG/WebP &lt; 150KB)</label>
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
             <img id="adminEditGangLogoPreview" src="../logo-sm.webp" style="width:46px; height:46px; border-radius:10px; object-fit:cover; border:1px solid rgba(255,255,255,0.18);" />
@@ -1995,7 +1992,6 @@
           const badgeColor = g.logoStatus === "approved" ? "#10b981" : g.logoStatus === "rejected" ? "#ef4444" : "#f59e0b";
           const reportBadge = (g.reportCount || 0) > 0 ? `<span style="color:#f87171; font-weight:700; margin-left:6px;">🚩 ${g.reportCount} reports (24h)</span>` : "";
           const frozenBadge = g.isFrozen ? `<span style="color:#ef4444; font-weight:700; margin-left:6px;">⛔ SUSPENDED</span>` : "";
-          const langsStr = Array.isArray(g.languages) && g.languages.length > 0 ? g.languages.join(", ") : "All";
           const reasonsHtml = Array.isArray(g.reportEntries) && g.reportEntries.length > 0
             ? `<div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.28); border-radius:8px; padding:6px 8px; font-size:0.72rem; color:#fca5a5;">
                 <strong>Report Reasons:</strong>
@@ -2012,7 +2008,6 @@
                 <div style="min-width:0; flex:1;">
                   <div style="font-weight:700; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(g.name)}</div>
                   <div style="font-size:0.75rem; color:#94a3b8;">#${escapeHtml(g.gangCode)} • Score ${g.activeScore || 0}${reportBadge}${frozenBadge}</div>
-                  <div style="font-size:0.7rem; color:#a5b4fc; margin-top:2px;">🌐 ${escapeHtml(langsStr)}</div>
                   <span style="display:inline-block; margin-top:3px; font-size:0.7rem; font-weight:700; color:${badgeColor}; text-transform:uppercase;">Logo: ${g.logoStatus}</span>
                 </div>
               </div>
@@ -2029,54 +2024,14 @@
         }).join("");
     }
 
-    const ADMIN_LANG_OPTIONS = [
-      "English", "Telugu", "Hindi", "Tamil", "Kannada", "Malayalam",
-      "Spanish", "Arabic", "French", "German", "Portuguese", "Russian",
-      "Japanese", "Korean", "Chinese", "Indonesian", "Bengali", "Urdu",
-      "Turkish", "Italian"
-    ];
-    var _adminEditGangState = { code: "", logoData: null, clearLogo: false, languages: ["English"], showAllLangs: false };
-
-    function renderAdminEditGangLangChips() {
-      const wrap = document.getElementById("adminEditGangLangChips");
-      if (!wrap) return;
-      const sel = Array.isArray(_adminEditGangState.languages) && _adminEditGangState.languages.length > 0
-        ? _adminEditGangState.languages
-        : ["English"];
-      const visible = _adminEditGangState.showAllLangs
-        ? ADMIN_LANG_OPTIONS
-        : ADMIN_LANG_OPTIONS.filter((l) => sel.includes(l));
-      const hiddenCount = Math.max(0, ADMIN_LANG_OPTIONS.length - visible.length);
-      const chipsHtml = visible.map((l) => {
-        const active = sel.includes(l);
-        return `<button type="button" onclick="toggleAdminEditGangLang('${escapeHtml(l)}')" style="padding:5px 10px; border-radius:999px; font-size:0.75rem; font-weight:600; cursor:pointer; border:1px solid ${active ? '#818cf8' : 'rgba(255,255,255,0.16)'}; background:${active ? 'rgba(99,102,241,0.32)' : '#1e293b'}; color:${active ? '#fff' : '#cbd5e1'};">${escapeHtml(l)}</button>`;
-      }).join("");
-      const toggleBtn = `<button type="button" onclick="_adminEditGangState.showAllLangs=!_adminEditGangState.showAllLangs; renderAdminEditGangLangChips();" style="padding:5px 10px; border-radius:999px; font-size:0.75rem; font-weight:700; cursor:pointer; border:1px solid rgba(129,140,248,0.45); background:rgba(99,102,241,0.18); color:#c7d2fe;">${_adminEditGangState.showAllLangs ? 'Hide ▲' : `+ Show all (${hiddenCount} more)`}</button>`;
-      wrap.innerHTML = chipsHtml + toggleBtn;
-    }
-
-    function toggleAdminEditGangLang(lang) {
-      const arr = Array.isArray(_adminEditGangState.languages) ? [..._adminEditGangState.languages] : ["English"];
-      const idx = arr.indexOf(lang);
-      if (idx >= 0) {
-        if (arr.length <= 1) return;
-        arr.splice(idx, 1);
-      } else {
-        if (arr.length >= 5) { alert("Max 5 languages allowed"); return; }
-        arr.push(lang);
-      }
-      _adminEditGangState.languages = arr;
-      renderAdminEditGangLangChips();
-    }
+    var _adminEditGangState = { code: "", logoData: null, clearLogo: false };
 
     function editAdminGangPrompt(gangCode) {
       const g = (window._adminAllGangs || []).find((x) => x.gangCode === gangCode);
       if (!g) return;
-      const langs = Array.isArray(g.languages) && g.languages.length > 0 ? [...g.languages] : ["English"];
-      _adminEditGangState = { code: gangCode, logoData: null, clearLogo: false, languages: langs, showAllLangs: false };
+      _adminEditGangState = { code: gangCode, logoData: null, clearLogo: false };
       document.getElementById("adminEditGangCodeLabel").textContent = "#" + gangCode;
       document.getElementById("adminEditGangName").value = g.name || "";
-      renderAdminEditGangLangChips();
       document.getElementById("adminEditGangLogoPreview").src = g.logoData || "../logo-sm.webp";
       document.getElementById("adminEditGangLogoInput").value = "";
       document.getElementById("adminEditGangModal").style.display = "flex";
@@ -2109,9 +2064,6 @@
     async function saveAdminEditGang() {
       const name = document.getElementById("adminEditGangName").value.trim();
       if (name.length < 3) { alert("Name must be at least 3 chars"); return; }
-      const languages = Array.isArray(_adminEditGangState.languages) && _adminEditGangState.languages.length > 0
-        ? _adminEditGangState.languages.slice(0, 5)
-        : ["English"];
       try {
         const res = await fetch(`${API_BASE}/admin/gang-edit`, {
           method: "POST",
@@ -2119,7 +2071,6 @@
           body: JSON.stringify({
             gangCode: _adminEditGangState.code,
             name,
-            languages,
             logoData: _adminEditGangState.logoData,
             clearLogo: _adminEditGangState.clearLogo,
           }),

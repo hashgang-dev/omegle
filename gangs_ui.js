@@ -401,9 +401,7 @@ function renderPublicGangsList(gangs) {
     const ownerBadge = g.isMine
       ? `<span class="v2-gang-owner-badge" title="Created by you">👑 Yours</span>`
       : `<span class="v2-gang-owner-badge" style="color:#c4b5fd; background:rgba(139,92,246,0.16); border-color:rgba(139,92,246,0.35);">🔗 Joined</span>`;
-    const langBadges = Array.isArray(g.languages) && g.languages.length > 0
-      ? `<div>${g.languages.map((l) => `<span class="v2-gang-lang-badge">${_gangEsc(l)}</span>`).join("")}</div>`
-      : "";
+    const langBadges = "";
     const creatorNudge = g.isMine && score === 0
       ? `<div class="v2-gang-card-nudge">🔒 Invite-only: Share your link so friends join &amp; keep it alive!</div>`
       : "";
@@ -502,16 +500,11 @@ function submitCreateOrUpdateGang() {
     showGangFormError("Connecting to server... Please try again.");
     return;
   }
-  const langs = Array.isArray(_selectedCreateGangLangs) && _selectedCreateGangLangs.length > 0
-    ? _selectedCreateGangLangs
-    : ["English"];
-
   if (window._editingGangCode) {
     if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
     socket.emit("update_custom_gang", {
       gangCode: window._editingGangCode,
       name,
-      languages: langs,
       logoData: _pendingFormLogoData || null,
       anonUserId: getOrCreateAnonUserId(),
     });
@@ -519,7 +512,6 @@ function submitCreateOrUpdateGang() {
     if (btn) { btn.disabled = true; btn.textContent = "Creating..."; }
     socket.emit("create_custom_gang", {
       name,
-      languages: langs,
       logoData: _pendingFormLogoData || null,
       anonUserId: getOrCreateAnonUserId(),
     });
