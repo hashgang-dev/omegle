@@ -2,10 +2,12 @@
 // CUSTOM GANGS HUB, SEARCH, CREATE, WATERMARK & DYNAMIC PWA MANIFEST
 // =========================================================================
 var _gangSearchTimer = null;
+var _gangNudgeTimerInterval = null;
 var _pendingLogoUploadGangCode = null;
 var _pendingBusyGangCode = null;
 var _selectedDiscoverGangLang = "";
 var _selectedCreateGangLangs = ["English"];
+var _showAllCreateGangLangs = false;
 var _pendingFormLogoData = null;
 window._editingGangCode = null;
 window._lastGangsByCode = {};
@@ -41,13 +43,24 @@ function renderGangLanguageChips() {
 
   const createWrap = document.getElementById("v2-gang-create-lang-chips");
   if (createWrap) {
-    createWrap.innerHTML = langs
+    const visibleLangs = _showAllCreateGangLangs
+      ? langs
+      : langs.filter((l) => _selectedCreateGangLangs.includes(l));
+    const chipsHtml = visibleLangs
       .map((l) => {
         const active = _selectedCreateGangLangs.includes(l);
         return `<button type="button" class="v2-gang-lang-chip ${active ? "active" : ""}" onclick="toggleCreateGangLang('${_gangEsc(l)}')">${_gangEsc(l)}</button>`;
       })
       .join("");
+    const hiddenCount = Math.max(0, langs.length - visibleLangs.length);
+    const toggleBtn = `<button type="button" class="v2-gang-lang-chip v2-lang-toggle-chip" onclick="toggleShowAllCreateGangLangs()">${_showAllCreateGangLangs ? "Hide ▲" : `+ Show all (${hiddenCount} more)`}</button>`;
+    createWrap.innerHTML = chipsHtml + toggleBtn;
   }
+}
+
+function toggleShowAllCreateGangLangs() {
+  _showAllCreateGangLangs = !_showAllCreateGangLangs;
+  renderGangLanguageChips();
 }
 
 function selectDiscoverGangLang(lang) {
@@ -106,6 +119,39 @@ function _gangEsc(str) {
 
 var _DEFAULT_HASHGANG_TITLE = document.title;
 
+function formatGangExpiryMeta(expiresAt) {
+  if (!expiresAt) return { text: "Active keeps it alive", urgent: false };
+  const ms = new Date(expiresAt).getTime() - Date.now();
+  if (isNaN(ms) || ms <= 0) return { text: "Expiring soon", urgent: true };
+  const totalMins = Math.max(1, Math.ceil(ms / 60000));
+  if (totalMins < 60) {
+    return { text: `${totalMins}m left if idle`, urgent: true };
+  }
+  const hrs = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  return {
+    text: hrs < 2 ? `${hrs}h ${mins}m left if idle` : `${hrs}h left if idle`,
+    urgent: hrs < 2,
+  };
+}
+
+function updateGangNudgeBarUI() {
+  const bar = document.getElementById("v2-gang-status-nudge");
+  const timerEl = document.getElementById("v2-gang-nudge-timer");
+  if (!bar) return;
+  const meta = window.currentGangMeta;
+  if (meta && meta.isCustomGang && meta.gangCode) {
+    bar.classList.remove("hidden");
+    if (timerEl) {
+      const exp = formatGangExpiryMeta(meta.expiresAt);
+      timerEl.textContent = `⏳ ${exp.text} • Only invited friends can join`;
+      timerEl.style.color = exp.urgent ? "#fcd34d" : "#cbd5e1";
+    }
+  } else {
+    bar.classList.add("hidden");
+  }
+}
+
 function updateActiveGangBannerUI(data) {
   const brandTitle = document.getElementById("v2-brand-title-text");
   const brandLogo = document.getElementById("v2-brand-logo-img");
@@ -141,8 +187,14 @@ function updateActiveGangBannerUI(data) {
         `${BACKEND_API_BASE}/gang-manifest/${encodeURIComponent(data.gangCode)}?origin=${encodeURIComponent(window.location.origin)}&v=${Date.now()}`
       );
     }
+    updateGangNudgeBarUI();
+    clearInterval(_gangNudgeTimerInterval);
+    _gangNudgeTimerInterval = setInterval(updateGangNudgeBarUI, 30000);
   } else {
     window.currentGangMeta = null;
+    clearInterval(_gangNudgeTimerInterval);
+    _gangNudgeTimerInterval = null;
+    updateGangNudgeBarUI();
     if (brandTitle) brandTitle.textContent = "HashGANG";
     if (brandLogo) brandLogo.src = "logo-sm.webp";
     if (faviconLink) faviconLink.setAttribute("href", "favicon-32x32.png");
@@ -344,11 +396,16 @@ function renderPublicGangsList(gangs) {
     const name = _gangEsc(g.name);
     const code = _gangEsc(g.gangCode);
     const score = Number(g.activeScore || 0);
+    const exp = formatGangExpiryMeta(g.expiresAt);
+    const expPill = `<span class="v2-gang-expiry-pill ${exp.urgent ? "urgent" : ""}">⏳ ${exp.text}</span>`;
     const ownerBadge = g.isMine
       ? `<span class="v2-gang-owner-badge" title="Created by you">👑 Yours</span>`
       : `<span class="v2-gang-owner-badge" style="color:#c4b5fd; background:rgba(139,92,246,0.16); border-color:rgba(139,92,246,0.35);">🔗 Joined</span>`;
     const langBadges = Array.isArray(g.languages) && g.languages.length > 0
       ? `<div>${g.languages.map((l) => `<span class="v2-gang-lang-badge">${_gangEsc(l)}</span>`).join("")}</div>`
+      : "";
+    const creatorNudge = g.isMine && score === 0
+      ? `<div class="v2-gang-card-nudge">🔒 Invite-only: Share your link so friends join &amp; keep it alive!</div>`
       : "";
     const cardActions = g.isMine ? `
       <div class="v2-gang-card-actions" onclick="event.stopPropagation()">
@@ -366,8 +423,9 @@ function renderPublicGangsList(gangs) {
           <img src="${logo}" alt="GANG" class="v2-gang-card-logo" />
           <div class="v2-gang-card-info">
             <div class="v2-gang-card-title" dir="auto">${name}${ownerBadge}</div>
-            <div class="v2-gang-card-sub">🔥 Score ${score}</div>
+            <div class="v2-gang-card-sub">🔒 Invite-Only • 🔥 ${score} ${expPill}</div>
             ${langBadges}
+            ${creatorNudge}
           </div>
         </div>
         ${cardActions}
@@ -673,6 +731,7 @@ window.copyCurrentGangInviteLink = copyCurrentGangInviteLink;
 window.installCurrentGangPwa = installCurrentGangPwa;
 window.selectDiscoverGangLang = selectDiscoverGangLang;
 window.toggleCreateGangLang = toggleCreateGangLang;
+window.toggleShowAllCreateGangLangs = toggleShowAllCreateGangLangs;
 window.promptRenameCustomGang = promptRenameCustomGang;
 window.closeGangBusyModal = closeGangBusyModal;
 window.retryBusyGangJoin = retryBusyGangJoin;

@@ -74,7 +74,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- v2 Modern Glassmorphic Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=480" />
+  <link rel="stylesheet" href="style.css?v=481" />
 
   <!-- Google AdSense Library (Ready for approval) -->
   <meta name="google-adsense-account" content="ca-pub-6927010746708408" />
@@ -389,6 +389,16 @@
         <div class="v2-stage-overlay v2-group-chat-stage" id="v2-group-chat-stage">
           <!-- Subtle GANG Code Watermark (Visible only in Custom GANGs) -->
           <div class="v2-gang-code-watermark hidden" id="v2-gang-code-watermark" aria-hidden="true"></div>
+          <!-- Psychological Invite-Only & Expiry Nudge Bar (Visible only in Custom GANGs) -->
+          <div id="v2-gang-status-nudge" class="v2-gang-status-nudge hidden">
+            <div class="v2-gang-status-nudge-text">
+              <span class="v2-gang-nudge-pill">🔒 Invite-Only</span>
+              <span id="v2-gang-nudge-timer">⏳ Keeps alive with active chats</span>
+            </div>
+            <button type="button" class="v2-gang-nudge-share-btn" onclick="copyCurrentGangInviteLink()">
+              <i class="fa-solid fa-share-nodes"></i> Invite Friends
+            </button>
+          </div>
           <!-- Group Chat Messages Feed (Timeless, No Timestamps) -->
           <div class="v2-group-feed" id="v2-group-messages-feed">
             <div class="v2-feed-skeleton-wrap" id="v2-lounge-skeleton">
@@ -1884,7 +1894,10 @@
               </div>
               <div style="text-align:center; margin-bottom:10px;">
                 <div style="font-size:0.86rem; font-weight:700; color:#f8fafc;">✨ Launch Your Own #GANG App</div>
-                <div style="font-size:0.73rem; color:#cbd5e1; margin-top:2px;">Your custom name, your custom logo &amp; installable home-screen app for friends!</div>
+                <div style="font-size:0.73rem; color:#cbd5e1; margin-top:2px;">Your custom name, logo &amp; installable home-screen app for friends!</div>
+                <div style="font-size:0.71rem; color:#fde68a; margin-top:5px; padding:5px 8px; border-radius:8px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.28);">
+                  🔒 <strong>Invite-Only:</strong> Strangers cannot join automatically — share your link fast or idle GANGs auto-delete!
+                </div>
               </div>
               <button type="button" class="v2-gangs-create-btn" onclick="toggleCreateGangPane(true)" style="width:100%; padding:10px 14px; font-size:0.82rem;">
                 + Create My #GANG App
@@ -1942,7 +1955,8 @@
 
               <div id="v2-gang-rules-box" style="margin-top:14px; padding:10px 12px; border-radius:10px; background:rgba(15,23,42,0.72); border:1px solid rgba(255,255,255,0.09); font-size:0.74rem; color:#cbd5e1; line-height:1.45;">
                 <strong style="color:#f8fafc; display:block; margin-bottom:5px;">📜 GANG Rules &amp; Terms</strong>
-                <div>⏳ <strong>Auto-Expiry:</strong> Inactive GANGs are automatically removed after 60 mins of inactivity (installed GANG PWAs fall back to HashGANG).</div>
+                <div>🔒 <strong>Invite-Only Supply:</strong> Your GANG is private — strangers cannot browse or discover it. Only friends with your invite link can enter.</div>
+                <div style="margin-top:4px;">⏳ <strong>Auto-Expiry:</strong> New GANGs expire in 60 mins if nobody joins or chats (extends up to 48h with active participation; installed PWAs fall back to HashGANG).</div>
                 <div style="margin-top:4px;">🖼️ <strong>Logo &amp; Copyright:</strong> Custom logos require admin approval. Copyrighted, trademarked, NSFW, or illegal logos will be removed, and the uploader bears 100% legal responsibility.</div>
                 <div style="margin-top:4px;">🛡️ <strong>Safety:</strong> Zero tolerance for phone leaks, links, harassment, or CSAM — violations trigger immediate freeze &amp; ban.</div>
                 <label style="display:flex; align-items:center; gap:8px; margin-top:8px; color:#f8fafc; font-weight:600; cursor:pointer;">
@@ -1986,9 +2000,9 @@
     <script src="ad_mediation_config.js?v=351" defer></script>
     <script src="socket.io.min.js?v=301"></script>
     <script src="bad_words_config.js?v=386" defer></script>
-    <script src="ludo_game.js?v=480" defer></script>
-    <script src="app.js?v=480" defer></script>
-    <script src="gangs_ui.js?v=480" defer></script>
+    <script src="ludo_game.js?v=481" defer></script>
+    <script src="app.js?v=481" defer></script>
+    <script src="gangs_ui.js?v=481" defer></script>
 </body>
 
 </html>

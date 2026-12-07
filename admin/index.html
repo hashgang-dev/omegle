@@ -1823,8 +1823,8 @@
           <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:4px;">GANG Name (3-25 chars)</label>
           <input type="text" id="adminEditGangName" maxlength="25" style="width:100%; box-sizing:border-box; padding:9px 11px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:#1e293b; color:#fff; margin-bottom:10px;" />
 
-          <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:4px;">Languages (comma-separated, max 5)</label>
-          <input type="text" id="adminEditGangLangs" placeholder="English, Telugu, Hindi" style="width:100%; box-sizing:border-box; padding:9px 11px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:#1e293b; color:#fff; margin-bottom:10px;" />
+          <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:6px;">Languages (Select up to 5)</label>
+          <div id="adminEditGangLangChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;"></div>
 
           <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:6px;">GANG Logo (PNG/JPG/WebP &lt; 150KB)</label>
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
@@ -2020,7 +2020,8 @@
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 ${g.logoData ? `<button class="btn" style="flex:1; background:#10b981; color:#fff; border:none; padding:7px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="reviewGangLogoDecision('${escapeHtml(g.gangCode)}', 'approved')">✅ Approve</button>
                 <button class="btn" style="flex:1; background:#ef4444; color:#fff; border:none; padding:7px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="reviewGangLogoDecision('${escapeHtml(g.gangCode)}', 'rejected')">❌ Reject</button>` : ""}
-                <button class="btn" style="flex:1; background:#6366f1; color:#fff; border:none; padding:7px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="editAdminGangPrompt('${escapeHtml(g.gangCode)}', '${escapeHtml(g.name)}', '${escapeHtml(Array.isArray(g.languages) ? g.languages.join(',') : 'English')}')">✏️ Edit</button>
+                <button class="btn" style="flex:1; background:#0ea5e9; color:#fff; border:none; padding:7px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="window.open('../?gang=' + encodeURIComponent('${escapeHtml(g.gangCode)}'), '_blank')">👁️ Join GANG</button>
+                <button class="btn" style="flex:1; background:#6366f1; color:#fff; border:none; padding:7px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="editAdminGangPrompt('${escapeHtml(g.gangCode)}')">✏️ Edit</button>
                 <button class="btn" style="width:100%; background:${g.isFrozen ? '#3b82f6' : '#7f1d1d'}; color:#fff; border:none; padding:7px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="toggleAdminGangSuspend('${escapeHtml(g.gangCode)}', ${!g.isFrozen})">${g.isFrozen ? '🔓 Unsuspend GANG' : '⛔ Suspend / Freeze GANG'}</button>
               </div>
             </div>
@@ -2028,15 +2029,54 @@
         }).join("");
     }
 
-    var _adminEditGangState = { code: "", logoData: null, clearLogo: false };
+    const ADMIN_LANG_OPTIONS = [
+      "English", "Telugu", "Hindi", "Tamil", "Kannada", "Malayalam",
+      "Spanish", "Arabic", "French", "German", "Portuguese", "Russian",
+      "Japanese", "Korean", "Chinese", "Indonesian", "Bengali", "Urdu",
+      "Turkish", "Italian"
+    ];
+    var _adminEditGangState = { code: "", logoData: null, clearLogo: false, languages: ["English"], showAllLangs: false };
+
+    function renderAdminEditGangLangChips() {
+      const wrap = document.getElementById("adminEditGangLangChips");
+      if (!wrap) return;
+      const sel = Array.isArray(_adminEditGangState.languages) && _adminEditGangState.languages.length > 0
+        ? _adminEditGangState.languages
+        : ["English"];
+      const visible = _adminEditGangState.showAllLangs
+        ? ADMIN_LANG_OPTIONS
+        : ADMIN_LANG_OPTIONS.filter((l) => sel.includes(l));
+      const hiddenCount = Math.max(0, ADMIN_LANG_OPTIONS.length - visible.length);
+      const chipsHtml = visible.map((l) => {
+        const active = sel.includes(l);
+        return `<button type="button" onclick="toggleAdminEditGangLang('${escapeHtml(l)}')" style="padding:5px 10px; border-radius:999px; font-size:0.75rem; font-weight:600; cursor:pointer; border:1px solid ${active ? '#818cf8' : 'rgba(255,255,255,0.16)'}; background:${active ? 'rgba(99,102,241,0.32)' : '#1e293b'}; color:${active ? '#fff' : '#cbd5e1'};">${escapeHtml(l)}</button>`;
+      }).join("");
+      const toggleBtn = `<button type="button" onclick="_adminEditGangState.showAllLangs=!_adminEditGangState.showAllLangs; renderAdminEditGangLangChips();" style="padding:5px 10px; border-radius:999px; font-size:0.75rem; font-weight:700; cursor:pointer; border:1px solid rgba(129,140,248,0.45); background:rgba(99,102,241,0.18); color:#c7d2fe;">${_adminEditGangState.showAllLangs ? 'Hide ▲' : `+ Show all (${hiddenCount} more)`}</button>`;
+      wrap.innerHTML = chipsHtml + toggleBtn;
+    }
+
+    function toggleAdminEditGangLang(lang) {
+      const arr = Array.isArray(_adminEditGangState.languages) ? [..._adminEditGangState.languages] : ["English"];
+      const idx = arr.indexOf(lang);
+      if (idx >= 0) {
+        if (arr.length <= 1) return;
+        arr.splice(idx, 1);
+      } else {
+        if (arr.length >= 5) { alert("Max 5 languages allowed"); return; }
+        arr.push(lang);
+      }
+      _adminEditGangState.languages = arr;
+      renderAdminEditGangLangChips();
+    }
 
     function editAdminGangPrompt(gangCode) {
       const g = (window._adminAllGangs || []).find((x) => x.gangCode === gangCode);
       if (!g) return;
-      _adminEditGangState = { code: gangCode, logoData: null, clearLogo: false };
+      const langs = Array.isArray(g.languages) && g.languages.length > 0 ? [...g.languages] : ["English"];
+      _adminEditGangState = { code: gangCode, logoData: null, clearLogo: false, languages: langs, showAllLangs: false };
       document.getElementById("adminEditGangCodeLabel").textContent = "#" + gangCode;
       document.getElementById("adminEditGangName").value = g.name || "";
-      document.getElementById("adminEditGangLangs").value = Array.isArray(g.languages) ? g.languages.join(", ") : "English";
+      renderAdminEditGangLangChips();
       document.getElementById("adminEditGangLogoPreview").src = g.logoData || "../logo-sm.webp";
       document.getElementById("adminEditGangLogoInput").value = "";
       document.getElementById("adminEditGangModal").style.display = "flex";
@@ -2069,7 +2109,9 @@
     async function saveAdminEditGang() {
       const name = document.getElementById("adminEditGangName").value.trim();
       if (name.length < 3) { alert("Name must be at least 3 chars"); return; }
-      const languages = document.getElementById("adminEditGangLangs").value.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 5);
+      const languages = Array.isArray(_adminEditGangState.languages) && _adminEditGangState.languages.length > 0
+        ? _adminEditGangState.languages.slice(0, 5)
+        : ["English"];
       try {
         const res = await fetch(`${API_BASE}/admin/gang-edit`, {
           method: "POST",
@@ -2203,6 +2245,20 @@
               ? `<span class="code-pill" style="color: #fbbf24; cursor: pointer;" onclick="setPhoneFilter('${inc.targetPhoneNumber}')"><i class="fa-solid fa-phone"></i> ${inc.targetPhoneNumber}</span>`
               : "<span style='color: var(--text-dim);'>-</span>";
             const content = inc.rawContent || (inc.metadata ? JSON.stringify(inc.metadata) : "-");
+            const meta = inc.metadata || {};
+            const metaTags = [];
+            if (meta.gangCode) metaTags.push(`GANG: ${escapeHtml(meta.gangName || meta.gangCode)} (#${escapeHtml(meta.gangCode)})`);
+            else if (meta.roomId) metaTags.push(`Room: ${escapeHtml(meta.roomId)}`);
+            if (meta.reporterNickname || meta.reporterUid || meta.reporterIp) {
+              metaTags.push(`Reporter: ${escapeHtml(meta.reporterNickname || meta.reporterUid || meta.reporterIp)}`);
+            }
+            if (meta.reason) metaTags.push(`Reason: ${escapeHtml(meta.reason)}`);
+            const metaHtml = metaTags.length > 0
+              ? `<div style="font-size:0.7rem; color:#93c5fd; margin-top:4px;">${metaTags.join(" • ")}</div>`
+              : "";
+            const transcriptHtml = Array.isArray(meta.recentMessages) && meta.recentMessages.length > 0
+              ? `<details style="margin-top:5px; font-size:0.72rem; color:#cbd5e1;"><summary style="cursor:pointer; color:#fbbf24;">🔍 Last ${meta.recentMessages.length} Chat Messages</summary><div style="margin-top:4px; padding:6px 8px; background:rgba(15,23,42,0.85); border-radius:6px; border:1px solid rgba(255,255,255,0.1);">${meta.recentMessages.map((m) => `<div><strong>${escapeHtml(m.senderNickname || m.senderRole || "User")}:</strong> ${escapeHtml(m.text || "")}</div>`).join("")}</div></details>`
+              : "";
 
             const isAnonymous = !inc.nickname || inc.nickname === "Anonymous";
             const offenderDisplay = `
@@ -2223,6 +2279,8 @@
                 <td>${offenderDisplay}</td>
                 <td>
                   <div class="payload-wrap">${escapeHtml(content)}</div>
+                  ${metaHtml}
+                  ${transcriptHtml}
                 </td>
                 <td style="white-space: nowrap;">
                   <span class="code-pill" style="font-size: 0.72rem;">${inc.actionTaken || "LOGGED"}</span>

@@ -531,7 +531,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v480";
+const APP_CLIENT_VERSION = "v481";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -14605,9 +14605,16 @@ function renderProfilePickerModalBody() {
   } else if (activeProfilePickerMode === "languages") {
     if (titleEl) titleEl.textContent = "Languages Spoken";
     if (subEl) subEl.textContent = `Select up to 3 (${prof.languages.length}/3 selected)`;
-    bodyEl.innerHTML = `<div class="v2-editor-chips-wrap">${PROFILE_LANGUAGE_OPTIONS.map(l =>
+    const showAll = Boolean(window._showAllProfileLangs);
+    const defaultSlice = prof.languages.length > 0 ? prof.languages : ["English", "Telugu", "Hindi"];
+    const visibleLangs = showAll
+      ? PROFILE_LANGUAGE_OPTIONS
+      : PROFILE_LANGUAGE_OPTIONS.filter((l) => defaultSlice.includes(l) || prof.languages.includes(l));
+    const hiddenCount = Math.max(0, PROFILE_LANGUAGE_OPTIONS.length - visibleLangs.length);
+    const toggleChip = `<button type="button" class="v2-editor-chip v2-lang-toggle-chip" onclick="window._showAllProfileLangs=!window._showAllProfileLangs; renderProfilePickerOptions();">${showAll ? "Hide ▲" : `+ Show all (${hiddenCount} more)`}</button>`;
+    bodyEl.innerHTML = `<div class="v2-editor-chips-wrap">${visibleLangs.map(l =>
       `<button type="button" class="v2-editor-chip ${prof.languages.includes(l) ? "active" : ""}" onclick="toggleProfileLanguage('${escapeHtml(l)}')">${escapeHtml(l)}</button>`
-    ).join("")}</div>`;
+    ).join("")}${toggleChip}</div>`;
   } else if (activeProfilePickerMode === "interests") {
     if (titleEl) titleEl.textContent = "Interests";
     if (subEl) subEl.textContent = `Select up to 5 (${prof.interests.length}/5 selected)`;
