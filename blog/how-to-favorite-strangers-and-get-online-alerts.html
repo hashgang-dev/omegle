@@ -96,7 +96,7 @@
           }
         },
         "datePublished": "2026-11-12",
-        "dateModified": "2026-11-12",
+        "dateModified": "2026-12-08",
         "mainEntityOfPage": {
           "@type": "WebPage",
           "@id": "https://chat.hashgang.com/blog/how-to-favorite-strangers-and-get-online-alerts.html"
@@ -419,20 +419,20 @@
 
           <div class="feature-item">
             <i class="fa-solid fa-bell"></i>
-            <strong>Instant Web Push Notification</strong>
-            <span>Whenever a starred stranger returns online to HashGANG Chat or enters the Lounge, your device receives a native push alert.</span>
+            <strong>Room-Scoped Push &amp; Action Pills</strong>
+            <span>Whether they join HashGANG or a Private #GANG you both share, tap a Web Push alert or in-chat <strong>Join GANG</strong> / <strong>Say Hi</strong> pill to jump straight to their room.</span>
           </div>
 
           <div class="feature-item">
             <i class="fa-solid fa-lock"></i>
-            <strong>Zero Accounts or Emails</strong>
-            <span>No signups, passwords, or phone verifications. Everything is managed through privacy-preserving cryptographically salted peer tokens.</span>
+            <strong>Private GANG Privacy Guard</strong>
+            <span>Unauthorized private #GANGs never leak alerts or invite links. Favorites are strictly scoped to HashGANG or shared private GANGs.</span>
           </div>
 
           <div class="feature-item">
             <i class="fa-solid fa-gauge-high"></i>
-            <strong>3-Hour Smart Cooldown</strong>
-            <span>Intelligent alert throttles ensure you only get notified once during a session, completely eliminating notification spam.</span>
+            <strong>1-Hour Smart Cooldown</strong>
+            <span>Intelligent alert throttles ensure you only get notified once per hour per peer, completely eliminating notification spam.</span>
           </div>
         </div>
       </div>
@@ -452,12 +452,12 @@
           Whether you are in a 1v1 private video call or hanging out in the Public Group Lounge, you can click the gold <strong>Star (⭐)</strong> next to the stranger's display name or header. The star fills in solid gold (<i class="fa-solid fa-star" style="color: #fbbf24;"></i>), confirming that this peer is now in your favorite circle.
         </li>
         <li style="margin-bottom: 14px;">
-          <strong>Anonymous Presence Signals:</strong>
-          When a stranger you starred enters the platform, our matchmaker socket verifies whether any subscribed devices hold that peer's token. If matched, a push notification is sent through standard W3C Web Push protocols directly to your notification shade: <em>"A stranger you starred is now online on HashGANG Chat! Tap to join."</em>
+          <strong>Room-Scoped Presence &amp; Direct Deep-Link Redirects:</strong>
+          When a starred friend enters <strong>HashGANG</strong> or an authorized <strong>Private #GANG</strong> you share, offline users receive a W3C Web Push that opens that exact group chat (<code>/?gang=CODE</code> or <code>/?source=favorite_alert</code>). If you are already chatting in-app, an interactive pill appears with a <strong>👋 Say Hi</strong> (same room) or <strong>🚪 Join GANG</strong> (different authorized room) button.
         </li>
         <li style="margin-bottom: 14px;">
-          <strong>Automatic Cooldown Protection:</strong>
-          To prevent repeated alerts if a friend drops their Wi-Fi connection and reconnects three minutes later, our backend enforces a mandatory <strong>3-hour alert cooldown</strong> per peer.
+          <strong>Automatic Cooldown &amp; Private GANG Protection:</strong>
+          Our backend enforces a mandatory <strong>1-hour alert cooldown</strong> per peer and never emits alerts when a starred user enters an unshared Private #GANG.
         </li>
       </ol>
 
