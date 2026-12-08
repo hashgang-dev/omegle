@@ -531,7 +531,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v483";
+const APP_CLIENT_VERSION = "v484";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -1056,19 +1056,43 @@ function triggerUserJoinNotification(nickname) {
   }
 }
 
-function triggerFavoriteOnlineNotification(targetNick) {
+function handleJoinFavoriteRoom(encodedGangCode) {
+  const code = encodedGangCode ? decodeURIComponent(encodedGangCode) : "";
+  if (code) {
+    if (typeof joinCustomGangByCode === "function") joinCustomGangByCode(code);
+  } else {
+    if (typeof switchToPublicLounge === "function") switchToPublicLounge();
+  }
+}
+window.handleJoinFavoriteRoom = handleJoinFavoriteRoom;
+
+function triggerFavoriteOnlineNotification(targetNick, meta = null) {
   const cleanNick = escapeHtml(targetNick || "Favorite Friend");
+  const targetGangCode = (meta && meta.gangCode) ? String(meta.gangCode) : null;
+  const myGangCode = window.currentGangCode ? String(window.currentGangCode) : null;
+  const isSameRoom = targetGangCode === myGangCode;
+  const targetRoomLabel = targetGangCode ? escapeHtml((meta && meta.gangName) || ("#" + targetGangCode)) : "Public Lounge";
+
   const feed = document.getElementById("v2-group-messages-feed");
   if (feed) {
     const isNearBottom = isGroupFeedNearBottom(120);
     const favPill = document.createElement("div");
     favPill.className = "v2-group-fav-online-pill";
-    favPill.innerHTML = `
-      <span>🟢 Your favorite <strong>${cleanNick}</strong> online!</span>
-      <button type="button" class="v2-fav-greet-btn" onclick="handleGreetNewUser(this, '${encodeURIComponent(targetNick || "Friend")}')">
-        <span class="v2-wave-hand">👋</span> Say Hi
-      </button>
-    `;
+    if (isSameRoom) {
+      favPill.innerHTML = `
+        <span>🟢 Your favorite <strong>${cleanNick}</strong> online!</span>
+        <button type="button" class="v2-fav-greet-btn" onclick="handleGreetNewUser(this, '${encodeURIComponent(targetNick || "Friend")}')">
+          <span class="v2-wave-hand">👋</span> Say Hi
+        </button>
+      `;
+    } else {
+      favPill.innerHTML = `
+        <span>🟢 Your favorite <strong>${cleanNick}</strong> is online in <strong>${targetRoomLabel}</strong>!</span>
+        <button type="button" class="v2-fav-greet-btn" onclick="handleJoinFavoriteRoom('${encodeURIComponent(targetGangCode || "")}')">
+          🚪 Join Room
+        </button>
+      `;
+    }
     feed.appendChild(favPill);
     if (isNearBottom) {
       feed.scrollTop = feed.scrollHeight;
@@ -2533,7 +2557,7 @@ function initSocketConnection() {
     socket.on("favorite_online_alert", (data) => {
       if (data && (data.targetNick || data.message)) {
         const savedNick = data.targetNick || "Friend";
-        triggerFavoriteOnlineNotification(savedNick);
+        triggerFavoriteOnlineNotification(savedNick, data);
       }
     });
 
