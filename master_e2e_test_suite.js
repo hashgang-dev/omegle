@@ -2545,7 +2545,7 @@ async function runMasterE2ESuite() {
     });
 
     await sleep(600);
-    const alertSuccess = !!(favAlertReceived && favAlertReceived.message && favAlertReceived.message.includes("Priya") && favAlertReceived.message.includes("group") && !favAlertReceived.message.includes("SuperGirl_99"));
+    const alertSuccess = !!(favAlertReceived && favAlertReceived.message && favAlertReceived.message.includes("Priya") && (favAlertReceived.message.includes("HashGANG") || favAlertReceived.message.includes("group")) && !favAlertReceived.message.includes("SuperGirl_99"));
     logResult("Secret Star Online Alert Preserves Saved Name Even If Target Changes Nickname", alertSuccess, `[Alert: "${favAlertReceived?.message}"]`);
 
     fanSock.disconnect();

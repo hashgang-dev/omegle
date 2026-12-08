@@ -531,7 +531,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v484";
+const APP_CLIENT_VERSION = "v485";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -1071,7 +1071,7 @@ function triggerFavoriteOnlineNotification(targetNick, meta = null) {
   const targetGangCode = (meta && meta.gangCode) ? String(meta.gangCode) : null;
   const myGangCode = window.currentGangCode ? String(window.currentGangCode) : null;
   const isSameRoom = targetGangCode === myGangCode;
-  const targetRoomLabel = targetGangCode ? escapeHtml((meta && meta.gangName) || ("#" + targetGangCode)) : "Public Lounge";
+  const targetRoomLabel = targetGangCode ? escapeHtml((meta && meta.gangName) || ("#" + targetGangCode)) : "HashGANG";
 
   const feed = document.getElementById("v2-group-messages-feed");
   if (feed) {
@@ -1089,7 +1089,7 @@ function triggerFavoriteOnlineNotification(targetNick, meta = null) {
       favPill.innerHTML = `
         <span>🟢 Your favorite <strong>${cleanNick}</strong> is online in <strong>${targetRoomLabel}</strong>!</span>
         <button type="button" class="v2-fav-greet-btn" onclick="handleJoinFavoriteRoom('${encodeURIComponent(targetGangCode || "")}')">
-          🚪 Join Room
+          🚪 Join GANG
         </button>
       `;
     }
