@@ -531,7 +531,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v485";
+const APP_CLIENT_VERSION = "v486";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -7760,9 +7760,15 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
       <span class="v2-avatar-initial">${avatarDisplay}</span>${crownHtml}
     </button>
   ` : "";
-  const hasMoodTag = Boolean(!canGroup && msg.senderMood);
-  const moodTagHtml = hasMoodTag
+  const flagHtml = (!canGroup && msg.senderCountryFlag)
+    ? `<div class="v2-msg-mood-tag v2-msg-flag-chip">${escapeHtml(msg.senderCountryFlag)}</div>`
+    : "";
+  const moodChipHtml = (!canGroup && msg.senderMood)
     ? `<div class="v2-msg-mood-tag">${escapeHtml(msg.senderMood)}</div>`
+    : "";
+  const hasMoodTag = Boolean(flagHtml || moodChipHtml);
+  const moodTagHtml = hasMoodTag
+    ? `<div class="v2-msg-meta-row">${flagHtml}${moodChipHtml}</div>`
     : "";
 
   const senderLabel = canGroup ? "" : (isSelf
@@ -11798,6 +11804,10 @@ function endBalloonGameOver(customTitle = "💥 POPPED OUT!") {
   if (finalScore) finalScore.textContent = balloonGameState.score;
   if (finalLevel) finalLevel.textContent = `Level ${balloonGameState.level}`;
   if (overlay) overlay.classList.remove("hidden");
+
+  if (balloonGameState.score > 0 && typeof socket !== "undefined" && socket && socket.connected) {
+    socket.emit("update_balloon_high_score", { score: balloonGameState.score });
+  }
 }
 
 function restartBalloonGame() {
@@ -14792,9 +14802,11 @@ function renderUserProfileCardModal(data) {
   const selfActions = document.getElementById("v2-profile-self-actions");
 
   const resolvedNick = data.nickname || "Stranger";
+  window._activeProfileCardData = data;
   if (nickEl) {
     const badgeHtml = buildPrestigeBadgeHtml(data.prestigeBadge, data.isVip);
-    nickEl.innerHTML = `${escapeHtml(resolvedNick)}${badgeHtml}`;
+    const flagHtml = data.countryFlag ? `<span class="v2-msg-country-flag" style="margin-left:5px;">${escapeHtml(data.countryFlag)}</span>` : "";
+    nickEl.innerHTML = `${escapeHtml(resolvedNick)}${flagHtml}${badgeHtml}`;
   }
   if (avatarEl) {
     const firstChar = resolvedNick.trim().charAt(0).toUpperCase() || "S";
@@ -14876,11 +14888,113 @@ function renderUserProfileCardModal(data) {
     profileLadderEl.innerHTML = buildCrownLadderHtml(tier);
   }
 
+  const statsRow = document.getElementById("v2-profile-stats-row");
+  if (statsRow) {
+    const ludoWins = Number(data.ludoWins || 0);
+    const balloonBest = Number(data.balloonHighScore || 0);
+    const starCount = Number(data.starCount || 0);
+    const streakDays = Number(data.streakDays || 0);
+    statsRow.innerHTML = `
+      <div class="v2-profile-stat-pill">🏆 ${ludoWins} Ludo Win${ludoWins === 1 ? "" : "s"}</div>
+      <div class="v2-profile-stat-pill">🎈 Best: ${balloonBest}</div>
+      <div class="v2-profile-stat-pill">⭐ ${starCount} Star${starCount === 1 ? "" : "s"}</div>
+      <div class="v2-profile-stat-pill">🔥 ${streakDays}d Streak</div>
+    `;
+    statsRow.classList.remove("hidden");
+  }
+
   const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
+  const isSelfCard = Boolean(myUid && data.targetUid === myUid);
+
+  const crownProgEl = document.getElementById("v2-profile-crown-progress");
+  if (crownProgEl) {
+    if (isSelfCard) {
+      const pts = Number(data.crownPoints || 0);
+      const thresholds = [
+        { name: "Bronze", min: 30 },
+        { name: "Silver", min: 200 },
+        { name: "Gold", min: 1000 },
+        { name: "Diamond", min: 2500 },
+      ];
+      const next = thresholds.find((t) => pts < t.min);
+      if (next) {
+        const pct = Math.min(100, Math.max(4, Math.round((pts / next.min) * 100)));
+        crownProgEl.innerHTML = `
+          <div style="display:flex; justify-content:space-between;">
+            <span><strong>${pts} pts</strong></span>
+            <span>${next.min - pts} pts to ${next.name}</span>
+          </div>
+          <div class="v2-profile-crown-bar"><div class="v2-profile-crown-bar-fill" style="width:${pct}%"></div></div>
+        `;
+      } else {
+        crownProgEl.innerHTML = `<div><strong>${pts} pts</strong> • 💎 Max Diamond Crown!</div>`;
+      }
+      crownProgEl.classList.remove("hidden");
+    } else {
+      crownProgEl.classList.add("hidden");
+    }
+  }
+
   if (selfActions) {
-    selfActions.classList.toggle("hidden", !(myUid && data.targetUid === myUid));
+    selfActions.classList.toggle("hidden", !isSelfCard);
+  }
+
+  const peerActions = document.getElementById("v2-profile-peer-actions");
+  const favBtn = document.getElementById("v2-profile-fav-btn");
+  if (peerActions) {
+    const showPeer = Boolean(!isSelfCard && data.targetUid && String(data.targetUid).startsWith("hg_usr_"));
+    peerActions.classList.toggle("hidden", !showPeer);
+    if (favBtn && showPeer) {
+      const isFav = Boolean(data.isFavoritedByMe);
+      favBtn.classList.toggle("active", isFav);
+      favBtn.textContent = isFav ? "★ Favorited" : "⭐ Favorite";
+    }
   }
 }
+
+function toggleFavoriteFromProfileCard() {
+  const d = window._activeProfileCardData;
+  if (!d || !d.targetUid || typeof socket === "undefined" || !socket || !socket.connected) return;
+  const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
+  if (!myUid || d.targetUid === myUid) return;
+  if (d.isFavoritedByMe) {
+    socket.emit("unfavorite_user", { anonUserId: myUid, targetUid: d.targetUid });
+    d.isFavoritedByMe = false;
+    d.starCount = Math.max(0, Number(d.starCount || 0) - 1);
+  } else {
+    socket.emit("favorite_user", { anonUserId: myUid, targetUid: d.targetUid, targetNick: d.nickname || "Stranger" });
+    d.isFavoritedByMe = true;
+    d.starCount = Number(d.starCount || 0) + 1;
+  }
+  renderUserProfileCardModal(d);
+}
+
+function waveHiFromProfileCard() {
+  const d = window._activeProfileCardData;
+  if (!d) return;
+  const nick = d.nickname || "Stranger";
+  closeUserProfileCard();
+  if (typeof handleGreetNewUser === "function") {
+    handleGreetNewUser(null, encodeURIComponent(nick));
+  } else if (typeof tagUserInGroupInput === "function") {
+    tagUserInGroupInput(encodeURIComponent(nick));
+  }
+}
+
+function challengeLudoFromProfileCard() {
+  const d = window._activeProfileCardData;
+  closeUserProfileCard();
+  if (typeof createLudoLobbyFromDrawer === "function") {
+    createLudoLobbyFromDrawer("2p");
+  } else if (typeof openV2LudoModal === "function") {
+    openV2LudoModal();
+  } else if (typeof tagUserInGroupInput === "function" && d) {
+    tagUserInGroupInput(encodeURIComponent(d.nickname || "Stranger"));
+  }
+}
+window.toggleFavoriteFromProfileCard = toggleFavoriteFromProfileCard;
+window.waveHiFromProfileCard = waveHiFromProfileCard;
+window.challengeLudoFromProfileCard = challengeLudoFromProfileCard;
 
 function closeUserProfileCard(event) {
   if (event && event.target && event.currentTarget && event.target !== event.currentTarget) return;

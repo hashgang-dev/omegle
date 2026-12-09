@@ -74,7 +74,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- v2 Modern Glassmorphic Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=485" />
+  <link rel="stylesheet" href="style.css?v=486" />
 
   <!-- Google AdSense Library (Ready for approval) -->
   <meta name="google-adsense-account" content="ca-pub-6927010746708408" />
@@ -1383,6 +1383,7 @@
             <span id="v2-profile-member-since" class="v2-profile-meta-pill"><i class="fa-regular fa-calendar"></i> Member</span>
             <span id="v2-profile-crown-label" class="v2-profile-meta-pill hidden"></span>
           </div>
+          <div id="v2-profile-stats-row" class="v2-profile-stats-grid hidden"></div>
           <div class="v2-crown-ladder-box" id="v2-profile-crown-ladder-box">
             <div class="v2-crown-ladder-head">
               <span class="v2-crown-ladder-title">Crown Level</span>
@@ -1391,6 +1392,7 @@
               </button>
             </div>
             <div id="v2-profile-crown-ladder" class="v2-crown-ladder-track"></div>
+            <div id="v2-profile-crown-progress" class="v2-profile-crown-progress hidden"></div>
           </div>
           <div id="v2-profile-mood-section" class="v2-profile-section hidden">
             <div class="v2-profile-section-lbl">Current Mood</div>
@@ -1410,6 +1412,17 @@
           <div id="v2-profile-self-actions" class="v2-profile-self-actions hidden">
             <button type="button" class="v2-btn-save-nick" style="width: 100%;" onclick="openMyProfileEditor()">
               <i class="fa-solid fa-sliders"></i> Edit My Mood &amp; Interests
+            </button>
+          </div>
+          <div id="v2-profile-peer-actions" class="v2-profile-peer-actions hidden">
+            <button type="button" id="v2-profile-fav-btn" class="v2-profile-action-btn" onclick="toggleFavoriteFromProfileCard()">
+              ⭐ Favorite
+            </button>
+            <button type="button" class="v2-profile-action-btn" onclick="waveHiFromProfileCard()">
+              👋 Wave Hi
+            </button>
+            <button type="button" class="v2-profile-action-btn" onclick="challengeLudoFromProfileCard()">
+              🎲 Ludo
             </button>
           </div>
         </div>
@@ -1997,9 +2010,9 @@
     <script src="ad_mediation_config.js?v=351" defer></script>
     <script src="socket.io.min.js?v=301"></script>
     <script src="bad_words_config.js?v=386" defer></script>
-    <script src="ludo_game.js?v=485" defer></script>
-    <script src="app.js?v=485" defer></script>
-    <script src="gangs_ui.js?v=485" defer></script>
+    <script src="ludo_game.js?v=486" defer></script>
+    <script src="app.js?v=486" defer></script>
+    <script src="gangs_ui.js?v=486" defer></script>
 </body>
 
 </html>
