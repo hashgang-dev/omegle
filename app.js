@@ -531,7 +531,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v486";
+const APP_CLIENT_VERSION = "v487";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -13691,23 +13691,34 @@ function updatePermStateDisplay(type, state) {
   }
 }
 
-async function requestMicPermission() {
-  const help = document.getElementById("v2-cam-unblock-help");
+async function requestMediaDevicePermission(type) {
+  const isMic = type === "mic";
+  const label = isMic ? "Microphone" : "Camera";
+  const badge = document.getElementById(isMic ? "v2-perm-mic-badge" : "v2-perm-cam-badge");
+  const help = document.getElementById(isMic ? "v2-mic-unblock-help" : "v2-cam-unblock-help");
   if (badge && badge.classList.contains("blocked")) {
     if (help) help.classList.remove("hidden");
-    v2ShowToast("⚠️ Camera is blocked. Tap Lock (🔒) in URL bar > Site settings > Allow Camera.");
+    v2ShowToast(`⚠️ ${label} is blocked. Tap Lock (🔒) in URL bar > Site settings > Allow ${label}.`);
     return;
   }
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    const stream = await navigator.mediaDevices.getUserMedia(isMic ? { audio: true } : { video: true });
     stream.getTracks().forEach((t) => t.stop());
-    v2ShowToast("✅ Camera allowed!");
+    v2ShowToast(`✅ ${label} allowed!`);
     checkHardwarePermissions();
   } catch (err) {
     if (help) help.classList.remove("hidden");
-    v2ShowToast("⚠️ Camera blocked. Tap Lock (🔒) in URL bar to enable.");
+    v2ShowToast(`⚠️ ${label} blocked. Tap Lock (🔒) in URL bar to enable.`);
     checkHardwarePermissions();
   }
+}
+
+async function requestMicPermission() {
+  return requestMediaDevicePermission("mic");
+}
+
+async function requestCamPermission() {
+  return requestMediaDevicePermission("cam");
 }
 
 // Push Notifications Controller
