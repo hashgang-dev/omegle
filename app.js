@@ -531,7 +531,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v487";
+const APP_CLIENT_VERSION = "v489";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -553,9 +553,9 @@ var PROFILE_MOOD_OPTIONS = [
 ];
 var PROFILE_LANGUAGE_OPTIONS = [
   "English", "Telugu", "Hindi", "Tamil", "Kannada", "Malayalam",
+  "Marathi", "Punjabi", "Gujarati", "Odia", "Bengali", "Urdu",
   "Spanish", "Arabic", "French", "German", "Portuguese", "Russian",
-  "Japanese", "Korean", "Chinese", "Indonesian", "Bengali", "Urdu",
-  "Turkish", "Italian"
+  "Japanese", "Korean", "Chinese", "Indonesian", "Turkish", "Italian"
 ];
 var PROFILE_INTEREST_OPTIONS = [
   "🎬 Movies", "🎮 Gaming", "🏏 Cricket", "🎵 Music", "💻 Tech",
@@ -2192,8 +2192,10 @@ function initSocketConnection() {
 
     socket.on("my_gangs_list", (data) => {
       const list = data && Array.isArray(data.gangs) ? data.gangs : [];
+      const officialList = data && Array.isArray(data.officialRegionalGangs) ? data.officialRegionalGangs : [];
       window._lastMyGangsList = list;
-      renderPublicGangsList(list);
+      window._lastOfficialRegionalGangs = officialList;
+      renderPublicGangsList(list, officialList);
     });
 
     socket.on("gang_logo_uploaded", (data) => {
@@ -8222,11 +8224,15 @@ function renderCallInviteCard(invite) {
   card.className = `v2-feed-call-card ${statusClass}`;
   card.id = `card-${invite.inviteId}`;
 
+  const sourceGangTag = invite.sourceGangName
+    ? `<span style="margin-left:6px; font-size:0.68rem; padding:2px 7px; border-radius:999px; background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.38); color:#7dd3fc;">📍 ${escapeHtml(invite.sourceGangName)}</span>`
+    : "";
   card.innerHTML = `
     <div class="v2-call-card-top">
       <span class="v2-card-mode-pill ${invite.mode}">
         <i class="fa-solid fa-${modeIcon}"></i> Private ${invite.mode}
       </span>
+      ${sourceGangTag}
       <span class="v2-card-status-text" id="status-${invite.inviteId}">
         ${statusText}
       </span>
@@ -8523,7 +8529,13 @@ function renderWelcomeKnowledgeCard(roomNumber = 1) {
         <i class="fa-solid fa-comment-dots"></i> <span>Text Chat</span>
       </button>
     </div>
-    ${window.currentGangMeta && window.currentGangMeta.isCustomGang ? `
+    ${!(window.currentGangMeta && window.currentGangMeta.isCustomGang) ? `
+      <button type="button" onclick="openV2GangsModal()" style="margin-top:8px; width:100%; display:flex; align-items:center; justify-content:space-between; padding:9px 12px; border-radius:10px; background:linear-gradient(135deg, rgba(56,189,248,0.12), rgba(99,102,241,0.12)); border:1px solid rgba(56,189,248,0.28); color:#e0f2fe; font-size:0.78rem; font-weight:600; cursor:pointer;">
+        <span>🌐 Explore Local #GANGs</span>
+        <span style="font-size:0.72rem; color:#7dd3fc; font-weight:500;">Your Language <i class="fa-solid fa-chevron-right" style="font-size:0.65rem; margin-left:3px;"></i></span>
+      </button>
+    ` : ""}
+    ${window.currentGangMeta && window.currentGangMeta.isCustomGang && !window.currentGangMeta.isOfficialRegionalGang ? `
       <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
         <button type="button" class="v2-gang-mini-btn" style="flex:1; justify-content:center; padding:8px;" onclick="copyCurrentGangInviteLink()">
           <i class="fa-solid fa-share-nodes"></i> Share ${_gangEsc(window.currentGangMeta.gangName)}
@@ -14649,17 +14661,10 @@ function renderProfilePickerModalBody() {
     ).join("")}</div>`;
   } else if (activeProfilePickerMode === "languages") {
     if (titleEl) titleEl.textContent = "Languages Spoken";
-    if (subEl) subEl.textContent = `Select up to 3 (${prof.languages.length}/3 selected)`;
-    const showAll = Boolean(window._showAllProfileLangs);
-    const defaultSlice = prof.languages.length > 0 ? prof.languages : ["English", "Telugu", "Hindi"];
-    const visibleLangs = showAll
-      ? PROFILE_LANGUAGE_OPTIONS
-      : PROFILE_LANGUAGE_OPTIONS.filter((l) => defaultSlice.includes(l) || prof.languages.includes(l));
-    const hiddenCount = Math.max(0, PROFILE_LANGUAGE_OPTIONS.length - visibleLangs.length);
-    const toggleChip = `<button type="button" class="v2-editor-chip v2-lang-toggle-chip" onclick="window._showAllProfileLangs=!window._showAllProfileLangs; renderProfilePickerOptions();">${showAll ? "Hide ▲" : `+ Show all (${hiddenCount} more)`}</button>`;
-    bodyEl.innerHTML = `<div class="v2-editor-chips-wrap">${visibleLangs.map(l =>
+    if (subEl) subEl.textContent = `Select up to 5 (${prof.languages.length}/5 selected)`;
+    bodyEl.innerHTML = `<div class="v2-editor-chips-wrap">${PROFILE_LANGUAGE_OPTIONS.map(l =>
       `<button type="button" class="v2-editor-chip ${prof.languages.includes(l) ? "active" : ""}" onclick="toggleProfileLanguage('${escapeHtml(l)}')">${escapeHtml(l)}</button>`
-    ).join("")}${toggleChip}</div>`;
+    ).join("")}</div>`;
   } else if (activeProfilePickerMode === "interests") {
     if (titleEl) titleEl.textContent = "Interests";
     if (subEl) subEl.textContent = `Select up to 5 (${prof.interests.length}/5 selected)`;
@@ -14738,14 +14743,15 @@ function toggleProfileLanguage(lang) {
   if (idx >= 0) {
     prof.languages.splice(idx, 1);
   } else {
-    if (prof.languages.length >= 3) {
-      v2ShowToast("You can select up to 3 languages.", 2000);
+    if (prof.languages.length >= 5) {
+      v2ShowToast("You can select up to 5 languages.", 2000);
       return;
     }
     prof.languages.push(lang);
   }
   saveUserProfileLocalAndSync(prof);
   renderProfileEditorChips();
+  if (typeof refreshMyAndJoinedGangs === "function") refreshMyAndJoinedGangs();
 }
 
 function toggleProfileInterest(interest) {

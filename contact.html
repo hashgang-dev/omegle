@@ -556,8 +556,8 @@
               To report serious policy violations, copyright claims (DMCA), or lawful requests by legal authorities.
             </p>
           </div>
-          <a href="mailto:legal@hashgang.com" class="contact-email-link">
-            <i class="fa-solid fa-envelope"></i> legal@hashgang.com
+          <a href="mailto:info@hashgang.com" class="contact-email-link">
+            <i class="fa-solid fa-envelope"></i> info@hashgang.com
           </a>
         </div>
       </div>
@@ -716,7 +716,7 @@
         const type = document.getElementById("inquiryType").value;
         const email = document.getElementById("userEmail").value;
         const msg = document.getElementById("userMessage").value;
-        const recipient = type === "Legal & Grievance" ? "legal@hashgang.com" : (type === "Advertising & Sponsorship" ? "info@hashgang.com" : "support@hashgang.com");
+        const recipient = type === "Legal & Grievance" ? "info@hashgang.com" : (type === "Advertising & Sponsorship" ? "info@hashgang.com" : "support@hashgang.com");
         const subject = encodeURIComponent("[HashGANG Chat] " + type + " - " + email);
         const body = encodeURIComponent("From: " + email + "\nCategory: " + type + "\n\nDetails:\n" + msg);
         window.location.href = "mailto:" + recipient + "?subject=" + subject + "&body=" + body;

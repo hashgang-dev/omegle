@@ -12,6 +12,7 @@ var _pendingFormLogoData = null;
 window._editingGangCode = null;
 window._lastGangsByCode = {};
 window._lastMyGangsList = [];
+window._lastOfficialRegionalGangs = [];
 window.currentGangMeta = null;
 
 function getMyProfileLanguagesSafe() {
@@ -140,7 +141,7 @@ function updateGangNudgeBarUI() {
   const timerEl = document.getElementById("v2-gang-nudge-timer");
   if (!bar) return;
   const meta = window.currentGangMeta;
-  if (meta && meta.isCustomGang && meta.gangCode) {
+  if (meta && meta.isCustomGang && meta.gangCode && !meta.isOfficialRegionalGang) {
     bar.classList.remove("hidden");
     if (timerEl) {
       const exp = formatGangExpiryMeta(meta.expiresAt);
@@ -330,9 +331,13 @@ function refreshMyAndJoinedGangs() {
     socket.emit("get_my_gangs", {
       anonUserId: getOrCreateAnonUserId(),
       joinedCodes: getJoinedGangCodesSafe(),
+      preferredLanguages: getMyProfileLanguagesSafe(),
     });
   } else {
-    renderPublicGangsList(Array.isArray(window._lastMyGangsList) ? window._lastMyGangsList : []);
+    renderPublicGangsList(
+      Array.isArray(window._lastMyGangsList) ? window._lastMyGangsList : [],
+      Array.isArray(window._lastOfficialRegionalGangs) ? window._lastOfficialRegionalGangs : []
+    );
   }
 }
 
@@ -342,9 +347,21 @@ function openV2GangsModal() {
   modal.classList.remove("hidden");
   toggleCreateGangPane(false);
   renderGangLanguageChips();
-  renderPublicGangsList(Array.isArray(window._lastMyGangsList) ? window._lastMyGangsList : []);
+  renderPublicGangsList(
+    Array.isArray(window._lastMyGangsList) ? window._lastMyGangsList : [],
+    Array.isArray(window._lastOfficialRegionalGangs) ? window._lastOfficialRegionalGangs : []
+  );
   refreshMyAndJoinedGangs();
 }
+
+function openProfileLanguagePickerShortcut() {
+  if (typeof openProfilePickerModal === "function") {
+    openProfilePickerModal("languages");
+  } else if (typeof openV2SettingsModal === "function") {
+    openV2SettingsModal();
+  }
+}
+window.openProfileLanguagePickerShortcut = openProfileLanguagePickerShortcut;
 
 function closeV2GangsModal() {
   const modal = document.getElementById("v2-gangs-hub-modal");
@@ -366,7 +383,7 @@ function debouncedSearchPublicGangs() {
   }, 250);
 }
 
-function renderPublicGangsList(gangs) {
+function renderPublicGangsList(gangs, officialRegional = null) {
   const container = document.getElementById("v2-gangs-discover-list");
   if (!container) return;
 
@@ -378,14 +395,31 @@ function renderPublicGangsList(gangs) {
         <img src="logo-sm.webp" alt="HashGANG" class="v2-gang-card-logo" />
         <div class="v2-gang-card-info">
           <div class="v2-gang-card-title">HashGANG <span class="v2-gang-owner-badge" style="color:#6ee7b7; background:rgba(16,185,129,0.18); border-color:rgba(52,211,153,0.35);">🌍 Official</span></div>
-          <div class="v2-gang-card-sub">Global Public Lounge • Auto-matched rooms</div>
+          <div class="v2-gang-card-sub">Open to everyone worldwide</div>
         </div>
       </div>
     </div>
   ` : "";
 
+  const regionalList = Array.isArray(officialRegional)
+    ? officialRegional
+    : (Array.isArray(window._lastOfficialRegionalGangs) ? window._lastOfficialRegionalGangs : []);
+  const regionalHtml = regionalList
+    .filter((rg) => !q || (rg.name || "").toLowerCase().includes(q) || (rg.gangCode || "").toLowerCase().includes(q) || (rg.language || "").toLowerCase().includes(q))
+    .map((rg) => `
+      <div class="v2-gang-card" onclick="joinCustomGangByCode('${_gangEsc(rg.gangCode)}'); closeV2GangsModal();" style="border-color:rgba(56,189,248,0.38); background:linear-gradient(135deg, rgba(14,165,233,0.12), rgba(15,23,42,0.78));">
+        <div class="v2-gang-card-left">
+          <img src="logo-sm.webp" alt="${_gangEsc(rg.name)}" class="v2-gang-card-logo" />
+          <div class="v2-gang-card-info">
+            <div class="v2-gang-card-title">${_gangEsc(rg.name)} <span class="v2-gang-owner-badge" style="color:#7dd3fc; background:rgba(56,189,248,0.16); border-color:rgba(56,189,248,0.35);">🌐 Official</span></div>
+            <div class="v2-gang-card-sub">Connect with ${_gangEsc(rg.language || rg.name)} speakers</div>
+          </div>
+        </div>
+      </div>
+    `).join("");
+
   const list = Array.isArray(gangs) ? gangs : [];
-  if (list.length === 0 && !officialCardHtml) {
+  if (list.length === 0 && !officialCardHtml && !regionalHtml) {
     container.innerHTML = `<div class="v2-gangs-empty">No matching #GANGs found. Tap + below to create one!</div>`;
     return;
   }
@@ -431,7 +465,7 @@ function renderPublicGangsList(gangs) {
     `;
   }).join("");
 
-  container.innerHTML = officialCardHtml + customHtml;
+  container.innerHTML = officialCardHtml + regionalHtml + customHtml;
 }
 
 function promptRenameCustomGang(code, currentName) {
