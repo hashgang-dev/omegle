@@ -267,14 +267,23 @@ Across 46 sessions and ~52,000 trajectory steps, Omegle evolved through six majo
 ├── soundtouch-processor.js         # SoundTouch AudioWorklet processor
 ├── rubberband.wasm                 # WebAssembly pitch shifting engine
 ├── rubberband-processor.js         # Rubberband AudioWorklet processor
-├── master_e2e_test_suite.js        # Comprehensive 11-Phase E2E suite (109 tests)
+├── master_e2e_test_suite.js        # Comprehensive 14-Phase E2E suite (180 tests)
+├── gangs_ui.js                     # Custom & Official Regional #GANGs UI + PWA manifests
 ├── simulate_100k_matrix.js         # High-concurrency socket load & multi-ISP simulation
 ├── admin-trace-lookup.html         # Admin Trace ID security investigation tool
 ├── admin-broadcast-push.html       # Admin Web Push notification console
 ├── submit_indexnow.py              # Automated search engine indexing script
-├── sitemap.xml                     # XML Sitemap with all multilingual landing pages
-└── *.html                          # 20+ multilingual SEO landing pages (telugu, hindi, etc.)
+├── sitemap.xml                     # XML Sitemap (85 URLs across all 23 regional languages)
+└── *.html                          # 26+ multilingual SEO landing pages linking to /?gang=<CODE>
 ```
+
+### 7.1 Latest Architecture Updates (December 2026 — `v489`)
+* **Official Permanent Regional `#GANGs` (`OFFICIAL_REGIONAL_GANGS`)**: 23 non-English permanent auto-sharded (25-cap) language rooms (`తెలుగు`, `हिन्दी`, `தமிழ்`, `മലയാളം`, etc.) filtered in `#GANGs` Hub by user's up to **5** profile languages (out of 24). Global `HashGANG` remains the English/International hub.
+* **2-Stage 1v1 & Ludo Invite Cascade**:
+  * **Stage 1 (`0s`)**: Broadcasts to all active sibling shards of the same language / Global room.
+  * **Stage 2 (`50%` TTL)**: Cascades open Official Regional `#GANG` invites to Global `HashGANG` rooms with `sourceGangName` (`📍 తెలుగు`), with multi-room cleanup (`postedRoomIds`) on accept/expire/leave. Private user `#GANGs` remain strictly isolated.
+* **365-Day Group Message Audit & Safe Harbour (`StrangerGroupMessageLog`)**:
+  * Batched (`3s` / `25`-msg `insertMany` + graceful shutdown flush) 365-day MongoDB TTL archive across Global, Official Regional, and Private `#GANGs` (including shadow-dropped messages), Report #1 `USER_REPORT` persistence, and `GET /api/v1/strangerchat/admin/group-message-lookup` for screenshot-based cyber enquiries.
 
 ---
 
@@ -290,6 +299,7 @@ Across 46 sessions and ~52,000 trajectory steps, Omegle evolved through six majo
   4. `index.html` ➔ `app.js?v=XXX`
   5. `index.html` ➔ `style.css?v=XXX`
   6. `index.html` ➔ `ludo_game.js?v=XXX`
+  7. `index.html` ➔ `gangs_ui.js?v=XXX`
   **Why this is mandatory**: If `index.html` is omitted, installed PWA (WebAPK) users enter an infinite reload loop because their service worker serves cached older `app.js` while `version.json` reports newer. Never omit `index.html`. Always preserve the `sessionStorage` 15-second reload circuit breaker and version attempt lock in `app.js`.
 * **Git Practices**: "changes ni git ki move cheyyaku" — DO NOT commit or push to git unless explicitly requested by the user. Present file lists clearly for review.
 

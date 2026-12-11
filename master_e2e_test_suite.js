@@ -3705,6 +3705,182 @@ async function runMasterE2ESuite() {
     logResult("Phase 13 Custom #GANGs Suite Execution", false, err.message);
   }
 
+  // =======================================================================
+  // 📌 PHASE 14: Official Regional #GANGs, 2-Stage Cascade & 365-Day Group Audit
+  // =======================================================================
+  console.log("\n───────────────────────────────────────────────────────────────────────");
+  console.log("📌 PHASE 14: Localization, 2-Stage Invite Cascade & 365-Day Group Audit");
+  console.log("───────────────────────────────────────────────────────────────────────");
+  try {
+    const p14Global = io(SOCKET_URL, { transports: ["websocket"] });
+    const p14Telugu = io(SOCKET_URL, { transports: ["websocket"] });
+    const p14Peer = io(SOCKET_URL, { transports: ["websocket"] });
+    await Promise.all([
+      new Promise((r) => p14Global.on("connect", r)),
+      new Promise((r) => p14Telugu.on("connect", r)),
+      new Promise((r) => p14Peer.on("connect", r)),
+    ]);
+
+    const p14Wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const p14UidT = "hg_usr_e2e_p14_t_" + Date.now();
+    const p14UidP = "hg_usr_e2e_p14_p_" + Date.now();
+    const p14UidG = "hg_usr_e2e_p14_g_" + Date.now();
+
+    await new Promise((r) => {
+      p14Global.once("group_joined", r);
+      p14Global.emit("join_group_chat", { anonUserId: p14UidG, fingerprint: "fp_p14_g", nickname: "P14Global" });
+    });
+
+    // 1. 24 Languages & Cap 5
+    const profRes = await new Promise((r) => {
+      p14Telugu.once("user_profile_updated", r);
+      p14Telugu.emit("update_user_profile", {
+        anonUserId: p14UidT,
+        fingerprint: "fp_p14_t",
+        languages: ["Telugu", "Marathi", "Punjabi", "Gujarati", "Odia", "Hindi"],
+      });
+    });
+    logResult(
+      "Profile Language Cap 5 & New Regional Languages (Marathi/Punjabi/Gujarati/Odia)",
+      Array.isArray(profRes.languages) && profRes.languages.length === 5 && profRes.languages.includes("Odia")
+    );
+
+    // 2. get_my_gangs returns pure native script Official Regional #GANGs
+    const gangsRes = await new Promise((r) => {
+      p14Telugu.once("my_gangs_list", r);
+      p14Telugu.emit("get_my_gangs", { anonUserId: p14UidT, preferredLanguages: ["Telugu", "Marathi"] });
+    });
+    const teluguOfficial = (gangsRes.officialRegionalGangs || []).find((g) => g.gangCode === "TELUGU");
+    logResult(
+      "Official Regional #GANGs Native Script Listing (తెలుగు)",
+      !!(teluguOfficial && teluguOfficial.name === "తెలుగు")
+    );
+
+    // 3. 9-Char Official Regional Code Join (MALAYALAM -> മലയാളം)
+    const malJoin = await new Promise((r) => {
+      p14Telugu.once("group_joined", r);
+      p14Telugu.emit("join_group_chat", { anonUserId: p14UidT, fingerprint: "fp_p14_t", nickname: "P14Telugu", gangCode: "MALAYALAM" });
+    });
+    logResult(
+      "9-Char Official Regional Code Join (MALAYALAM -> മലയാളം)",
+      malJoin.isOfficialRegionalGang === true && malJoin.gangCode === "MALAYALAM" && malJoin.gangName === "മലയാളം"
+    );
+
+    // 4. 2-Stage 1v1 Invite Cascade (0s TELUGU -> 10s Global) + Multi-Room Cleanup
+    await new Promise((r) => {
+      p14Telugu.once("group_joined", r);
+      p14Telugu.emit("join_group_chat", { anonUserId: p14UidT, fingerprint: "fp_p14_t", nickname: "P14Telugu", gangCode: "TELUGU" });
+    });
+    await new Promise((r) => {
+      p14Peer.once("group_joined", r);
+      p14Peer.emit("join_group_chat", { anonUserId: p14UidP, fingerprint: "fp_p14_p", nickname: "P14Peer", gangCode: "TELUGU" });
+    });
+
+    let globalCascadeInv = null;
+    p14Global.on("new_call_invite", (inv) => {
+      if (inv.inviterSocketId === p14Telugu.id) globalCascadeInv = inv;
+    });
+    const stage1InvP = new Promise((r) => {
+      const h = (inv) => {
+        if (inv.inviterSocketId === p14Telugu.id) {
+          p14Peer.off("new_call_invite", h);
+          r(inv);
+        }
+      };
+      p14Peer.on("new_call_invite", h);
+    });
+    p14Telugu.emit("post_call_invite", { mode: "text", duration: 20 });
+    const stage1Inv = await stage1InvP;
+    await p14Wait(2500);
+    const earlyClean = !globalCascadeInv;
+    await p14Wait(9000);
+    const stage2Arrived = !!(globalCascadeInv && globalCascadeInv.sourceGangName === "తెలుగు");
+
+    const multiRoomCleanP = new Promise((r) => {
+      const h = (d) => {
+        if (d.inviteId === stage1Inv.inviteId) {
+          p14Peer.off("call_invite_taken", h);
+          r(true);
+        }
+      };
+      p14Peer.on("call_invite_taken", h);
+      setTimeout(() => r(false), 6000);
+    });
+    p14Global.emit("accept_call_invite", { inviteId: stage1Inv.inviteId });
+    const multiRoomClean = await multiRoomCleanP;
+    logResult(
+      "2-Stage 1v1 Invite Cascade (0s Regional -> 50% TTL Global + Multi-Room Cleanup)",
+      earlyClean && stage2Arrived && multiRoomClean
+    );
+
+    // 5. Private User #GANG Invite Isolation
+    globalCascadeInv = null;
+    const p14PrivUid = "hg_usr_e2e_p14_priv_" + Date.now();
+    const privCreated = await new Promise((r) => {
+      p14Telugu.once("custom_gang_created", r);
+      p14Telugu.emit("create_custom_gang", { anonUserId: p14PrivUid, name: "P14PrivGang", nickname: "P14Telugu" });
+    });
+    const privCode = privCreated.gang?.gangCode || privCreated.gangCode;
+    await new Promise((r) => {
+      p14Telugu.once("group_joined", r);
+      p14Telugu.emit("join_group_chat", { anonUserId: p14PrivUid, nickname: "P14Telugu", gangCode: privCode });
+    });
+    p14Telugu.emit("post_call_invite", { mode: "text", duration: 20, testBypass: true });
+    await p14Wait(11500);
+    logResult("Private #GANG Invite Isolation (Never Cascades to Global)", !globalCascadeInv);
+
+    // 6. 365-Day Batched Group Message Audit, Admin Screenshot Lookup API & Report #1 Persistence
+    const uniqueMsg = "P14AuditMsg_" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    const p14MsgP = new Promise((r) => {
+      const h = (m) => {
+        if (m.text === uniqueMsg) { p14Peer.off("new_group_msg", h); r(m); }
+      };
+      p14Peer.on("new_group_msg", h);
+    });
+    p14Peer.emit("send_group_msg", { text: uniqueMsg });
+    const sentP14Msg = await p14MsgP;
+    await p14Wait(3500); // Allow 3s batch flush
+
+    const P14_API = "http://localhost:5000/api/v1/strangerchat";
+    const p14Secret = process.env.PUSH_ADMIN_SECRET || "GANG_PUSH_SECRET_2026";
+    let unauth403 = false;
+    try {
+      await axios.get(`${P14_API}/admin/group-message-lookup?q=${encodeURIComponent(uniqueMsg)}`);
+    } catch (e) {
+      unauth403 = e.response && e.response.status === 403;
+    }
+    const lookupRes = await axios.get(
+      `${P14_API}/admin/group-message-lookup?nickname=P14Peer&q=${encodeURIComponent(uniqueMsg)}`,
+      { headers: { "x-admin-secret": p14Secret } }
+    );
+    const lookupOk = unauth403 && lookupRes.data && lookupRes.data.success && lookupRes.data.count >= 1 &&
+      lookupRes.data.messages[0].gangCode === "TELUGU" && lookupRes.data.messages[0].messageId === sentP14Msg.id;
+
+    // Report #1 persistence
+    await new Promise((r) => {
+      p14Global.once("group_joined", r);
+      p14Global.emit("join_group_chat", { anonUserId: p14UidG, fingerprint: "fp_p14_g", nickname: "P14Global", gangCode: "TELUGU" });
+    });
+    const repAck = await new Promise((r) => {
+      p14Global.once("group_report_ack", r);
+      p14Global.emit("report_group_message", { messageId: sentP14Msg.id, reason: "harassment" });
+    });
+    await p14Wait(500);
+    const incRes = await axios.get(`${P14_API}/admin/security-incidents?limit=15`, {
+      headers: { "x-admin-secret": p14Secret },
+    });
+    const repLogged = (incRes.data.incidents || []).some(
+      (i) => i.rawContent === uniqueMsg && i.actionTaken === "REPORT_LOGGED"
+    );
+    logResult("365-Day Group Message Archive, /admin/group-message-lookup & Report #1 Persistence", !!repAck.success && lookupOk && repLogged);
+
+    p14Global.disconnect();
+    p14Telugu.disconnect();
+    p14Peer.disconnect();
+  } catch (err) {
+    logResult("Phase 14 Localization & Audit Suite Execution", false, err.message);
+  }
+
   console.log("\n=======================================================================");
   console.log(`📊 MASTER TEST SUITE SUMMARY: ${totalPassed} Passed | ${totalFailed} Failed`);
   console.log("=======================================================================\n");
