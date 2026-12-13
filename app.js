@@ -531,7 +531,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v489";
+const APP_CLIENT_VERSION = "v490";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -7724,7 +7724,7 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
     // Negative moderation action on bottom left
     reportActionHtml = `
       <div class="v2-msg-report-action">
-        <button class="v2-ext-act-btn report" id="group-report-btn-${msg.id}" title="Report Message" onclick="openGroupReportModal('${msg.id}', '${encodeURIComponent(senderNickRaw)}', '${encodeURIComponent(rawSnippet)}')">🚩</button>
+        <button class="v2-ext-act-btn report" id="group-report-btn-${msg.id}" title="Report Message" data-report-id="${msg.id}" data-report-nick="${encodeURIComponent(senderNickRaw)}" data-report-snippet="${encodeURIComponent(rawSnippet)}" onclick="handleGroupReportBtn(this)">🚩</button>
       </div>
     `;
   }
@@ -7886,6 +7886,15 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
 
 let pendingGroupReportMsgId = null;
 let selectedGroupReportReason = "abuse";
+
+function handleGroupReportBtn(btn) {
+  if (!btn) return;
+  openGroupReportModal(
+    btn.getAttribute("data-report-id") || "",
+    btn.getAttribute("data-report-nick") || "Stranger",
+    btn.getAttribute("data-report-snippet") || "..."
+  );
+}
 
 function openGroupReportModal(msgId, senderNickRaw, rawSnippet) {
   pendingGroupReportMsgId = msgId;
@@ -14333,6 +14342,7 @@ window.renderGroupMessageRow = renderGroupMessageRow;
 window.checkForAppUpdates = checkForAppUpdates;
 window.clearAssetsAndMediaCache = clearAssetsAndMediaCache;
 window.triggerHapticPulse = triggerHapticPulse;
+window.handleGroupReportBtn = handleGroupReportBtn;
 window.openGroupReportModal = openGroupReportModal;
 window.closeGroupReportModal = closeGroupReportModal;
 window.selectReportReason = selectReportReason;
