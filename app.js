@@ -531,7 +531,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v490";
+const APP_CLIENT_VERSION = "v491";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -2950,6 +2950,64 @@ function initSocketConnection() {
       v2ShowToast(data.message, 6000);
       showDockHint(data.message, "danger", 7000);
       updateGroupStrikeIndicator(data.strike || 1, data.maxStrikes || 3);
+    });
+
+    socket.on("my_pending_poll", (data) => {
+      window._myPendingPoll = data && data.poll ? data.poll : null;
+      if (typeof renderGroupPollModalState === "function") renderGroupPollModalState();
+    });
+
+    socket.on("group_poll_submitted", (data) => {
+      if (!data) return;
+      if (data.status === "pending" && data.poll) {
+        window._myPendingPoll = data.poll;
+      } else {
+        window._myPendingPoll = null;
+      }
+      if (typeof closeGroupPollModal === "function") closeGroupPollModal();
+      v2ShowToast(data.message || "📊 Poll submitted!", 4500);
+    });
+
+    socket.on("group_poll_deleted", (data) => {
+      window._myPendingPoll = null;
+      if (typeof renderGroupPollModalState === "function") renderGroupPollModalState();
+      v2ShowToast((data && data.message) || "🗑️ Pending poll deleted.", 3000);
+    });
+
+    socket.on("group_poll_error", (data) => {
+      const errMsg = (data && data.message) || "Failed to submit poll.";
+      const errEl = document.getElementById("v2-poll-error-msg");
+      if (errEl && !document.getElementById("v2-group-poll-modal")?.classList.contains("hidden")) {
+        errEl.textContent = errMsg;
+        errEl.classList.remove("hidden");
+      } else {
+        v2ShowToast(errMsg, 4000);
+      }
+    });
+
+    socket.on("group_poll_updated", (data) => {
+      if (!data || !data.pollId) return;
+      if (typeof updateRenderedPollCard === "function") updateRenderedPollCard(data);
+    });
+
+    socket.on("group_poll_reviewed", (data) => {
+      if (!data) return;
+      window._myPendingPoll = null;
+      if (data.status === "approved") {
+        v2ShowToast(`🎉 Your poll "${data.question}" was approved! +${data.bonusPts || 15} Crown pts`, 5000);
+      } else if (data.status === "rejected") {
+        v2ShowToast(`⚠️ Poll declined: ${data.rejectReason || "Did not meet guidelines"}`, 5000);
+      }
+    });
+
+    socket.on("group_poll_report_ack", (data) => {
+      if (!data || !data.pollId) return;
+      const btn = document.getElementById(`group-poll-report-btn-${data.pollId}`);
+      if (btn) {
+        btn.classList.add("reported");
+        btn.title = "Reported";
+      }
+      v2ShowToast(data.autoRemoved ? "🛡️ Poll removed after community reports." : "🚩 Poll reported for review.", 3500);
     });
   } catch (err) {
     console.error("Socket.io initialization error:", err);
@@ -7596,6 +7654,9 @@ function getUserAccentColor(nickname) {
 }
 
 function renderGroupMessageRow(msg, isConsecutive = false) {
+  if (msg && msg.type === "group_poll") {
+    return renderGroupPollCard(msg);
+  }
   if (msg && (msg.type === "ludo_winner" || msg.isLudoWinner)) {
     return renderLudoWinnerFeedCard(msg);
   }
@@ -7886,6 +7947,196 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
 
 let pendingGroupReportMsgId = null;
 let selectedGroupReportReason = "abuse";
+
+function buildGroupPollInnerHtml(poll) {
+  const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : (localStorage.getItem("hg_anon_uid") || "");
+  const myVote = poll.votesMap && myUid ? poll.votesMap[myUid] : null;
+  const total = Number(poll.totalVotes || 0);
+  const optsHtml = (poll.options || []).map((o) => {
+    const votes = Number(o.votes || 0);
+    const pct = total > 0 ? Math.round((votes / total) * 100) : 0;
+    const isSel = myVote === o.id;
+    return `
+      <button type="button" onclick="voteGroupPoll('${escapeHtml(poll.pollId)}', '${escapeHtml(o.id)}')" style="position:relative; width:100%; text-align:left; padding:8px 10px; border-radius:9px; border:1px solid ${isSel ? "rgba(56,189,248,0.65)" : "rgba(148,163,184,0.22)"}; background:rgba(15,23,42,0.65); color:#f8fafc; overflow:hidden; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span style="position:absolute; left:0; top:0; bottom:0; width:${pct}%; background:${isSel ? "rgba(56,189,248,0.24)" : "rgba(148,163,184,0.14)"}; transition:width 0.25s ease; pointer-events:none;"></span>
+        <span style="position:relative; z-index:1; font-size:0.82rem; font-weight:${isSel ? "700" : "500"};">${isSel ? "✓ " : ""}${escapeHtml(o.text)}</span>
+        <span style="position:relative; z-index:1; font-size:0.75rem; color:#94a3b8; white-space:nowrap;">${pct}% (${votes})</span>
+      </button>
+    `;
+  }).join("");
+  return `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+      <span style="font-size:0.74rem; font-weight:700; color:#7dd3fc;">📊 Poll by @${escapeHtml(poll.nickname || "Stranger")}</span>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span style="font-size:0.72rem; color:#94a3b8;">${total} vote${total === 1 ? "" : "s"}</span>
+        <button type="button" id="group-poll-report-btn-${escapeHtml(poll.pollId)}" class="v2-ext-act-btn report" title="Report Poll" onclick="reportGroupPoll('${escapeHtml(poll.pollId)}')" style="font-size:0.75rem; padding:2px 6px;">🚩</button>
+      </div>
+    </div>
+    <div style="font-size:0.9rem; font-weight:700; color:#f8fafc; margin-bottom:8px; line-height:1.35;">${escapeHtml(poll.question || "")}</div>
+    <div style="display:flex; flex-direction:column; gap:6px;">${optsHtml}</div>
+  `;
+}
+
+function renderGroupPollCard(poll) {
+  const row = document.createElement("div");
+  row.className = "v2-msg-row v2-poll-card-row";
+  row.id = `group-msg-${poll.id || ("msg_" + poll.pollId)}`;
+  row.setAttribute("data-poll-id", poll.pollId);
+  row.style.cssText = "margin:8px 0; padding:12px; border-radius:14px; background:linear-gradient(135deg, rgba(14,165,233,0.12), rgba(30,41,59,0.78)); border:1px solid rgba(56,189,248,0.32);";
+  row._pollMeta = { nickname: poll.nickname, question: poll.question };
+  row.innerHTML = buildGroupPollInnerHtml(poll);
+  return row;
+}
+
+function updateRenderedPollCard(data) {
+  const row = document.querySelector(`.v2-poll-card-row[data-poll-id="${data.pollId}"]`);
+  if (!row) return;
+  const meta = row._pollMeta || {};
+  row.innerHTML = buildGroupPollInnerHtml({
+    pollId: data.pollId,
+    nickname: meta.nickname || "Stranger",
+    question: meta.question || "",
+    options: data.options || [],
+    totalVotes: data.totalVotes || 0,
+    votesMap: data.votesMap || {},
+  });
+}
+
+function renderGroupPollModalState() {
+  const pendingBox = document.getElementById("v2-poll-pending-box");
+  const formBox = document.getElementById("v2-poll-create-form");
+  const pending = window._myPendingPoll;
+  const isPrivateGang = !!(window.currentGangMeta && window.currentGangMeta.isCustomGang && !window.currentGangMeta.isOfficialRegionalGang);
+
+  if (pending && !isPrivateGang) {
+    if (pendingBox) pendingBox.classList.remove("hidden");
+    if (formBox) formBox.classList.add("hidden");
+    const qEl = document.getElementById("v2-poll-pending-question");
+    const oEl = document.getElementById("v2-poll-pending-options");
+    if (qEl) qEl.textContent = pending.question;
+    if (oEl) oEl.textContent = (pending.options || []).map((o) => `• ${o.text}`).join("   ");
+  } else {
+    if (pendingBox) pendingBox.classList.add("hidden");
+    if (formBox) formBox.classList.remove("hidden");
+    const noteEl = document.getElementById("v2-poll-mode-note");
+    if (noteEl) {
+      noteEl.textContent = isPrivateGang
+        ? "⚡ Private #GANG: Posts immediately (limit: 1 poll every 30 mins)."
+        : "⏳ Public/Official #GANG: Goes live after Admin review (1 pending request max).";
+    }
+  }
+}
+
+function addGroupPollOptionRow(initialVal = "") {
+  const list = document.getElementById("v2-poll-options-list");
+  if (!list) return;
+  const count = list.querySelectorAll(".v2-poll-opt-row").length;
+  if (count >= 5) return;
+  const idx = count;
+  const row = document.createElement("div");
+  row.className = "v2-poll-opt-row";
+  row.style.cssText = "display:flex; align-items:center; gap:6px;";
+  row.innerHTML = `
+    <input type="radio" name="v2-poll-creator-vote" value="${idx}" ${idx === 0 ? "checked" : ""} title="Cast your mandatory vote for this option" style="accent-color:#38bdf8; cursor:pointer;" />
+    <input type="text" class="v2-poll-opt-input" maxlength="45" value="${escapeHtml(initialVal)}" placeholder="Option ${idx + 1}" style="flex:1; padding:8px 10px; border-radius:9px; border:1px solid rgba(148,163,184,0.3); background:rgba(15,23,42,0.8); color:#fff; font-size:0.84rem;" />
+    ${idx >= 2 ? `<button type="button" onclick="removeGroupPollOptionRow(this)" style="padding:4px 8px; border-radius:8px; border:1px solid rgba(248,113,113,0.35); background:rgba(239,68,68,0.12); color:#fca5a5; cursor:pointer;">&times;</button>` : ""}
+  `;
+  list.appendChild(row);
+  const addBtn = document.getElementById("v2-poll-add-opt-btn");
+  if (addBtn) addBtn.style.display = list.querySelectorAll(".v2-poll-opt-row").length >= 5 ? "none" : "inline-block";
+}
+
+function removeGroupPollOptionRow(btn) {
+  const row = btn && btn.closest(".v2-poll-opt-row");
+  const list = document.getElementById("v2-poll-options-list");
+  if (!row || !list || list.querySelectorAll(".v2-poll-opt-row").length <= 2) return;
+  row.remove();
+  const rows = list.querySelectorAll(".v2-poll-opt-row");
+  rows.forEach((r, i) => {
+    const radio = r.querySelector('input[type="radio"]');
+    const inp = r.querySelector(".v2-poll-opt-input");
+    if (radio) radio.value = String(i);
+    if (inp) inp.placeholder = `Option ${i + 1}`;
+  });
+  if (!list.querySelector('input[type="radio"]:checked') && rows[0]) {
+    const firstRadio = rows[0].querySelector('input[type="radio"]');
+    if (firstRadio) firstRadio.checked = true;
+  }
+  const addBtn = document.getElementById("v2-poll-add-opt-btn");
+  if (addBtn) addBtn.style.display = rows.length >= 5 ? "none" : "inline-block";
+}
+
+function openGroupPollModal() {
+  const modal = document.getElementById("v2-group-poll-modal");
+  const qInp = document.getElementById("v2-poll-question-input");
+  const list = document.getElementById("v2-poll-options-list");
+  const errEl = document.getElementById("v2-poll-error-msg");
+  if (errEl) errEl.classList.add("hidden");
+  if (qInp) { qInp.value = ""; qInp.style.height = "auto"; }
+  if (list) {
+    list.innerHTML = "";
+    addGroupPollOptionRow("");
+    addGroupPollOptionRow("");
+  }
+  renderGroupPollModalState();
+  if (socket && socket.connected) {
+    const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : (localStorage.getItem("hg_anon_uid") || "");
+    socket.emit("get_my_pending_poll", { anonUserId: myUid });
+  }
+  if (modal) modal.classList.remove("hidden");
+}
+
+function closeGroupPollModal() {
+  const modal = document.getElementById("v2-group-poll-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function submitGroupPollForm() {
+  const errEl = document.getElementById("v2-poll-error-msg");
+  if (errEl) errEl.classList.add("hidden");
+  const question = (document.getElementById("v2-poll-question-input")?.value || "").trim();
+  const optInputs = Array.from(document.querySelectorAll("#v2-poll-options-list .v2-poll-opt-input"));
+  const options = optInputs.map((i) => i.value.trim());
+  const checkedRadio = document.querySelector('#v2-poll-options-list input[type="radio"]:checked');
+  const creatorVoteIndex = checkedRadio ? parseInt(checkedRadio.value, 10) : -1;
+
+  if (question.length < 5) {
+    if (errEl) { errEl.textContent = "Question must be at least 5 characters."; errEl.classList.remove("hidden"); }
+    return;
+  }
+  if (options.length < 2 || options.length > 5 || options.some((o) => !o)) {
+    if (errEl) { errEl.textContent = "Fill all 2–5 poll options."; errEl.classList.remove("hidden"); }
+    return;
+  }
+  if (Number.isNaN(creatorVoteIndex) || creatorVoteIndex < 0 || creatorVoteIndex >= options.length) {
+    if (errEl) { errEl.textContent = "Please select your own vote option."; errEl.classList.remove("hidden"); }
+    return;
+  }
+  if (!socket || !socket.connected) {
+    v2ShowToast("⚠️ Disconnected. Reconnecting...");
+    return;
+  }
+  const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : (localStorage.getItem("hg_anon_uid") || "");
+  socket.emit("submit_group_poll", { anonUserId: myUid, question, options, creatorVoteIndex });
+}
+
+function deleteMyPendingPoll() {
+  if (!window._myPendingPoll || !socket || !socket.connected) return;
+  const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : (localStorage.getItem("hg_anon_uid") || "");
+  socket.emit("delete_my_pending_poll", { anonUserId: myUid, pollId: window._myPendingPoll.pollId });
+}
+
+function voteGroupPoll(pollId, optionId) {
+  if (!socket || !socket.connected || !pollId || !optionId) return;
+  const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : (localStorage.getItem("hg_anon_uid") || "");
+  socket.emit("vote_group_poll", { anonUserId: myUid, pollId, optionId });
+}
+
+function reportGroupPoll(pollId) {
+  if (!socket || !socket.connected || !pollId) return;
+  const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : (localStorage.getItem("hg_anon_uid") || "");
+  socket.emit("report_group_poll", { anonUserId: myUid, pollId, reason: "inappropriate" });
+}
 
 function handleGroupReportBtn(btn) {
   if (!btn) return;
@@ -13037,250 +13288,7 @@ function v21v1BalloonLoop(timestamp) {
     ctx.fill();
     ctx.restore();
   }
-
-  // Update & Draw Floating Score Texts (+10, -5)
-  if (v21v1BalloonGame.floatingTexts) {
-    for (let i = v21v1BalloonGame.floatingTexts.length - 1; i >= 0; i--) {
-      const ft = v21v1BalloonGame.floatingTexts[i];
-      ft.y -= 30 * dt;
-      ft.alpha -= 1.5 * dt;
-
-      if (ft.alpha <= 0) {
-        v21v1BalloonGame.floatingTexts.splice(i, 1);
-      } else {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, ft.alpha);
-        ctx.fillStyle = ft.color;
-        ctx.font = "bold 13px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(ft.text, ft.x, ft.y);
-        ctx.restore();
-      }
-    }
-  }
-
-  v21v1BalloonGame.animFrameId = requestAnimationFrame(v21v1BalloonLoop);
 }
-
-function handle1v1BalloonCanvasTap(e) {
-  if (!v21v1BalloonGame.active || v21v1BalloonGame.secondsLeft <= 0) return;
-
-  const canvas = v21v1BalloonGame.canvas;
-  if (!canvas) return;
-  const rect = canvas.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
-  const clickX = e.clientX - rect.left;
-  const clickY = e.clientY - rect.top;
-
-  // Check hit test against balloons
-  for (let i = v21v1BalloonGame.balloons.length - 1; i >= 0; i--) {
-    const b = v21v1BalloonGame.balloons[i];
-    const drawY = b.y + Math.sin(b.wobble || 0) * 4;
-    const dx = clickX - b.x;
-    const dy = clickY - drawY;
-    const distSq = dx * dx + dy * dy;
-
-    if (distSq <= (b.radiusX + 12) * (b.radiusX + 12)) {
-      // Pop hit!
-      const isTarget = (b.colorName === v21v1BalloonGame.targetColor);
-
-      if (isTarget) {
-        v21v1BalloonGame.localScore += 10;
-        v21v1BalloonGame.targetPopsCount++;
-        if (typeof playBalloonSynthSound === "function") {
-          playBalloonSynthSound("pop_correct");
-        } else if (typeof playAudioChime === "function") {
-          playAudioChime("pop");
-        }
-        if (v21v1BalloonGame.floatingTexts) {
-          v21v1BalloonGame.floatingTexts.push({
-            x: b.x,
-            y: drawY,
-            text: "+10",
-            color: "#34d399",
-            alpha: 1.0
-          });
-        }
-        // Pop particles
-        for (let k = 0; k < 10; k++) {
-          const angle = Math.random() * Math.PI * 2;
-          const spd = 60 + Math.random() * 80;
-          v21v1BalloonGame.particles.push({
-            x: b.x,
-            y: drawY,
-            vx: Math.cos(angle) * spd,
-            vy: Math.sin(angle) * spd,
-            size: 3 + Math.random() * 3,
-            color: b.colorHex,
-            life: 0.4
-          });
-        }
-        if (v21v1BalloonGame.targetPopsCount % 5 === 0) {
-          rotate1v1TargetColor();
-        }
-      } else {
-        // Wrong color: mild penalty
-        v21v1BalloonGame.localScore = Math.max(0, v21v1BalloonGame.localScore - 5);
-        if (typeof playBalloonSynthSound === "function") {
-          playBalloonSynthSound("pop_wrong");
-        } else if (typeof playAudioChime === "function") {
-          playAudioChime("disconnect");
-        }
-        if (v21v1BalloonGame.floatingTexts) {
-          v21v1BalloonGame.floatingTexts.push({
-            x: b.x,
-            y: drawY,
-            text: "-5",
-            color: "#ef4444",
-            alpha: 1.0
-          });
-        }
-      }
-
-      v21v1BalloonGame.balloons.splice(i, 1);
-
-      const scoreEl = document.getElementById("v2-1v1-score-me");
-      if (scoreEl) scoreEl.textContent = v21v1BalloonGame.localScore;
-
-      // Sync score to stranger
-      const now = Date.now();
-      if (now - v21v1BalloonGame.lastSyncTime > 200 || isTarget) {
-        v21v1BalloonGame.lastSyncTime = now;
-        socket.emit("signal", {
-          targetId: currentMatchTargetId,
-          signal: {
-            type: "1v1_game_balloon_score",
-            score: v21v1BalloonGame.localScore
-          },
-          clientVersion: "v2"
-        });
-      }
-      break;
-    }
-  }
-}
-
-function handleRemote1v1BalloonScore(signal) {
-  if (!v21v1BalloonGame.active) return;
-  v21v1BalloonGame.remoteScore = signal.score || 0;
-  const peerEl = document.getElementById("v2-1v1-score-peer");
-  if (peerEl) peerEl.textContent = v21v1BalloonGame.remoteScore;
-}
-
-function finish1v1BalloonGame(fromRemote = false) {
-  if (!v21v1BalloonGame.active) return;
-  v21v1BalloonGame.active = false;
-
-  if (v21v1BalloonGame.timerInterval) {
-    clearInterval(v21v1BalloonGame.timerInterval);
-    v21v1BalloonGame.timerInterval = null;
-  }
-  if (v21v1BalloonGame.animFrameId) {
-    cancelAnimationFrame(v21v1BalloonGame.animFrameId);
-    v21v1BalloonGame.animFrameId = null;
-  }
-
-  // Sync final score if local initiator
-  if (!fromRemote && inCall && currentMatchTargetId) {
-    socket.emit("signal", {
-      targetId: currentMatchTargetId,
-      signal: {
-        type: "1v1_game_balloon_finish",
-        score: v21v1BalloonGame.localScore
-      },
-      clientVersion: "v2"
-    });
-  }
-
-  const dock = document.getElementById("v2-1v1-game-dock");
-  const myName = (typeof currentNickname !== "undefined" && currentNickname) ? currentNickname : "You";
-  const partnerName = currentStrangerPartnerName || "Stranger";
-
-  let finalTitle = "";
-  let resultMsg = "";
-
-  if (v21v1BalloonGame.localScore > v21v1BalloonGame.remoteScore) {
-    finalTitle = `🏆 YOU WIN! (${v21v1BalloonGame.localScore} vs ${v21v1BalloonGame.remoteScore} pts) 🎉`;
-    resultMsg = `🎈 Game Result: ${myName} won Balloon Pop with ${v21v1BalloonGame.localScore} pts against ${partnerName} (${v21v1BalloonGame.remoteScore} pts)! 🏆`;
-  } else if (v21v1BalloonGame.localScore < v21v1BalloonGame.remoteScore) {
-    finalTitle = `👏 Stranger Wins! (${v21v1BalloonGame.remoteScore} vs ${v21v1BalloonGame.localScore} pts)`;
-    resultMsg = `🎈 Game Result: ${partnerName} won Balloon Pop with ${v21v1BalloonGame.remoteScore} pts against ${myName} (${v21v1BalloonGame.localScore} pts)! 👏`;
-  } else {
-    finalTitle = `🤝 Epic Tie! (${v21v1BalloonGame.localScore} pts each)`;
-    resultMsg = `🤝 Game Result: Balloon Pop ended in an Epic Tie (${v21v1BalloonGame.localScore} pts each)!`;
-  }
-
-  // Broadcast to both users in chat (guaranteed exactly once)
-  if (!v21v1BalloonResultPosted) {
-    if (!fromRemote) {
-      v21v1BalloonResultPosted = true;
-      broadcast1v1GameResult(resultMsg);
-    } else {
-      setTimeout(() => {
-        if (!v21v1BalloonResultPosted) {
-          v21v1BalloonResultPosted = true;
-          broadcast1v1GameResult(resultMsg);
-        }
-      }, 350);
-    }
-  }
-
-  if (dock) {
-    dock.innerHTML = `
-      <div class="v2-1v1-balloon-game">
-        <div class="v2-1v1-balloon-header">
-          <span class="v2-rps-badge">🏆 Match Complete</span>
-          <button class="v2-rps-close-btn" onclick="dismiss1v1GameDock(false)">&times;</button>
-        </div>
-        <div style="text-align: center; font-weight: 800; font-size: 0.88rem; color: #facc15; margin: 12px 0;">
-          ${finalTitle}
-        </div>
-        <div style="text-align: center; font-size: 0.74rem; color: rgba(216, 180, 254, 0.8);">
-          Match finished • Back to chatting 👋
-        </div>
-      </div>
-    `;
-
-    setTimeout(() => {
-      if (dock && !dock.classList.contains("hidden")) {
-        dismiss1v1GameDock(false);
-      }
-    }, 5000);
-  }
-}
-
-window.reset1v1GamePacing = reset1v1GamePacing;
-window.render1v1GamePromptCard = render1v1GamePromptCard;
-window.handle1v1TypingAutoDismiss = handle1v1TypingAutoDismiss;
-window.dismiss1v1GamePrompt = dismiss1v1GamePrompt;
-window.handle1v1GamePromptDecline = handle1v1GamePromptDecline;
-window.handle1v1GamePromptAccept = handle1v1GamePromptAccept;
-window.send1v1GameInvite = send1v1GameInvite;
-window.handleIncoming1v1GameInvite = handleIncoming1v1GameInvite;
-window.handleAcceptIncomingGameInvite = handleAcceptIncomingGameInvite;
-window.handleDeclineIncomingGameInvite = handleDeclineIncomingGameInvite;
-window.handleIncoming1v1GameSignal = handleIncoming1v1GameSignal;
-window.broadcast1v1GameResult = broadcast1v1GameResult;
-window.dismiss1v1GameDock = dismiss1v1GameDock;
-window.openV2AttachmentMenu = openV2AttachmentMenu;
-window.closeV2AttachmentMenu = closeV2AttachmentMenu;
-window.triggerAttachmentMediaUpload = triggerAttachmentMediaUpload;
-window.triggerManualGameChallenge = triggerManualGameChallenge;
-window.start1v1RpsMatch = start1v1RpsMatch;
-window.renderRpsRound = renderRpsRound;
-window.selectRpsMove = selectRpsMove;
-window.handleRemoteRpsMove = handleRemoteRpsMove;
-window.resolveRpsRound = resolveRpsRound;
-window.finish1v1RpsMatch = finish1v1RpsMatch;
-window.insertTruthQuestionToChat = insertTruthQuestionToChat;
-window.start1v1BalloonDuel = start1v1BalloonDuel;
-window.setup1v1BalloonCanvas = setup1v1BalloonCanvas;
-window.handle1v1BalloonCanvasTap = handle1v1BalloonCanvasTap;
-window.handleRemote1v1BalloonScore = handleRemote1v1BalloonScore;
-window.finish1v1BalloonGame = finish1v1BalloonGame;
-window.v21v1BalloonGame = v21v1BalloonGame;
-window.v2RpsState = v2RpsState;
-window.v2GamePromptState = v2GamePromptState;
 
 /* ==========================================================================
    Comprehensive Settings & Privacy Center Controller
@@ -14342,6 +14350,14 @@ window.renderGroupMessageRow = renderGroupMessageRow;
 window.checkForAppUpdates = checkForAppUpdates;
 window.clearAssetsAndMediaCache = clearAssetsAndMediaCache;
 window.triggerHapticPulse = triggerHapticPulse;
+window.openGroupPollModal = openGroupPollModal;
+window.closeGroupPollModal = closeGroupPollModal;
+window.addGroupPollOptionRow = addGroupPollOptionRow;
+window.removeGroupPollOptionRow = removeGroupPollOptionRow;
+window.submitGroupPollForm = submitGroupPollForm;
+window.deleteMyPendingPoll = deleteMyPendingPoll;
+window.voteGroupPoll = voteGroupPoll;
+window.reportGroupPoll = reportGroupPoll;
 window.handleGroupReportBtn = handleGroupReportBtn;
 window.openGroupReportModal = openGroupReportModal;
 window.closeGroupReportModal = closeGroupReportModal;

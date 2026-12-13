@@ -3881,6 +3881,137 @@ async function runMasterE2ESuite() {
     logResult("Phase 14 Localization & Audit Suite Execution", false, err.message);
   }
 
+  // =======================================================================
+  // 📌 PHASE 15: Community Polls (Public Admin-Approved, Private Auto-Approved, 3-Report Auto-Delete)
+  // =======================================================================
+  console.log("\n───────────────────────────────────────────────────────────────────────");
+  console.log("📌 PHASE 15: Community Polls (Pending/Approve, Voting, 30m Limit & 3-Report Auto-Delete)");
+  console.log("───────────────────────────────────────────────────────────────────────");
+  try {
+    const p15A = io(SOCKET_URL, { transports: ["websocket"] });
+    const p15B = io(SOCKET_URL, { transports: ["websocket"] });
+    const p15C = io(SOCKET_URL, { transports: ["websocket"] });
+    await Promise.all([
+      new Promise((r) => p15A.on("connect", r)),
+      new Promise((r) => p15B.on("connect", r)),
+      new Promise((r) => p15C.on("connect", r)),
+    ]);
+
+    const p15Wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const p15UidA = "hg_usr_p15_a_" + Date.now();
+    const p15UidB = "hg_usr_p15_b_" + Date.now();
+    const p15UidC = "hg_usr_p15_c_" + Date.now();
+
+    await new Promise((r) => { p15A.once("group_joined", r); p15A.emit("join_group_chat", { anonUserId: p15UidA, nickname: "PollCreator", gangCode: "TELUGU" }); });
+    await new Promise((r) => { p15B.once("group_joined", r); p15B.emit("join_group_chat", { anonUserId: p15UidB, nickname: "PollVoterB", gangCode: "TELUGU" }); });
+    await new Promise((r) => { p15C.once("group_joined", r); p15C.emit("join_group_chat", { anonUserId: p15UidC, nickname: "PollVoterC", gangCode: "TELUGU" }); });
+
+    // 1. Pre-filter rejects phone numbers & missing mandatory creator vote
+    const badPhoneErr = await new Promise((r) => {
+      p15A.once("group_poll_error", r);
+      p15A.emit("submit_group_poll", { anonUserId: p15UidA, question: "Call 9876543210?", options: ["Yes", "No"], creatorVoteIndex: 0 });
+    });
+    const noVoteErr = await new Promise((r) => {
+      p15A.once("group_poll_error", r);
+      p15A.emit("submit_group_poll", { anonUserId: p15UidA, question: "Best IPL Team?", options: ["CSK", "MI", "RCB"], creatorVoteIndex: -1 });
+    });
+    logResult("Poll Pre-Filter Rejects Phone Leaks & Missing Mandatory Vote", !!(badPhoneErr.message && noVoteErr.message));
+
+    // 2. Public/Official Poll stays pending, blocks 2nd pending, and allows delete
+    const pending1 = await new Promise((r) => {
+      p15A.once("group_poll_submitted", r);
+      p15A.emit("submit_group_poll", { anonUserId: p15UidA, question: "Temp Poll To Delete?", options: ["A", "B"], creatorVoteIndex: 0 });
+    });
+    const blocked2nd = await new Promise((r) => {
+      p15A.once("group_poll_error", r);
+      p15A.emit("submit_group_poll", { anonUserId: p15UidA, question: "Second Pending?", options: ["X", "Y"], creatorVoteIndex: 1 });
+    });
+    const delAck = await new Promise((r) => {
+      p15A.once("group_poll_deleted", r);
+      p15A.emit("delete_my_pending_poll", { anonUserId: p15UidA, pollId: pending1.pollId });
+    });
+    logResult(
+      "Public Poll Pending 1-Cap & User Delete Request",
+      pending1.status === "pending" && !!blocked2nd.message && delAck.pollId === pending1.pollId
+    );
+
+    // 3. Submit valid 5-option poll -> Admin approves -> Broadcasts with creator's initial vote + Voting + 3-Report Auto-Delete
+    const pubSub = await new Promise((r) => {
+      p15A.once("group_poll_submitted", r);
+      p15A.emit("submit_group_poll", {
+        anonUserId: p15UidA,
+        question: "Favorite Weekend Activity?",
+        options: ["Movies", "Cricket", "Ludo", "Coding", "Sleep"],
+        creatorVoteIndex: 2,
+      });
+    });
+
+    const P15_API = "http://localhost:5000/api/v1/strangerchat";
+    const p15Secret = process.env.PUSH_ADMIN_SECRET || "GANG_PUSH_SECRET_2026";
+    const livePollP = new Promise((r) => {
+      const h = (m) => { if (m && m.type === "group_poll" && m.pollId === pubSub.pollId) { p15B.off("new_group_msg", h); r(m); } };
+      p15B.on("new_group_msg", h);
+    });
+    const revRes = await axios.post(
+      `${P15_API}/admin/poll-review`,
+      { pollId: pubSub.pollId, decision: "approved" },
+      { headers: { "x-admin-secret": p15Secret } }
+    );
+    const livePoll = await livePollP;
+    logResult(
+      "Admin Poll Approve Broadcasts Live with Mandatory Creator Vote (5 Options)",
+      revRes.data.success && livePoll.options.length === 5 && livePoll.options[2].votes === 1 && livePoll.totalVotes === 1
+    );
+
+    // 4. Vote switching & total count
+    const voteUpdP = new Promise((r) => {
+      const h = (d) => { if (d.pollId === pubSub.pollId) { p15A.off("group_poll_updated", h); r(d); } };
+      p15A.on("group_poll_updated", h);
+    });
+    p15B.emit("vote_group_poll", { anonUserId: p15UidB, pollId: pubSub.pollId, optionId: "opt_0" });
+    const voteUpd = await voteUpdP;
+    logResult("Live Poll Voting Updates Counts & Percentages", voteUpd.totalVotes === 2 && voteUpd.options[0].votes === 1);
+
+    // 5. 3 Unique Reports Auto-Delete Poll
+    const hidePollP = new Promise((r) => {
+      const h = (d) => { if (d.id === livePoll.id) { p15A.off("group_message_hidden", h); r(true); } };
+      p15A.on("group_message_hidden", h);
+      setTimeout(() => r(false), 5000);
+    });
+    p15A.emit("report_group_poll", { anonUserId: p15UidA, pollId: pubSub.pollId, reason: "spam" });
+    p15B.emit("report_group_poll", { anonUserId: p15UidB, pollId: pubSub.pollId, reason: "spam" });
+    p15C.emit("report_group_poll", { anonUserId: p15UidC, pollId: pubSub.pollId, reason: "spam" });
+    const pollHidden = await hidePollP;
+    logResult("3 Unique Poll Reports Auto-Delete Poll From Feed", pollHidden);
+
+    // 6. Private #GANG Poll Auto-Approves Immediately & Enforces 30-Min Cooldown
+    const privGangRes = await new Promise((r) => {
+      p15A.once("custom_gang_created", r);
+      p15A.emit("create_custom_gang", { anonUserId: p15UidA, name: "P15PollGang", nickname: "PollCreator" });
+    });
+    const p15PrivCode = privGangRes.gang?.gangCode || privGangRes.gangCode;
+    await new Promise((r) => { p15A.once("group_joined", r); p15A.emit("join_group_chat", { anonUserId: p15UidA, nickname: "PollCreator", gangCode: p15PrivCode }); });
+
+    const privPollSub = await new Promise((r) => {
+      p15A.once("group_poll_submitted", r);
+      p15A.emit("submit_group_poll", { anonUserId: p15UidA, question: "Tonight Ludo at 10?", options: ["In!", "Maybe"], creatorVoteIndex: 0 });
+    });
+    const privCooldownErr = await new Promise((r) => {
+      p15A.once("group_poll_error", r);
+      p15A.emit("submit_group_poll", { anonUserId: p15UidA, question: "Another Private Poll?", options: ["Yes", "No"], creatorVoteIndex: 0 });
+    });
+    logResult(
+      "Private #GANG Poll Auto-Approves & Enforces 30-Min Cooldown",
+      privPollSub.status === "approved" && !!(privCooldownErr.message && privCooldownErr.message.includes("30") || privCooldownErr.message.includes("min"))
+    );
+
+    p15A.disconnect();
+    p15B.disconnect();
+    p15C.disconnect();
+  } catch (err) {
+    logResult("Phase 15 Community Polls Suite Execution", false, err.message);
+  }
+
   console.log("\n=======================================================================");
   console.log(`📊 MASTER TEST SUITE SUMMARY: ${totalPassed} Passed | ${totalFailed} Failed`);
   console.log("=======================================================================\n");

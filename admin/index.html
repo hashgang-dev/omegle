@@ -945,6 +945,9 @@
       <button class="tab-btn" onclick="switchTab('gangLogos')">
         <i class="fa-solid fa-images"></i> 8. #GANGs &amp; Logos
       </button>
+      <button class="tab-btn" onclick="switchTab('pollModeration')">
+        <i class="fa-solid fa-square-poll-vertical"></i> 9. Poll Requests
+      </button>
     </nav>
 
     <main>
@@ -1813,6 +1816,33 @@
         </div>
       </section>
 
+      <!-- ==================== TAB 9: COMMUNITY POLL MODERATION ==================== -->
+      <section id="pollModeration" class="tab-content">
+        <div class="card">
+          <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <h2><i class="fa-solid fa-square-poll-vertical"></i> Community Poll Moderation</h2>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="adminPollStatusFilter" onchange="loadAdminPollsQueue()" style="padding:8px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:rgba(15,23,42,0.8); color:#f8fafc; font-size:0.84rem;">
+                <option value="pending" selected>Pending Review</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="removed_by_reports">Removed by Reports</option>
+                <option value="all">All Polls</option>
+              </select>
+              <button class="btn btn-primary" onclick="loadAdminPollsQueue()">
+                <i class="fa-solid fa-rotate"></i> Refresh
+              </button>
+            </div>
+          </div>
+          <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:14px;">
+            Review user-submitted polls for Global HashGANG &amp; Official Regional #GANGs before publishing.
+          </p>
+          <div id="adminPollsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:14px;">
+            <div style="color:#94a3b8;">Loading polls...</div>
+          </div>
+        </div>
+      </section>
+
       <!-- Admin Edit GANG Modal (Name, Languages, Logo) -->
       <div id="adminEditGangModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:16px;">
         <div style="background:#0f172a; border:1px solid rgba(255,255,255,0.15); border-radius:14px; max-width:420px; width:100%; padding:18px; color:#f8fafc;">
@@ -1940,6 +1970,70 @@
       else if (tabId === "userDirectory") { loadUserDirectory(currentUserDirPage || 1); loadFavoritesNetwork(); }
       else if (tabId === "callOps") loadCallOpsData();
       else if (tabId === "gangLogos") loadGangLogosQueue();
+      else if (tabId === "pollModeration") loadAdminPollsQueue();
+    }
+
+    async function loadAdminPollsQueue() {
+      const grid = document.getElementById("adminPollsGrid");
+      if (!grid) return;
+      const status = document.getElementById("adminPollStatusFilter")?.value || "pending";
+      grid.innerHTML = `<div style="color:#94a3b8;">Loading polls...</div>`;
+      try {
+        const res = await fetch(`${API_BASE}/admin/polls?status=${encodeURIComponent(status)}`, {
+          headers: { "x-admin-secret": getAdminSecret() },
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || `HTTP ${res.status}`);
+        if (!Array.isArray(data.polls) || data.polls.length === 0) {
+          grid.innerHTML = `<div style="color:#94a3b8;">No polls found for '${status}'.</div>`;
+          return;
+        }
+        grid.innerHTML = data.polls.map((p) => {
+          const optsHtml = (p.options || []).map((o, idx) => `<div style="font-size:0.8rem; color:#cbd5e1;">${idx === p.creatorVoteIndex ? "🔘" : "⚪"} ${escapeHtml(o.text)} (${Number(o.votes || 0)})</div>`).join("");
+          const actionsHtml = p.status === "pending" ? `
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button class="btn btn-primary" style="flex:1; padding:7px;" onclick="reviewAdminPoll('${escapeHtml(p.pollId)}', 'approved')">✅ Approve</button>
+              <button class="btn" style="flex:1; padding:7px; background:rgba(239,68,68,0.2); border:1px solid rgba(248,113,113,0.4); color:#fca5a5;" onclick="reviewAdminPoll('${escapeHtml(p.pollId)}', 'rejected')">❌ Reject</button>
+            </div>
+          ` : `<div style="margin-top:8px; font-size:0.76rem; color:#94a3b8;">Status: <strong>${escapeHtml(p.status)}</strong></div>`;
+          return `
+            <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:14px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:#7dd3fc; margin-bottom:6px;">
+                <span>${escapeHtml(p.gangName || p.gangCode || "HashGANG")} (${escapeHtml(p.roomKind || "global")})</span>
+                <span>by ${escapeHtml(p.creatorNick || "Stranger")}</span>
+              </div>
+              ${p.status === "pending"
+                ? `<input type="text" id="admin-poll-q-${escapeHtml(p.pollId)}" value="${escapeHtml(p.question)}" maxlength="120" style="width:100%; box-sizing:border-box; padding:7px 9px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:rgba(2,6,23,0.8); color:#fff; font-size:0.86rem; font-weight:600; margin-bottom:8px;" />`
+                : `<div style="font-size:0.9rem; font-weight:700; color:#f8fafc; margin-bottom:8px;">${escapeHtml(p.question)}</div>`}
+              <div style="display:flex; flex-direction:column; gap:4px;">${optsHtml}</div>
+              ${actionsHtml}
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        grid.innerHTML = `<div style="color:#f87171;">Failed to load polls: ${e.message}</div>`;
+      }
+    }
+
+    async function reviewAdminPoll(pollId, decision) {
+      try {
+        const qInput = document.getElementById(`admin-poll-q-${pollId}`);
+        const editedQuestion = qInput ? qInput.value.trim() : undefined;
+        let rejectReason;
+        if (decision === "rejected") {
+          rejectReason = prompt("Optional reason for rejection:", "Does not meet community guidelines") || "Does not meet community guidelines";
+        }
+        const res = await fetch(`${API_BASE}/admin/poll-review`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-admin-secret": getAdminSecret() },
+          body: JSON.stringify({ pollId, decision, editedQuestion, rejectReason }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || `HTTP ${res.status}`);
+        loadAdminPollsQueue();
+      } catch (e) {
+        alert("Failed to review poll: " + e.message);
+      }
     }
 
     async function loadGangLogosQueue() {
