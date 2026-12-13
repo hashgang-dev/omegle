@@ -341,3 +341,15 @@ Across 46 sessions and ~52,000 trajectory steps, Omegle evolved through six majo
   * `#GANGs` fullscreen modal features a visual `#GANG ➔ Classmates` app transformation promo card, `+` icon-only FAB, and lists `HashGANG` (Official), Own GANGs (`👑 Yours`), and Link-Joined GANGs (`🔗 Joined`).
   * Members can share/install their GANG from the Welcome Card, Settings (`Install App` card), or `Attachments & Private Chat` drawer (`GANG Actions` below `Mini Games`), as well as `Report GANG` or `Leave GANG`.
 
+---
+
+## 12. Product Backlog (Future Scaling)
+
+1. **Geo + `navigator.languages` Smart Regional Auto-Routing (Trigger: ~1,500+ DAU / 10–15+ concurrent users per regional `#GANG`):**
+   * **Priority 1**: Respect explicit `/?gang=<CODE>` links and saved user profile languages / last `#GANG`.
+   * **Priority 2**: Auto-join single-language countries (`JP`, `KR`, `CN`, `SA/AE/EG`, `BD`, `PK`, `ID`, `TR`, `RU`, `BR/PT`, `ES/MX`, `FR`, `DE`, `IT`) and explicit non-English `navigator.languages` entries (`[0..n]`).
+   * **Priority 3**: For `IN` `en-IN`/`en-US` users, either personalize the Welcome card's 1-tap `Switch to <Regional #GANG>` pill via `cf-region` (`AP/TG` ➔ `TELUGU`, `TN` ➔ `TAMIL`, etc., excluding `MH`/Jio hub fallback) or auto-join with a prominent `📍 Joined <Lang> • [Switch to Global HashGANG]` safety pill. Keep `localhost` / `127.0.0.1` defaulting to `group_room_1` for E2E tests.
+2. **Community Polls (Safe Harbour Compliant):**
+   * **Public & Official Regional `#GANGs`**: User submits poll (1 pending request per user, user can delete pending, pre-filtered for phone/link/profanity) ➔ Admin approves/rejects ➔ Web Push + In-App toast notification + Crown points bonus.
+   * **Private `#GANGs`**: Auto-approved (with phone/link/profanity pre-filter + reportable).
+
