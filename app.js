@@ -531,7 +531,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v493";
+const APP_CLIENT_VERSION = "v494";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -2243,6 +2243,10 @@ function initSocketConnection() {
       activeGroupRoomNumber = data.roomNumber || 1;
       window.activeGroupRoomId = activeGroupRoomId;
       window.activeGroupRoomNumber = activeGroupRoomNumber;
+      window._detectedRegionalLanguage = data.detectedRegionalLanguage || null;
+      if (data.detectedRegionalLanguage && typeof applyAutoDetectedRegionalLanguage === "function") {
+        applyAutoDetectedRegionalLanguage(data.detectedRegionalLanguage);
+      }
       liveGroupMsgCounter = 0;
       acquireScreenWakeLock();
 
@@ -2975,6 +2979,14 @@ function initSocketConnection() {
         loadMyPollsInSettings();
       }
       v2ShowToast((data && data.message) || "🗑️ Pending poll deleted.", 3000);
+    });
+
+    socket.on("geo_language_detected", (data) => {
+      if (!data || !data.language) return;
+      window._detectedRegionalLanguage = data.language;
+      if (typeof applyAutoDetectedRegionalLanguage === "function") {
+        applyAutoDetectedRegionalLanguage(data.language);
+      }
     });
 
     socket.on("my_polls_list", (data) => {
@@ -8814,7 +8826,7 @@ function renderWelcomeKnowledgeCard(roomNumber = 1) {
     ${!(window.currentGangMeta && window.currentGangMeta.isCustomGang) ? `
       <button type="button" onclick="openV2GangsModal()" style="margin-top:8px; width:100%; display:flex; align-items:center; justify-content:space-between; padding:9px 12px; border-radius:10px; background:linear-gradient(135deg, rgba(56,189,248,0.12), rgba(99,102,241,0.12)); border:1px solid rgba(56,189,248,0.28); color:#e0f2fe; font-size:0.78rem; font-weight:600; cursor:pointer;">
         <span>🌐 Explore Local #GANGs</span>
-        <span style="font-size:0.72rem; color:#7dd3fc; font-weight:500;">Your Language <i class="fa-solid fa-chevron-right" style="font-size:0.65rem; margin-left:3px;"></i></span>
+        <span style="font-size:0.72rem; color:#7dd3fc; font-weight:500;"><span id="v2-welcome-local-lang-label">${escapeHtml(getWelcomeLocalLanguageLabel())}</span> <i class="fa-solid fa-chevron-right" style="font-size:0.65rem; margin-left:3px;"></i></span>
       </button>
     ` : ""}
     ${window.currentGangMeta && window.currentGangMeta.isCustomGang && !window.currentGangMeta.isOfficialRegionalGang ? `
@@ -15184,6 +15196,46 @@ function deletePendingPollFromSettings(pollId) {
   const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
   socket.emit("delete_my_pending_poll", { pollId, anonUserId: myUid });
 }
+
+function getWelcomeLocalLanguageLabel() {
+  try {
+    const prof = typeof getSavedUserProfile === "function" ? getSavedUserProfile() : null;
+    const langs = prof && Array.isArray(prof.languages) ? prof.languages : [];
+    const regional = langs.find((l) => l && l !== "English");
+    if (regional) return regional;
+  } catch (e) {}
+  return window._detectedRegionalLanguage || "Your Language";
+}
+
+function applyAutoDetectedRegionalLanguage(lang) {
+  if (!lang || lang === "English") return;
+  try {
+    if (localStorage.getItem("hg_geo_lang_applied_v1")) {
+      const lbl = document.getElementById("v2-welcome-local-lang-label");
+      if (lbl) lbl.textContent = getWelcomeLocalLanguageLabel();
+      return;
+    }
+    const prof = typeof getSavedUserProfile === "function" ? getSavedUserProfile() : { languages: ["English"], interests: [] };
+    const curLangs = Array.isArray(prof.languages) ? prof.languages : [];
+    const hasRegional = curLangs.some((l) => l && l !== "English");
+    if (!hasRegional) {
+      prof.languages = curLangs.includes("English") ? ["English", lang] : [lang];
+      localStorage.setItem("hg_geo_lang_applied_v1", "1");
+      if (typeof saveUserProfileLocalAndSync === "function") {
+        saveUserProfileLocalAndSync(prof);
+      }
+      if (typeof renderProfileEditorChips === "function") {
+        renderProfileEditorChips();
+      }
+    } else {
+      localStorage.setItem("hg_geo_lang_applied_v1", "1");
+    }
+    const lbl = document.getElementById("v2-welcome-local-lang-label");
+    if (lbl) lbl.textContent = getWelcomeLocalLanguageLabel();
+  } catch (e) {}
+}
+window.getWelcomeLocalLanguageLabel = getWelcomeLocalLanguageLabel;
+window.applyAutoDetectedRegionalLanguage = applyAutoDetectedRegionalLanguage;
 
 function toggleSettingsFollowingAccordion() {
   const body = document.getElementById("v2-settings-favs-acc-body");

@@ -3877,6 +3877,31 @@ async function runMasterE2ESuite() {
     );
     logResult("365-Day Group Message Archive, /admin/group-message-lookup & Report #1 Persistence", !!repAck.success && lookupOk && repLogged);
 
+    // 7. Geo-Location Auto-Detected Regional Language (AP -> Telugu) & Welcome Card Sync
+    const geoUid = "hg_usr_geo_ap_" + Date.now();
+    const geoSock = io(SOCKET_URL, {
+      transports: ["websocket"],
+      extraHeaders: { "cf-ipcountry": "IN", "cf-region": "AP" },
+    });
+    const geoJoined = await new Promise((r) => {
+      const t = setTimeout(() => r({}), 6000);
+      geoSock.on("connect", () => {
+        geoSock.emit("join_group_chat", { anonUserId: geoUid, nickname: "GeoAPUser", fingerprint: "fp_geo_ap" });
+      });
+      geoSock.once("group_joined", (d) => { clearTimeout(t); r(d); });
+    });
+    await p14Wait(400);
+    const geoCard = await new Promise((r) => {
+      const t = setTimeout(() => r({}), 6000);
+      geoSock.once("user_profile_card_data", (d) => { clearTimeout(t); r(d); });
+      geoSock.emit("get_user_profile_card", { targetUid: geoUid });
+    });
+    geoSock.disconnect();
+    logResult(
+      "Geo-Location Auto-Detected Regional Language (AP -> Telugu) for Profile & Welcome Card",
+      geoJoined.detectedRegionalLanguage === "Telugu" && Array.isArray(geoCard.languages) && geoCard.languages.includes("Telugu")
+    );
+
     p14Global.disconnect();
     p14Telugu.disconnect();
     p14Peer.disconnect();
