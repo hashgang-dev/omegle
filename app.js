@@ -531,7 +531,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v494";
+const APP_CLIENT_VERSION = "v495";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -7688,9 +7688,6 @@ function getUserAccentColor(nickname) {
 }
 
 function renderGroupMessageRow(msg, isConsecutive = false) {
-  if (msg && msg.type === "group_poll") {
-    return renderGroupPollCard(msg);
-  }
   if (msg && (msg.type === "ludo_winner" || msg.isLudoWinner)) {
     return renderLudoWinnerFeedCard(msg);
   }
@@ -7715,7 +7712,9 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
     msg.replyTo.text = maskExplicitKeywords(sanitizeGroupGenderWords(msg.replyTo.text));
   }
 
-  const isSelf = (socket && socket.id && msg.senderId === socket.id) || (msg.nickname === currentNickname);
+  const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : "";
+  const isPoll = Boolean(msg && msg.type === "group_poll");
+  const isSelf = (socket && socket.id && msg.senderId === socket.id) || (myUid && msg.senderUid && msg.senderUid === myUid) || (msg.nickname === currentNickname);
   const isGif = !!(msg.gif && msg.gif.url) || msg.type === "gif" || msg.type === "sticker";
   const isSticker = (isGif && msg.gif && msg.gif.type === "sticker") || msg.type === "sticker" || msg.mediaType === "sticker";
   if (!msg.gif && (msg.dataUrl || msg.mediaUrl)) {
@@ -7797,7 +7796,7 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
 
   const senderNick = escapeHtml(senderNickRaw);
   const cleanText = escapeHtml(isSelf ? (msg.text || "") : maskSocialKeywords(maskPhoneNumbers(msg.text || "")));
-  const rawSnippet = isSticker ? "🏷️ [Sticker]" : (isGif ? "🎬 [GIF]" : (msg.text || "").slice(0, 60));
+  const rawSnippet = isPoll ? `📊 ${msg.question || "Poll"}`.slice(0, 60) : (isSticker ? "🏷️ [Sticker]" : (isGif ? "🎬 [GIF]" : (msg.text || "").slice(0, 60)));
 
   let actionsHtml = "";
   let reportActionHtml = "";
@@ -7817,11 +7816,19 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
       </div>
     `;
     // Negative moderation action on bottom left
-    reportActionHtml = `
-      <div class="v2-msg-report-action">
-        <button class="v2-ext-act-btn report" id="group-report-btn-${msg.id}" title="Report Message" data-report-id="${msg.id}" data-report-nick="${encodeURIComponent(senderNickRaw)}" data-report-snippet="${encodeURIComponent(rawSnippet)}" onclick="handleGroupReportBtn(this)">🚩</button>
-      </div>
-    `;
+    if (isPoll) {
+      reportActionHtml = `
+        <div class="v2-msg-report-action">
+          <button class="v2-ext-act-btn report" id="group-poll-report-btn-${escapeHtml(msg.pollId)}" title="Report Poll" onclick="reportGroupPoll('${escapeHtml(msg.pollId)}')">🚩</button>
+        </div>
+      `;
+    } else {
+      reportActionHtml = `
+        <div class="v2-msg-report-action">
+          <button class="v2-ext-act-btn report" id="group-report-btn-${msg.id}" title="Report Message" data-report-id="${msg.id}" data-report-nick="${encodeURIComponent(senderNickRaw)}" data-report-snippet="${encodeURIComponent(rawSnippet)}" onclick="handleGroupReportBtn(this)">🚩</button>
+        </div>
+      `;
+    }
   }
 
   const targetUid = msg.senderUid || ("usr_" + String(senderNickRaw).toLowerCase().replace(/[^a-z0-9]/g, ""));
@@ -7880,6 +7887,11 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
   let bubbleContentHtml;
   if (isMsgHidden) {
     bubbleContentHtml = `<span class="v2-msg-hidden-notice"><i class="fa-solid fa-eye-slash"></i> Message removed by community reports</span>`;
+  } else if (isPoll) {
+    row.classList.add("v2-poll-card-row");
+    row.setAttribute("data-poll-id", msg.pollId || "");
+    row._pollMeta = { nickname: msg.nickname, question: msg.question };
+    bubbleContentHtml = `<div class="v2-poll-card-body" data-poll-id="${escapeHtml(msg.pollId)}">${buildGroupPollInnerHtml(msg)}</div>`;
   } else if (challengeInfo) {
     bubbleContentHtml = `
       <div class="v2-game-challenge-bubble">
@@ -8000,11 +8012,8 @@ function buildGroupPollInnerHtml(poll) {
   }).join("");
   return `
     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
-      <span style="font-size:0.74rem; font-weight:700; color:#7dd3fc;">📊 Poll by @${escapeHtml(poll.nickname || "Stranger")}</span>
-      <div style="display:flex; align-items:center; gap:6px;">
-        <span style="font-size:0.72rem; color:#94a3b8;">${total} vote${total === 1 ? "" : "s"}</span>
-        <button type="button" id="group-poll-report-btn-${escapeHtml(poll.pollId)}" class="v2-ext-act-btn report" title="Report Poll" onclick="reportGroupPoll('${escapeHtml(poll.pollId)}')" style="font-size:0.75rem; padding:2px 6px;">🚩</button>
-      </div>
+      <span style="font-size:0.72rem; font-weight:700; color:#7dd3fc;">📊 Poll</span>
+      <span style="font-size:0.72rem; color:#94a3b8;">${total} vote${total === 1 ? "" : "s"}</span>
     </div>
     <div style="font-size:0.9rem; font-weight:700; color:#f8fafc; margin-bottom:8px; line-height:1.35;">${escapeHtml(poll.question || "")}</div>
     <div style="display:flex; flex-direction:column; gap:6px;">${optsHtml}</div>
@@ -8012,21 +8021,15 @@ function buildGroupPollInnerHtml(poll) {
 }
 
 function renderGroupPollCard(poll) {
-  const row = document.createElement("div");
-  row.className = "v2-msg-row v2-poll-card-row";
-  row.id = `group-msg-${poll.id || ("msg_" + poll.pollId)}`;
-  row.setAttribute("data-poll-id", poll.pollId);
-  row.style.cssText = "margin:8px 0; padding:12px; border-radius:14px; background:linear-gradient(135deg, rgba(14,165,233,0.12), rgba(30,41,59,0.78)); border:1px solid rgba(56,189,248,0.32);";
-  row._pollMeta = { nickname: poll.nickname, question: poll.question };
-  row.innerHTML = buildGroupPollInnerHtml(poll);
-  return row;
+  return renderGroupMessageRow(poll, false);
 }
 
 function updateRenderedPollCard(data) {
-  const row = document.querySelector(`.v2-poll-card-row[data-poll-id="${data.pollId}"]`);
-  if (!row) return;
-  const meta = row._pollMeta || {};
-  row.innerHTML = buildGroupPollInnerHtml({
+  const body = document.querySelector(`.v2-poll-card-body[data-poll-id="${data.pollId}"]`);
+  if (!body) return;
+  const row = body.closest(".v2-poll-card-row");
+  const meta = (row && row._pollMeta) || {};
+  body.innerHTML = buildGroupPollInnerHtml({
     pollId: data.pollId,
     nickname: meta.nickname || "Stranger",
     question: meta.question || "",
@@ -15236,6 +15239,12 @@ function applyAutoDetectedRegionalLanguage(lang) {
 }
 window.getWelcomeLocalLanguageLabel = getWelcomeLocalLanguageLabel;
 window.applyAutoDetectedRegionalLanguage = applyAutoDetectedRegionalLanguage;
+
+function openOldPollsFromCreateModal() {
+  if (typeof closeGroupPollModal === "function") closeGroupPollModal();
+  if (typeof openMyPollsInSettings === "function") openMyPollsInSettings();
+}
+window.openOldPollsFromCreateModal = openOldPollsFromCreateModal;
 
 function toggleSettingsFollowingAccordion() {
   const body = document.getElementById("v2-settings-favs-acc-body");

@@ -13585,5 +13585,10 @@ html, body {
   cursor: not-allowed;
 }
 
+.v2-poll-card-body {
+  min-width: 230px;
+  max-width: 100%;
+}
+
 
 
