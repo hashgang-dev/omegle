@@ -74,7 +74,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- v2 Modern Glassmorphic Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=492" />
+  <link rel="stylesheet" href="style.css?v=493" />
 
   <!-- Google AdSense Library (Ready for approval) -->
   <meta name="google-adsense-account" content="ca-pub-6927010746708408" />
@@ -449,11 +449,13 @@
             <span id="v2-group-scroll-bottom-label">New messages</span>
           </button>
 
+          <!-- Community Strike Warning Banner (Above Input Dock) -->
+          <div id="v2-group-strike-indicator" class="v2-group-strike-indicator hidden">
+            <span id="v2-strike-text">⚠️ Warning: Keep conversations respectful</span>
+          </div>
+
           <!-- Group Message Input Dock (Full Width, Centered) with Attachment-Style Thunder Trigger -->
           <div class="v2-group-dock" id="v2-group-dock">
-            <div id="v2-group-strike-indicator" class="v2-group-strike-indicator hidden">
-              <span id="v2-strike-text">⚠️ Warning: Keep conversations respectful</span>
-            </div>
             <div id="v2-group-dock-hint" class="v2-dock-hint hidden"></div>
             <div class="v2-group-input-pill">
               <button class="v2-dock-call-trigger" id="v2-btn-open-1v1-drawer" onclick="toggleV2CallDrawer()" title="Start Private Chat">
@@ -1445,7 +1447,7 @@
           </div>
           <div id="v2-profile-peer-actions" class="v2-profile-peer-actions hidden">
             <button type="button" id="v2-profile-fav-btn" class="v2-profile-action-btn v2-profile-btn-fav" onclick="toggleFavoriteFromProfileCard()">
-              ⭐ Favorite
+              <i class="fa-solid fa-user-plus"></i> Follow
             </button>
             <button type="button" class="v2-profile-action-btn v2-profile-btn-ludo" onclick="challengeLudoFromProfileCard()">
               🎲 Ludo
@@ -1573,7 +1575,7 @@
                 <ul class="v2-vip-benefits-list">
                   <li><strong>VIP</strong> (4k) • <strong>ELITE</strong> (6k) • <strong>BOSS</strong> (8.5k) • <strong>LEGEND</strong> (12k)</li>
                   <li>Nickname reserved even while offline</li>
-                  <li>Up to <strong>12 Favorites</strong> &amp; glowing avatar ring</li>
+                  <li>Up to <strong>45 Follows</strong> &amp; glowing avatar ring</li>
                 </ul>
               </div>
             </div>
@@ -1632,17 +1634,22 @@
             </div>
           </div>
 
-          <!-- Card 2: My Favorites (Secret Star ⭐) -->
-          <div class="v2-settings-group" id="v2-settings-favorites-card">
-            <div class="v2-settings-group-title">
-              <i class="fa-solid fa-star text-amber-400"></i>
-              <span>My Favorites (<span id="v2-favorites-count">0</span>/<span id="v2-favorites-max">5</span>)</span>
+          <!-- Card 2: Following (Private Online Alerts - Collapsible Accordion) -->
+          <div class="v2-settings-group" id="v2-settings-favorites-card" style="padding: 0; overflow: hidden;">
+            <button type="button" class="v2-profile-polls-acc-head" onclick="toggleSettingsFollowingAccordion()" style="padding: 15px 18px;">
+              <span style="display:flex; align-items:center; gap:8px; font-size:0.92rem;">
+                <i class="fa-solid fa-user-plus text-amber-400"></i>
+                <span>Following (<span id="v2-favorites-count">0</span>/<span id="v2-favorites-max">15</span>)</span>
+              </span>
+              <i id="v2-settings-favs-acc-chev" class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div id="v2-settings-favs-acc-body" class="v2-profile-polls-acc-body hidden" style="padding: 0 16px 16px;">
+              <p class="v2-settings-desc" style="margin-top: 10px;">Follow up to <span id="v2-favorites-desc-max">15</span> people to get private alerts when they're back online (your identity stays hidden):</p>
+              <div class="v2-favorites-list" id="v2-settings-favorites-list">
+                <div class="v2-favorites-empty-text">Not following anyone yet. Tap Follow on any profile or <i class="fa-solid fa-user-plus"></i> in chat!</div>
+              </div>
+              <div class="v2-favorites-loss-warning"><i class="fa-solid fa-circle-exclamation"></i> Disabling notifications or uninstalling the app will permanently clear your following list.</div>
             </div>
-            <p class="v2-settings-desc">Favorite up to <span id="v2-favorites-desc-max">5</span> people to get alerts when they're back online:</p>
-            <div class="v2-favorites-list" id="v2-settings-favorites-list">
-              <div class="v2-favorites-empty-text">No favorites added yet. Tap ☆ next to any name in chat!</div>
-            </div>
-            <div class="v2-favorites-loss-warning"><i class="fa-solid fa-circle-exclamation"></i> Disabling notifications or uninstalling the app will permanently clear your saved favorites.</div>
           </div>
 
           <!-- Card 2B: My Polls & Results (Collapsible Accordion) -->
@@ -1881,28 +1888,28 @@
       <div class="v2-star-install-container">
         <button type="button" class="v2-star-modal-close" onclick="closeStarInstallModal()" title="Close">✕</button>
         <div class="v2-star-modal-ico">⭐</div>
-        <h3 class="v2-star-modal-title" id="v2-star-modal-title">Star Friend!</h3>
-        <p class="v2-star-modal-desc" id="v2-star-modal-desc">Get an instant notification the moment <strong id="v2-star-target-name">your friend</strong> comes back online!</p>
+        <h3 class="v2-star-modal-title" id="v2-star-modal-title">Follow Friend!</h3>
+        <p class="v2-star-modal-desc" id="v2-star-modal-desc">Get an instant private alert the moment <strong id="v2-star-target-name">your friend</strong> comes back online!</p>
         <button type="button" class="v2-star-install-btn" id="v2-btn-install-and-notify" onclick="handleStarInstallAndNotify()">
           <i class="fa-solid fa-download"></i> 📲 Install App & Get Notifications
         </button>
-        <p class="v2-star-loss-warning"><i class="fa-solid fa-shield-heart"></i> Note: Keeping notifications enabled preserves your saved favorites.</p>
+        <p class="v2-star-loss-warning"><i class="fa-solid fa-shield-heart"></i> Note: Keeping notifications enabled preserves your following list.</p>
       </div>
     </div>
 
-    <!-- Favorite Re-Install Gate Modal (Shown when arriving from push alert in browser without PWA) -->
+    <!-- Follow Re-Install Gate Modal (Shown when arriving from push alert in browser without PWA) -->
     <div class="v2-star-install-overlay hidden" id="v2-fav-reinstall-modal">
       <div class="v2-star-install-container">
         <button type="button" class="v2-star-modal-close" onclick="dismissFavoriteReinstallGate(true)" title="Close">✕</button>
-        <div class="v2-star-modal-ico">⭐</div>
-        <h3 class="v2-star-modal-title">Keep Your Favorites Active!</h3>
-        <p class="v2-star-modal-desc">You arrived from a friend online alert! To keep your favorites saved and continue receiving online notifications, please install the <strong>#GANG App</strong>.</p>
+        <div class="v2-star-modal-ico">🔔</div>
+        <h3 class="v2-star-modal-title">Keep Your Following Alerts Active!</h3>
+        <p class="v2-star-modal-desc">You arrived from an online alert! To keep your following list saved and continue receiving online notifications, please install the <strong>#GANG App</strong>.</p>
         <button type="button" class="v2-star-install-btn" onclick="handleFavoriteReinstallAction()">
-          <i class="fa-solid fa-download"></i> 📲 Install App & Keep Favorites
+          <i class="fa-solid fa-download"></i> 📲 Install App & Keep Following
         </button>
         <div style="margin-top: 14px; text-align: center;">
           <button type="button" onclick="dismissFavoriteReinstallGate(false)" style="background: none; border: none; color: #94a3b8; font-size: 0.8rem; cursor: pointer; text-decoration: underline;">
-            Don't install (Clear my favorites)
+            Don't install (Clear my following list)
           </button>
         </div>
       </div>
@@ -2098,9 +2105,9 @@
     <script src="ad_mediation_config.js?v=351" defer></script>
     <script src="socket.io.min.js?v=301"></script>
     <script src="bad_words_config.js?v=386" defer></script>
-    <script src="ludo_game.js?v=492" defer></script>
-    <script src="app.js?v=492" defer></script>
-    <script src="gangs_ui.js?v=492" defer></script>
+    <script src="ludo_game.js?v=493" defer></script>
+    <script src="app.js?v=493" defer></script>
+    <script src="gangs_ui.js?v=493" defer></script>
 </body>
 
 </html>

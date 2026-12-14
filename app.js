@@ -531,7 +531,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v492";
+const APP_CLIENT_VERSION = "v493";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -1067,7 +1067,7 @@ function handleJoinFavoriteRoom(encodedGangCode) {
 window.handleJoinFavoriteRoom = handleJoinFavoriteRoom;
 
 function triggerFavoriteOnlineNotification(targetNick, meta = null) {
-  const cleanNick = escapeHtml(targetNick || "Favorite Friend");
+  const cleanNick = escapeHtml(targetNick || "Friend");
   const targetGangCode = (meta && meta.gangCode) ? String(meta.gangCode) : null;
   const myGangCode = window.currentGangCode ? String(window.currentGangCode) : null;
   const isSameRoom = targetGangCode === myGangCode;
@@ -1080,14 +1080,14 @@ function triggerFavoriteOnlineNotification(targetNick, meta = null) {
     favPill.className = "v2-group-fav-online-pill";
     if (isSameRoom) {
       favPill.innerHTML = `
-        <span>🟢 Your favorite <strong>${cleanNick}</strong> online!</span>
+        <span>🟢 <strong>${cleanNick}</strong> (Following) is online!</span>
         <button type="button" class="v2-fav-greet-btn" onclick="handleGreetNewUser(this, '${encodeURIComponent(targetNick || "Friend")}')">
           <span class="v2-wave-hand">👋</span> Say Hi
         </button>
       `;
     } else {
       favPill.innerHTML = `
-        <span>🟢 Your favorite <strong>${cleanNick}</strong> is online in <strong>${targetRoomLabel}</strong>!</span>
+        <span>🟢 <strong>${cleanNick}</strong> (Following) is online in <strong>${targetRoomLabel}</strong>!</span>
         <button type="button" class="v2-fav-greet-btn" onclick="handleJoinFavoriteRoom('${encodeURIComponent(targetGangCode || "")}')">
           🚪 Join GANG
         </button>
@@ -7821,8 +7821,8 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
             data-target-device-hash="${escapeHtml(targetDeviceHash)}" 
             data-target-nick="${escapeHtml(senderNickRaw)}" 
             onclick="handleStarBtnClick(event, this)" 
-            title="${isFavorited ? 'Favorited (Click to remove)' : 'Add to Favorites'}">
-      ${isFavorited ? '★' : '☆'}
+            title="${isFavorited ? 'Following (Click to unfollow)' : 'Follow for online alerts'}">
+      <i class="fa-solid ${isFavorited ? 'fa-user-minus' : 'fa-user-plus'}"></i>
     </button>
   ` : "";
 
@@ -10257,9 +10257,9 @@ function saveFavoritesToStorage() {
 }
 
 function getMyFavoritesCap() {
-  const capByTier = { none: 5, bronze: 5, silver: 6, gold: 8, diamond: 10, purple: 12 };
+  const capByTier = { none: 15, bronze: 18, silver: 22, gold: 28, diamond: 35, purple: 45 };
   const tier = (window.__myLatestCrownData && window.__myLatestCrownData.crownTier) || "none";
-  return (window.__myLatestCrownData && window.__myLatestCrownData.favoritesCap) || capByTier[tier] || 5;
+  return (window.__myLatestCrownData && window.__myLatestCrownData.favoritesCap) || capByTier[tier] || 15;
 }
 
 function updateFavoritesUI() {
@@ -10291,7 +10291,7 @@ function renderFavoritesListInSettings() {
   if (!listEl) return;
 
   if (myFavorites.size === 0) {
-    listEl.innerHTML = `<div class="v2-favorites-empty-text">No favorites added yet. Tap ☆ next to any name in chat!</div>`;
+    listEl.innerHTML = `<div class="v2-favorites-empty-text">Not following anyone yet. Tap Follow on any profile or <i class="fa-solid fa-user-plus"></i> in chat!</div>`;
     return;
   }
 
@@ -10332,19 +10332,19 @@ function handleStarBtnClick(event, btn) {
 
   const myUid = getOrCreateAnonUserId();
   if (myUid && targetUid === myUid) {
-    v2ShowToast("⚠️ You cannot favorite yourself.");
+    v2ShowToast("⚠️ You cannot follow yourself.");
     return;
   }
 
   if (myFavorites.has(targetUid)) {
-    // Already favorited: Confirm remove
-    if (confirm(`Remove ${targetNick} from your favorites?`)) {
+    // Already following: Confirm unfollow
+    if (confirm(`Unfollow ${targetNick}?`)) {
       removeFavorite(targetUid, targetNick);
     }
   } else {
     const favCap = getMyFavoritesCap();
     if (myFavorites.size >= favCap) {
-      v2ShowToast(`⚠️ Favorites limit reached (${myFavorites.size}/${favCap}). Climb to higher Crowns for more slots or remove a user in Settings.`);
+      v2ShowToast(`⚠️ Follow limit reached (${myFavorites.size}/${favCap}). Climb to higher Crowns for more slots or unfollow someone in Settings.`);
       return;
     }
 
@@ -10369,7 +10369,7 @@ function openStarInstallModal(targetUid, targetNick, targetDeviceHash = null) {
   const modal = document.getElementById("v2-star-install-modal");
   const titleEl = document.getElementById("v2-star-modal-title");
   const targetNameEl = document.getElementById("v2-star-target-name");
-  if (titleEl) titleEl.textContent = `Star ${targetNick}!`;
+  if (titleEl) titleEl.textContent = `Follow ${targetNick}!`;
   if (targetNameEl) targetNameEl.textContent = targetNick;
   if (modal) modal.classList.remove("hidden");
 }
@@ -10457,12 +10457,12 @@ function addFavorite(targetUid, targetNick, targetDeviceHash = null) {
   if (!targetUid) return;
   const myUid = getOrCreateAnonUserId();
   if (myUid && targetUid === myUid) {
-    v2ShowToast("⚠️ You cannot favorite yourself.");
+    v2ShowToast("⚠️ You cannot follow yourself.");
     return;
   }
   const favCap = getMyFavoritesCap();
   if (myFavorites.size >= favCap && !myFavorites.has(targetUid)) {
-    v2ShowToast(`⚠️ Favorites limit reached (${myFavorites.size}/${favCap}). Climb to higher Crowns for more slots or remove a user in Settings.`);
+    v2ShowToast(`⚠️ Follow limit reached (${myFavorites.size}/${favCap}). Climb to higher Crowns for more slots or unfollow someone in Settings.`);
     return;
   }
 
@@ -10477,7 +10477,7 @@ function addFavorite(targetUid, targetNick, targetDeviceHash = null) {
     trackV2Event("secret_star_added", { total_favorites: myFavorites.size });
   }
 
-  v2ShowToast(`⭐ Added ${targetNick || "user"} to your favorites!`);
+  v2ShowToast(`🔔 Following ${targetNick || "user"}! You'll get private alerts when they're online.`);
   updateAllStarButtonsInDom(targetUid, true);
 }
 window.addFavorite = addFavorite;
@@ -10495,7 +10495,7 @@ function removeFavorite(targetUid, targetNick) {
     trackV2Event("secret_star_removed", { total_favorites: myFavorites.size });
   }
 
-  v2ShowToast(`Removed ${targetNick || "user"} from favorites`);
+  v2ShowToast(`Unfollowed ${targetNick || "user"}`);
   updateAllStarButtonsInDom(targetUid, false);
 }
 window.removeFavorite = removeFavorite;
@@ -10509,12 +10509,12 @@ function updateAllStarButtonsInDom(targetUid, isFavorited) {
   document.querySelectorAll(`.v2-msg-star-btn[data-target-uid="${targetUid}"]`).forEach((btn) => {
     if (isFavorited) {
       btn.classList.add("favorited");
-      btn.textContent = "★";
-      btn.title = "Favorited (Click to remove)";
+      btn.innerHTML = '<i class="fa-solid fa-user-minus"></i>';
+      btn.title = "Following (Click to unfollow)";
     } else {
       btn.classList.remove("favorited");
-      btn.textContent = "☆";
-      btn.title = "Add to Favorites";
+      btn.innerHTML = '<i class="fa-solid fa-user-plus"></i>';
+      btn.title = "Follow for online alerts";
     }
   });
 
@@ -10522,10 +10522,10 @@ function updateAllStarButtonsInDom(targetUid, isFavorited) {
     const nick = btn.getAttribute("data-target-nick") || "Friend";
     if (isFavorited) {
       btn.classList.add("favorited");
-      btn.textContent = "★ Favorited";
+      btn.innerHTML = '<i class="fa-solid fa-user-minus"></i> Unfollow';
     } else {
       btn.classList.remove("favorited");
-      btn.textContent = `⭐ ${nick}`;
+      btn.innerHTML = `<i class="fa-solid fa-user-plus"></i> Follow ${escapeHtml(nick)}`;
     }
   });
 }
@@ -10659,9 +10659,17 @@ function updateGroupStrikeIndicator(strike, max = 3) {
   const el = document.getElementById("v2-group-strike-indicator");
   const txt = document.getElementById("v2-strike-text");
   if (!el || !txt) return;
+  if (window._groupStrikeHideTimer) {
+    clearTimeout(window._groupStrikeHideTimer);
+    window._groupStrikeHideTimer = null;
+  }
   if (strike > 0) {
     txt.textContent = `⚠️ Community Warning (Strike ${strike}/${max}): Keep conversations respectful or you will be muted.`;
     el.classList.remove("hidden");
+    window._groupStrikeHideTimer = setTimeout(() => {
+      el.classList.add("hidden");
+      window._groupStrikeHideTimer = null;
+    }, 60000);
   } else {
     el.classList.add("hidden");
   }
@@ -10679,12 +10687,12 @@ function renderFavoritePillRow(msg) {
 
   wrap.innerHTML = `
     <div class="v2-group-favorite-pill">
-      <span class="v2-fav-pill-text">Someone starred <strong>${escapeHtml(targetNick)}</strong> to get alerts when online!</span>
+      <span class="v2-fav-pill-text">Someone followed <strong>${escapeHtml(targetNick)}</strong> to get alerts when online!</span>
       <button type="button" class="v2-fav-pill-action-btn ${isFavorited ? 'favorited' : ''}" 
               data-target-uid="${escapeHtml(targetUid)}" 
               data-target-nick="${escapeHtml(targetNick)}" 
               onclick="handleStarBtnClick(event, this)">
-        ${isFavorited ? '★ Favorited' : '⭐ ' + escapeHtml(targetNick)}
+        ${isFavorited ? '<i class="fa-solid fa-user-minus"></i> Unfollow' : '<i class="fa-solid fa-user-plus"></i> Follow ' + escapeHtml(targetNick)}
       </button>
     </div>
   `;
@@ -13372,8 +13380,12 @@ function openV2SettingsModal(e) {
   // 5. Sync Push Notifications
   syncPushSettingsUI();
 
-  // 6. Sync Favorites List & Reset Settings Polls Accordion
+  // 6. Sync Favorites List & Reset Settings Accordions
   renderFavoritesListInSettings();
+  const setFavsBody = document.getElementById("v2-settings-favs-acc-body");
+  const setFavsChev = document.getElementById("v2-settings-favs-acc-chev");
+  if (setFavsBody) setFavsBody.classList.add("hidden");
+  if (setFavsChev) setFavsChev.className = "fa-solid fa-chevron-down";
   const setPollsBody = document.getElementById("v2-settings-polls-acc-body");
   const setPollsChev = document.getElementById("v2-settings-polls-acc-chev");
   if (setPollsBody) setPollsBody.classList.add("hidden");
@@ -14942,7 +14954,7 @@ function renderUserProfileCardModal(data) {
     statsRow.innerHTML = `
       <div class="v2-profile-stat-pill">🏆 ${ludoWins} Ludo Win${ludoWins === 1 ? "" : "s"}</div>
       <div class="v2-profile-stat-pill">🎈 Best: ${balloonBest}</div>
-      <div class="v2-profile-stat-pill">⭐ ${starCount} Star${starCount === 1 ? "" : "s"}</div>
+      <div class="v2-profile-stat-pill">👥 ${starCount} Follower${starCount === 1 ? "" : "s"}</div>
       <div class="v2-profile-stat-pill">🔥 ${streakDays}d Streak</div>
     `;
     statsRow.classList.remove("hidden");
@@ -14992,7 +15004,9 @@ function renderUserProfileCardModal(data) {
     if (favBtn && showPeer) {
       const isFav = Boolean(data.isFavoritedByMe);
       favBtn.classList.toggle("active", isFav);
-      favBtn.textContent = isFav ? "★ Favorited" : "⭐ Favorite";
+      favBtn.innerHTML = isFav
+        ? '<i class="fa-solid fa-user-minus"></i> Unfollow'
+        : '<i class="fa-solid fa-user-plus"></i> Follow';
     }
   }
 
@@ -15171,6 +15185,15 @@ function deletePendingPollFromSettings(pollId) {
   socket.emit("delete_my_pending_poll", { pollId, anonUserId: myUid });
 }
 
+function toggleSettingsFollowingAccordion() {
+  const body = document.getElementById("v2-settings-favs-acc-body");
+  const chev = document.getElementById("v2-settings-favs-acc-chev");
+  if (!body) return;
+  const opening = body.classList.contains("hidden");
+  body.classList.toggle("hidden", !opening);
+  if (chev) chev.className = opening ? "fa-solid fa-chevron-up" : "fa-solid fa-chevron-down";
+}
+
 function toggleSettingsPollsAccordion() {
   const body = document.getElementById("v2-settings-polls-acc-body");
   const chev = document.getElementById("v2-settings-polls-acc-chev");
@@ -15202,6 +15225,7 @@ function openMyPollsInSettings() {
 }
 
 window.toggleProfilePollsAccordion = toggleProfilePollsAccordion;
+window.toggleSettingsFollowingAccordion = toggleSettingsFollowingAccordion;
 window.toggleSettingsPollsAccordion = toggleSettingsPollsAccordion;
 window.loadMyPollsInSettings = loadMyPollsInSettings;
 window.votePollFromMiniCard = votePollFromMiniCard;

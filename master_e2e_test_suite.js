@@ -949,6 +949,9 @@ async function runMasterE2ESuite() {
       await pageBob.evaluate(() => {
         window.addFavorite("test_target_alice", "Alice");
         window.openV2SettingsModal();
+        if (typeof window.toggleSettingsFollowingAccordion === "function") {
+          window.toggleSettingsFollowingAccordion();
+        }
       });
       await pageBob.waitForTimeout(400);
 
@@ -980,12 +983,12 @@ async function runMasterE2ESuite() {
       for (let i = 0; i < pillCount; i++) {
         const pillText = await pillEls.nth(i).locator(".v2-fav-pill-text").innerText();
         const pillActionBtn = await pillEls.nth(i).locator(".v2-fav-pill-action-btn").innerText();
-        if ((pillText.includes("Someone starred Alice") || pillText.includes("Someone added Alice")) && (pillActionBtn.includes("Alice") || pillActionBtn.includes("Star"))) {
+        if ((pillText.includes("Someone followed Alice") || pillText.includes("Someone starred Alice") || pillText.includes("Someone added Alice")) && (pillActionBtn.includes("Alice") || pillActionBtn.includes("Follow"))) {
           pillValid = true;
           break;
         }
       }
-      logResult("Secret Star Group Discovery Pill ('Someone added...') Broadcast", pillValid);
+      logResult("Follow Group Discovery Pill ('Someone followed...') Broadcast", pillValid);
 
       // Verify clicking Star on Discovery Pill triggers modal when not installed
       let pillModalTriggered = false;

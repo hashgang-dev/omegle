@@ -8831,8 +8831,11 @@ html, body {
 }
 
 /* Group Chat: Keep sender nickname pill nicely visible above the floating sticker */
-.v2-group-msg-row.is-sticker-msg .v2-msg-sender-name {
+.v2-group-msg-row.is-sticker-msg .v2-msg-author-block {
   margin-bottom: 4px;
+}
+
+.v2-group-msg-row.is-sticker-msg .v2-msg-sender-name {
   display: inline-block;
   padding: 2px 8px;
   background: rgba(0, 0, 0, 0.45);
@@ -10664,35 +10667,34 @@ html, body {
 /* Secret Star ⭐ Favorites & System Pill Styles */
 .v2-msg-sender-wrap {
   display: inline-flex;
-  align-items: flex-start;
-  gap: 0;
+  align-items: center;
+  gap: 2px;
 }
 
 .v2-msg-star-btn {
   background: transparent;
   border: none;
   cursor: pointer;
-  padding: 0 3px;
-  margin-left: 4px;
-  font-size: 0.95rem;
+  padding: 1px 4px;
+  margin-left: 3px;
+  font-size: 0.68rem;
   line-height: 1;
-  color: #ffffff;
+  color: rgba(255, 255, 255, 0.72);
   transition: all 0.18s ease;
   vertical-align: middle;
   outline: none;
 }
 .v2-msg-star-btn:hover {
   color: #fbbf24;
-  transform: scale(1.22);
+  transform: scale(1.12);
 }
 .v2-msg-star-btn.favorited {
   color: #fbbf24;
-  text-shadow: 0 0 7px rgba(251, 191, 36, 0.75);
-  transform: scale(1.08);
+  text-shadow: 0 0 6px rgba(251, 191, 36, 0.65);
 }
 .v2-msg-star-btn.favorited:hover {
   color: #f59e0b;
-  transform: scale(1.22);
+  transform: scale(1.12);
 }
 
 .v2-group-favorite-pill-wrap {
@@ -11738,17 +11740,21 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: rgba(239, 68, 68, 0.18);
-  border: 1px solid rgba(239, 68, 68, 0.45);
-  color: #fca5a5;
-  font-size: 0.74rem;
+  width: 100%;
+  max-width: 580px;
+  margin: 0 auto 6px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+  font-size: 0.72rem;
   font-weight: 600;
-  padding: 5px 12px;
-  border-radius: 9999px;
-  margin-bottom: 6px;
+  line-height: 1.35;
+  padding: 6px 12px;
+  border-radius: 10px;
   text-align: center;
   backdrop-filter: blur(8px);
-  animation: v2PulseSubtle 2s infinite ease-in-out;
 }
 
 /* Hidden Message Notice in Group Feed */
