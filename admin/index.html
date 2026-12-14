@@ -180,43 +180,80 @@
     }
     .btn-logout:hover { background: rgba(239, 68, 68, 0.25); }
 
-    /* Tabs Bar */
-    .tabs-nav {
-      background: rgba(15, 7, 28, 0.95);
-      border-bottom: 1px solid var(--border-glass);
-      padding: 0 28px;
+    /* Admin Layout: Left Sidebar + Main Content */
+    .admin-layout {
       display: flex;
+      flex: 1;
+      min-height: calc(100vh - 64px);
+    }
+    .admin-sidebar-toggle {
+      display: none;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-glass);
+      color: #f8fafc;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .tabs-nav {
+      width: 245px;
+      flex-shrink: 0;
+      background: rgba(15, 7, 28, 0.96);
+      border-right: 1px solid var(--border-glass);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
       gap: 4px;
-      overflow-x: auto;
+      overflow-y: auto;
     }
     .tab-btn {
       background: transparent;
       border: none;
-      border-bottom: 3px solid transparent;
+      border-left: 3px solid transparent;
+      border-radius: 10px;
       color: var(--text-dim);
-      padding: 14px 18px;
-      font-size: 0.88rem;
+      padding: 11px 13px;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       transition: all 0.2s;
-      white-space: nowrap;
+      text-align: left;
+      width: 100%;
     }
-    .tab-btn:hover { color: #fff; }
+    .tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
     .tab-btn.active {
       color: var(--accent);
-      border-bottom-color: var(--accent);
-      background: rgba(240, 102, 255, 0.05);
+      border-left-color: var(--accent);
+      background: rgba(240, 102, 255, 0.1);
+    }
+    @media (max-width: 900px) {
+      .admin-sidebar-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      .tabs-nav {
+        position: fixed;
+        top: 62px;
+        left: 0;
+        bottom: 0;
+        z-index: 200;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+        box-shadow: 8px 0 28px rgba(0, 0, 0, 0.6);
+      }
+      .tabs-nav.mobile-open {
+        transform: translateX(0);
+      }
     }
 
     /* Main Container */
     main {
       flex: 1;
+      min-width: 0;
       max-width: 1350px;
       width: 100%;
-      margin: 24px auto;
+      margin: 22px auto;
       padding: 0 20px;
     }
     .tab-content { display: none; }
@@ -908,6 +945,9 @@
   <div id="portalContainer" style="display: none;">
     <header>
       <div class="brand">
+        <button type="button" id="adminSidebarToggleBtn" class="admin-sidebar-toggle no-print" onclick="toggleAdminSidebar()" aria-label="Toggle Modules">
+          <i class="fa-solid fa-bars"></i>
+        </button>
         <i class="fa-solid fa-shield-cat" style="color: var(--accent); font-size: 1.5rem;"></i>
         <span>HashGANG Chat <span class="brand-tag">Master Operations</span></span>
       </div>
@@ -919,8 +959,9 @@
       </div>
     </header>
 
-    <!-- 7 Unified Tabs Navigation -->
-    <nav class="tabs-nav no-print">
+    <div class="admin-layout">
+      <!-- Left Sidebar Navigation -->
+      <nav class="tabs-nav no-print" id="adminSidebarNav">
       <button class="tab-btn active" onclick="switchTab('threatRadar')">
         <i class="fa-solid fa-radar"></i> 1. Threat Radar & Security Incidents
       </button>
@@ -1800,7 +1841,10 @@
         <div class="card">
           <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <h2><i class="fa-solid fa-images"></i> All #GANGs &amp; Logo Moderation</h2>
-            <div style="display:flex; gap:8px; align-items:center;">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:#cbd5e1; cursor:pointer;">
+                <input type="checkbox" id="adminGangIncludeExpired" onchange="loadGangLogosQueue()" style="accent-color:#a855f7;" /> Show Expired
+              </label>
               <input type="text" id="adminGangSearchInput" placeholder="Filter by name or #CODE..." oninput="filterAdminGangsGrid()" style="padding:8px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:rgba(15,23,42,0.8); color:#f8fafc; font-size:0.84rem;" />
               <button class="btn btn-primary" onclick="loadGangLogosQueue()">
                 <i class="fa-solid fa-rotate"></i> Refresh
@@ -1867,6 +1911,7 @@
         </div>
       </div>
     </main>
+    </div>
   </div>
 
   <script>
@@ -1954,9 +1999,16 @@
     });
 
     // Tab Switching
+    function toggleAdminSidebar() {
+      const nav = document.getElementById("adminSidebarNav");
+      if (nav) nav.classList.toggle("mobile-open");
+    }
+
     function switchTab(tabId) {
       document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
       document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+      const nav = document.getElementById("adminSidebarNav");
+      if (nav) nav.classList.remove("mobile-open");
 
       const targetBtn = Array.from(document.querySelectorAll(".tab-btn")).find(b => b.getAttribute("onclick").includes(tabId));
       if (targetBtn) targetBtn.classList.add("active");
@@ -2041,7 +2093,8 @@
       if (!grid) return;
       grid.innerHTML = `<div style="color:#94a3b8;">Loading logos...</div>`;
       try {
-        const res = await fetch(`${API_BASE}/admin/gang-logos`, {
+        const includeExpired = document.getElementById("adminGangIncludeExpired")?.checked ? "1" : "0";
+        const res = await fetch(`${API_BASE}/admin/gang-logos?includeExpired=${includeExpired}`, {
           headers: { "x-admin-secret": getAdminSecret() },
         });
         const contentType = res.headers.get("content-type") || "";
@@ -2086,6 +2139,7 @@
           const badgeColor = g.logoStatus === "approved" ? "#10b981" : g.logoStatus === "rejected" ? "#ef4444" : "#f59e0b";
           const reportBadge = (g.reportCount || 0) > 0 ? `<span style="color:#f87171; font-weight:700; margin-left:6px;">🚩 ${g.reportCount} reports (24h)</span>` : "";
           const frozenBadge = g.isFrozen ? `<span style="color:#ef4444; font-weight:700; margin-left:6px;">⛔ SUSPENDED</span>` : "";
+          const expiredBadge = g.isExpired ? `<span style="color:#fbbf24; font-weight:700; margin-left:6px;">⏳ EXPIRED</span>` : "";
           const reasonsHtml = Array.isArray(g.reportEntries) && g.reportEntries.length > 0
             ? `<div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.28); border-radius:8px; padding:6px 8px; font-size:0.72rem; color:#fca5a5;">
                 <strong>Report Reasons:</strong>
@@ -2101,7 +2155,7 @@
                 <img src="${safeLogoSrc}" style="width:54px; height:54px; border-radius:10px; object-fit:cover; border:1px solid rgba(255,255,255,0.15);" />
                 <div style="min-width:0; flex:1;">
                   <div style="font-weight:700; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(g.name)}</div>
-                  <div style="font-size:0.75rem; color:#94a3b8;">#${escapeHtml(g.gangCode)} • Score ${g.activeScore || 0}${reportBadge}${frozenBadge}</div>
+                  <div style="font-size:0.75rem; color:#94a3b8;">#${escapeHtml(g.gangCode)} • Score ${g.activeScore || 0}${reportBadge}${frozenBadge}${expiredBadge}</div>
                   <span style="display:inline-block; margin-top:3px; font-size:0.7rem; font-weight:700; color:${badgeColor}; text-transform:uppercase;">Logo: ${g.logoStatus}</span>
                 </div>
               </div>
@@ -2109,7 +2163,7 @@
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 ${g.logoData ? `<button class="btn" style="flex:1; background:#10b981; color:#fff; border:none; padding:7px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="reviewGangLogoDecision('${escapeHtml(g.gangCode)}', 'approved')">✅ Approve</button>
                 <button class="btn" style="flex:1; background:#ef4444; color:#fff; border:none; padding:7px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="reviewGangLogoDecision('${escapeHtml(g.gangCode)}', 'rejected')">❌ Reject</button>` : ""}
-                <button class="btn" style="flex:1; background:#0ea5e9; color:#fff; border:none; padding:7px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="window.open('../?gang=' + encodeURIComponent('${escapeHtml(g.gangCode)}'), '_blank')">👁️ Join GANG</button>
+                <button class="btn" style="flex:1; background:${g.isExpired ? '#475569' : '#0ea5e9'}; color:#fff; border:none; padding:7px; border-radius:8px; cursor:${g.isExpired ? 'not-allowed' : 'pointer'}; font-weight:700; opacity:${g.isExpired ? '0.6' : '1'};" ${g.isExpired ? 'disabled title="GANG Expired"' : `onclick="window.open('../?gang=' + encodeURIComponent('${escapeHtml(g.gangCode)}'), '_blank')"`}>${g.isExpired ? '⏳ Expired' : '👁️ Join GANG'}</button>
                 <button class="btn" style="flex:1; background:#6366f1; color:#fff; border:none; padding:7px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="editAdminGangPrompt('${escapeHtml(g.gangCode)}')">✏️ Edit</button>
                 <button class="btn" style="width:100%; background:${g.isFrozen ? '#3b82f6' : '#7f1d1d'}; color:#fff; border:none; padding:7px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="toggleAdminGangSuspend('${escapeHtml(g.gangCode)}', ${!g.isFrozen})">${g.isFrozen ? '🔓 Unsuspend GANG' : '⛔ Suspend / Freeze GANG'}</button>
               </div>
