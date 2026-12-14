@@ -3986,9 +3986,18 @@ async function runMasterE2ESuite() {
       { headers: { "x-admin-secret": p15Secret } }
     );
     const livePoll = await livePollP;
+    const p15LateJoiner = io(SOCKET_URL, { transports: ["websocket"] });
+    const lateJoined = await new Promise((r) => {
+      p15LateJoiner.on("connect", () => {
+        p15LateJoiner.emit("join_group_chat", { anonUserId: "hg_usr_p15_late_" + Date.now(), nickname: "LateJoiner", gangCode: "TELUGU" });
+      });
+      p15LateJoiner.once("group_joined", r);
+    });
+    const lateSeesPoll = Array.isArray(lateJoined.messages) && lateJoined.messages.some((m) => m && m.type === "group_poll" && m.pollId === pubSub.pollId);
+    p15LateJoiner.disconnect();
     logResult(
-      "Admin Poll Approve Broadcasts Live with Mandatory Creator Vote (5 Options)",
-      revRes.data.success && livePoll.options.length === 5 && livePoll.options[2].votes === 1 && livePoll.totalVotes === 1
+      "Admin Poll Approve Broadcasts Live & Persists for New Joiners (5 Options)",
+      revRes.data.success && livePoll.options.length === 5 && livePoll.options[2].votes === 1 && livePoll.totalVotes === 1 && lateSeesPoll
     );
 
     // 4. Vote switching & total count
