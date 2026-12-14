@@ -531,7 +531,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v491";
+const APP_CLIENT_VERSION = "v492";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -2971,7 +2971,29 @@ function initSocketConnection() {
     socket.on("group_poll_deleted", (data) => {
       window._myPendingPoll = null;
       if (typeof renderGroupPollModalState === "function") renderGroupPollModalState();
+      if (typeof loadMyPollsInSettings === "function" && !document.getElementById("v2-settings-modal")?.classList.contains("hidden")) {
+        loadMyPollsInSettings();
+      }
       v2ShowToast((data && data.message) || "🗑️ Pending poll deleted.", 3000);
+    });
+
+    socket.on("my_polls_list", (data) => {
+      if (typeof renderMyPollsInSettings === "function") {
+        renderMyPollsInSettings((data && data.polls) || []);
+      }
+    });
+
+    socket.on("user_public_polls_list", (data) => {
+      if (typeof renderUserPublicPollsAccordion === "function") {
+        renderUserPublicPollsAccordion(data);
+      }
+    });
+
+    socket.on("group_poll_reposted", (data) => {
+      v2ShowToast((data && data.message) || "🔁 Poll reposted to chat with existing votes!", 3500);
+      if (typeof loadMyPollsInSettings === "function" && !document.getElementById("v2-settings-modal")?.classList.contains("hidden")) {
+        loadMyPollsInSettings();
+      }
     });
 
     socket.on("group_poll_error", (data) => {
@@ -13255,37 +13277,6 @@ function v21v1BalloonLoop(timestamp) {
     ctx.shadowBlur = 8;
     ctx.fill();
 
-    // Glossy Specular Highlight
-    ctx.beginPath();
-    ctx.ellipse(x - (rx * 0.35), y - (ry * 0.35), rx * 0.3, ry * 0.4, -0.4, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
-    ctx.shadowBlur = 0;
-    ctx.fill();
-
-    ctx.restore();
-
-    // Remove if floated past left edge
-    if (b.x < -40) {
-      v21v1BalloonGame.balloons.splice(i, 1);
-    }
-  }
-
-  // Update & Draw Pop Particles
-  for (let i = v21v1BalloonGame.particles.length - 1; i >= 0; i--) {
-    const p = v21v1BalloonGame.particles[i];
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.life -= dt;
-    if (p.life <= 0) {
-      v21v1BalloonGame.particles.splice(i, 1);
-      continue;
-    }
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size * (p.life / 0.4), 0, Math.PI * 2);
-    ctx.fillStyle = p.color;
-    ctx.globalAlpha = Math.max(0, p.life / 0.4);
-    ctx.fill();
     ctx.restore();
   }
 }
@@ -13381,8 +13372,12 @@ function openV2SettingsModal(e) {
   // 5. Sync Push Notifications
   syncPushSettingsUI();
 
-  // 6. Sync Favorites List
+  // 6. Sync Favorites List & Reset Settings Polls Accordion
   renderFavoritesListInSettings();
+  const setPollsBody = document.getElementById("v2-settings-polls-acc-body");
+  const setPollsChev = document.getElementById("v2-settings-polls-acc-chev");
+  if (setPollsBody) setPollsBody.classList.add("hidden");
+  if (setPollsChev) setPollsChev.className = "fa-solid fa-chevron-down";
 
   // 7. Sync PWA install state
   if (typeof updatePwaInstallStateUI === "function") {
@@ -14802,6 +14797,13 @@ function openUserProfileCard(targetUid, encodedNick, event) {
   const modal = document.getElementById("v2-user-profile-modal");
   const nickEl = document.getElementById("v2-profile-card-nick");
   if (nickEl) nickEl.textContent = fallbackNick;
+  const accBody = document.getElementById("v2-profile-polls-acc-body");
+  const accChev = document.getElementById("v2-profile-polls-acc-chev");
+  const accList = document.getElementById("v2-profile-polls-list");
+  if (accBody) accBody.classList.add("hidden");
+  if (accChev) accChev.className = "fa-solid fa-chevron-down";
+  if (accList) accList.innerHTML = "";
+  window._profilePollsLoadedForUid = null;
   if (modal) modal.classList.remove("hidden");
 
   const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
@@ -14993,7 +14995,219 @@ function renderUserProfileCardModal(data) {
       favBtn.textContent = isFav ? "★ Favorited" : "⭐ Favorite";
     }
   }
+
+  const pollsAcc = document.getElementById("v2-profile-polls-accordion");
+  const pollsCntEl = document.getElementById("v2-profile-polls-count");
+  if (pollsAcc) {
+    const pubCount = Number(data.publicPollsCount || 0);
+    if (pollsCntEl) pollsCntEl.textContent = String(pubCount);
+    pollsAcc.classList.remove("hidden");
+  }
 }
+
+function buildMiniPollCardHtml(p, isOwnerView) {
+  const total = Number(p.totalVotes || 0);
+  const optsHtml = (Array.isArray(p.options) ? p.options : [])
+    .map((o) => {
+      const votes = Number(o.votes || 0);
+      const pct = total > 0 ? Math.round((votes / total) * 100) : 0;
+      const isVoted = p.myVoteOptionId && p.myVoteOptionId === o.id;
+      const canVote = p.status === "approved" || !isOwnerView;
+      const clickAttr = canVote
+        ? `onclick="votePollFromMiniCard('${escapeHtml(p.pollId)}', '${escapeHtml(o.id)}', ${isOwnerView ? "true" : "false"})"`
+        : "disabled";
+      return `
+        <button type="button" class="v2-mini-poll-opt ${isVoted ? "voted" : ""}" ${clickAttr}>
+          <span class="v2-mini-poll-bar" style="width:${pct}%"></span>
+          <span>${isVoted ? "✓ " : ""}${escapeHtml(o.text)}</span>
+          <span style="font-weight:700; color:#cbd5e1;">${votes} (${pct}%)</span>
+        </button>`;
+    })
+    .join("");
+
+  const statusBadge = isOwnerView
+    ? `<span class="v2-mini-poll-status ${escapeHtml(p.status || "pending")}">${escapeHtml(
+        p.status === "removed_by_reports" ? "Removed" : p.status || "pending"
+      )}</span>`
+    : "";
+
+  let actionBtnHtml = "";
+  if (isOwnerView) {
+    if (p.status === "pending") {
+      actionBtnHtml = `<button type="button" class="v2-mini-poll-repost-btn" style="background:rgba(239,68,68,0.22); color:#fca5a5;" onclick="deletePendingPollFromSettings('${escapeHtml(p.pollId)}')">🗑️ Delete</button>`;
+    } else if (p.status === "approved") {
+      const maxRep = Number(p.maxReposts || 3);
+      const repCnt = Number(p.repostCount || 0);
+      if (p.inCurrentFeed) {
+        actionBtnHtml = `<button type="button" class="v2-mini-poll-repost-btn" disabled title="Already visible in current chat">In Feed</button>`;
+      } else if (repCnt >= maxRep) {
+        actionBtnHtml = `<button type="button" class="v2-mini-poll-repost-btn" disabled>Max Reposts (${repCnt}/${maxRep})</button>`;
+      } else if (Number(p.cooldownLeftMs || 0) > 0) {
+        const mins = Math.max(1, Math.ceil(Number(p.cooldownLeftMs) / 60000));
+        actionBtnHtml = `<button type="button" class="v2-mini-poll-repost-btn" disabled>⏳ ${mins}m</button>`;
+      } else {
+        actionBtnHtml = `<button type="button" class="v2-mini-poll-repost-btn" onclick="repostPollFromSettings('${escapeHtml(p.pollId)}')">🔁 Repost (${repCnt}/${maxRep})</button>`;
+      }
+    }
+  }
+
+  const rejectNote = isOwnerView && p.status === "rejected" && p.rejectReason
+    ? `<div style="margin-top:6px; font-size:0.7rem; color:#fca5a5;">Reason: ${escapeHtml(p.rejectReason)}</div>`
+    : "";
+
+  return `
+    <div class="v2-mini-poll-card" data-mini-poll-id="${escapeHtml(p.pollId)}">
+      <div class="v2-mini-poll-head">
+        <span>${escapeHtml(p.gangName || "HashGANG")}</span>
+        ${statusBadge}
+      </div>
+      <div class="v2-mini-poll-q">${escapeHtml(p.question)}</div>
+      <div class="v2-mini-poll-opts">${optsHtml}</div>
+      ${rejectNote}
+      <div class="v2-mini-poll-foot">
+        <span>${total} vote${total === 1 ? "" : "s"}</span>
+        ${actionBtnHtml}
+      </div>
+    </div>`;
+}
+
+function toggleProfilePollsAccordion() {
+  const body = document.getElementById("v2-profile-polls-acc-body");
+  const chev = document.getElementById("v2-profile-polls-acc-chev");
+  const list = document.getElementById("v2-profile-polls-list");
+  if (!body) return;
+  const opening = body.classList.contains("hidden");
+  body.classList.toggle("hidden", !opening);
+  if (chev) chev.className = opening ? "fa-solid fa-chevron-up" : "fa-solid fa-chevron-down";
+  const d = window._activeProfileCardData;
+  if (opening && d && d.targetUid && window._profilePollsLoadedForUid !== d.targetUid) {
+    if (list) list.innerHTML = `<div class="v2-favorites-empty-text">Loading polls...</div>`;
+    if (typeof socket !== "undefined" && socket && socket.connected) {
+      const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
+      socket.emit("get_user_public_polls", { targetUid: d.targetUid, anonUserId: myUid });
+    }
+  }
+}
+
+function renderUserPublicPollsAccordion(data) {
+  const list = document.getElementById("v2-profile-polls-list");
+  const d = window._activeProfileCardData;
+  if (!list || !data || (d && data.targetUid !== d.targetUid)) return;
+  window._profilePollsLoadedForUid = data.targetUid;
+  const polls = Array.isArray(data.polls) ? data.polls : [];
+  if (polls.length === 0) {
+    const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
+    const isOwn = Boolean(myUid && d && d.targetUid === myUid);
+    if (isOwn) {
+      list.innerHTML = `
+        <div class="v2-favorites-empty-text" style="text-align:center; padding:10px 6px;">
+          <div style="margin-bottom:8px;">You haven't created any public polls yet. Ask the community a question &amp; earn <strong>+15 Crown pts</strong>!</div>
+          <button type="button" class="v2-mini-poll-repost-btn" onclick="openCreatePollFromProfile()">📊 Create Your First Poll</button>
+        </div>`;
+    } else {
+      list.innerHTML = `
+        <div class="v2-favorites-empty-text" style="text-align:center; padding:10px 6px;">
+          <div style="margin-bottom:8px;">No polls created yet. Want to ask the room something?</div>
+          <button type="button" class="v2-mini-poll-repost-btn" onclick="openCreatePollFromProfile()">📊 Create a Poll in Chat</button>
+        </div>`;
+    }
+    return;
+  }
+  list.innerHTML = polls.map((p) => buildMiniPollCardHtml(p, false)).join("");
+}
+
+function openCreatePollFromProfile() {
+  closeUserProfileCard();
+  if (typeof openGroupPollModal === "function") {
+    openGroupPollModal();
+  } else if (typeof openV2GroupAttachDrawer === "function") {
+    openV2GroupAttachDrawer();
+  }
+}
+window.openCreatePollFromProfile = openCreatePollFromProfile;
+
+function loadMyPollsInSettings() {
+  const list = document.getElementById("v2-settings-my-polls-list");
+  if (list) list.innerHTML = `<div class="v2-favorites-empty-text">Loading your polls...</div>`;
+  if (typeof socket !== "undefined" && socket && socket.connected) {
+    const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
+    socket.emit("get_my_polls", { anonUserId: myUid });
+  }
+}
+
+function renderMyPollsInSettings(polls) {
+  const list = document.getElementById("v2-settings-my-polls-list");
+  if (!list) return;
+  if (!Array.isArray(polls) || polls.length === 0) {
+    list.innerHTML = `<div class="v2-favorites-empty-text">You haven't created any polls yet. Use Attach ➔ Poll in any chat!</div>`;
+    return;
+  }
+  list.innerHTML = polls.map((p) => buildMiniPollCardHtml(p, true)).join("");
+}
+
+function votePollFromMiniCard(pollId, optionId, isOwnerView) {
+  if (!pollId || !optionId || typeof socket === "undefined" || !socket || !socket.connected) return;
+  const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
+  socket.emit("vote_group_poll", { pollId, optionId, anonUserId: myUid });
+  setTimeout(() => {
+    if (isOwnerView) {
+      loadMyPollsInSettings();
+    } else if (window._activeProfileCardData?.targetUid) {
+      window._profilePollsLoadedForUid = null;
+      socket.emit("get_user_public_polls", { targetUid: window._activeProfileCardData.targetUid, anonUserId: myUid });
+    }
+  }, 260);
+}
+
+function repostPollFromSettings(pollId) {
+  if (!pollId || typeof socket === "undefined" || !socket || !socket.connected) return;
+  const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
+  socket.emit("repost_group_poll", { pollId, anonUserId: myUid });
+}
+
+function deletePendingPollFromSettings(pollId) {
+  if (!pollId || typeof socket === "undefined" || !socket || !socket.connected) return;
+  const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
+  socket.emit("delete_my_pending_poll", { pollId, anonUserId: myUid });
+}
+
+function toggleSettingsPollsAccordion() {
+  const body = document.getElementById("v2-settings-polls-acc-body");
+  const chev = document.getElementById("v2-settings-polls-acc-chev");
+  if (!body) return;
+  const opening = body.classList.contains("hidden");
+  body.classList.toggle("hidden", !opening);
+  if (chev) chev.className = opening ? "fa-solid fa-chevron-up" : "fa-solid fa-chevron-down";
+  if (opening) {
+    loadMyPollsInSettings();
+  }
+}
+
+function openMyPollsInSettings() {
+  closeUserProfileCard();
+  if (typeof openV2SettingsModal === "function") {
+    openV2SettingsModal();
+    setTimeout(() => {
+      const body = document.getElementById("v2-settings-polls-acc-body");
+      const chev = document.getElementById("v2-settings-polls-acc-chev");
+      if (body && body.classList.contains("hidden")) {
+        body.classList.remove("hidden");
+        if (chev) chev.className = "fa-solid fa-chevron-up";
+        loadMyPollsInSettings();
+      }
+      const el = document.getElementById("v2-settings-polls-card");
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 140);
+  }
+}
+
+window.toggleProfilePollsAccordion = toggleProfilePollsAccordion;
+window.toggleSettingsPollsAccordion = toggleSettingsPollsAccordion;
+window.loadMyPollsInSettings = loadMyPollsInSettings;
+window.votePollFromMiniCard = votePollFromMiniCard;
+window.repostPollFromSettings = repostPollFromSettings;
+window.deletePendingPollFromSettings = deletePendingPollFromSettings;
+window.openMyPollsInSettings = openMyPollsInSettings;
 
 function toggleFavoriteFromProfileCard() {
   const d = window._activeProfileCardData;

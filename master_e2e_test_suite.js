@@ -4005,6 +4005,26 @@ async function runMasterE2ESuite() {
       privPollSub.status === "approved" && !!(privCooldownErr.message && privCooldownErr.message.includes("30") || privCooldownErr.message.includes("min"))
     );
 
+    // 7. My Polls List, Public Profile Isolation & Repost Guards
+    const myPollsRes = await new Promise((r) => {
+      p15A.once("my_polls_list", r);
+      p15A.emit("get_my_polls", { anonUserId: p15UidA });
+    });
+    const privItem = (myPollsRes.polls || []).find((p) => p.pollId === privPollSub.pollId);
+    const pubProfileRes = await new Promise((r) => {
+      p15B.once("user_public_polls_list", r);
+      p15B.emit("get_user_public_polls", { targetUid: p15UidA, anonUserId: p15UidB });
+    });
+    const leakedPriv = (pubProfileRes.polls || []).some((p) => p.pollId === privPollSub.pollId);
+    const inFeedRepostErr = await new Promise((r) => {
+      p15A.once("group_poll_error", r);
+      p15A.emit("repost_group_poll", { anonUserId: p15UidA, pollId: privPollSub.pollId });
+    });
+    logResult(
+      "My Polls, Private Poll Profile Isolation & In-Feed Repost Guard",
+      Boolean(privItem && privItem.inCurrentFeed && !leakedPriv && inFeedRepostErr.message && inFeedRepostErr.message.includes("already visible"))
+    );
+
     p15A.disconnect();
     p15B.disconnect();
     p15C.disconnect();

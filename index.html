@@ -74,7 +74,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- v2 Modern Glassmorphic Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=491" />
+  <link rel="stylesheet" href="style.css?v=492" />
 
   <!-- Google AdSense Library (Ready for approval) -->
   <meta name="google-adsense-account" content="ca-pub-6927010746708408" />
@@ -1363,25 +1363,38 @@
     </div>
 
     <!-- User Profile Card Modal (On-Demand Zero-PII Card) -->
-    <div class="v2-modal-overlay hidden" id="v2-user-profile-modal" onclick="closeUserProfileCard(event)">
-      <div class="v2-modal-card v2-profile-card" onclick="event.stopPropagation()">
-        <div class="v2-modal-header">
-          <div class="v2-profile-card-title-wrap">
-            <span id="v2-profile-card-avatar" class="v2-profile-card-avatar">S</span>
-            <span id="v2-profile-card-crown" class="v2-profile-card-crown hidden"></span>
-            <h3 id="v2-profile-card-nick">Stranger</h3>
-            <span id="v2-profile-regular-badge" class="v2-profile-regular-badge hidden" title="Active 7+ days with clean record">
-              <i class="fa-solid fa-shield-check"></i> Regular
-            </span>
+    <!-- Fullscreen User Profile View -->
+    <div class="v2-settings-fullscreen-overlay hidden" id="v2-user-profile-modal" onclick="closeUserProfileCard(event)">
+      <div class="v2-settings-fullscreen-container v2-profile-fullscreen-container" onclick="event.stopPropagation()">
+        <header class="v2-settings-top-nav">
+          <button type="button" class="v2-settings-back-btn" onclick="closeUserProfileCard()" title="Back to Chat">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back</span>
+          </button>
+          <div class="v2-settings-nav-title">
+            <h2>Profile</h2>
           </div>
-          <button class="v2-close-btn" onclick="closeUserProfileCard()">&times;</button>
-        </div>
-        <div class="v2-modal-body v2-profile-card-body">
-          <div class="v2-profile-meta-row">
-            <span id="v2-profile-member-since" class="v2-profile-meta-pill"><i class="fa-regular fa-calendar"></i> Member</span>
-            <span id="v2-profile-crown-label" class="v2-profile-meta-pill hidden"></span>
+          <div style="width: 44px;"></div>
+        </header>
+
+        <div class="v2-settings-scroll-body v2-profile-scroll-body">
+          <div class="v2-profile-hero-card">
+            <div class="v2-profile-card-title-wrap">
+              <span id="v2-profile-card-avatar" class="v2-profile-card-avatar">S</span>
+              <span id="v2-profile-card-crown" class="v2-profile-card-crown hidden"></span>
+              <h3 id="v2-profile-card-nick">Stranger</h3>
+              <span id="v2-profile-regular-badge" class="v2-profile-regular-badge hidden" title="Active 7+ days with clean record">
+                <i class="fa-solid fa-shield-check"></i> Regular
+              </span>
+            </div>
+            <div class="v2-profile-meta-row" style="margin-top: 10px; margin-bottom: 0;">
+              <span id="v2-profile-member-since" class="v2-profile-meta-pill"><i class="fa-regular fa-calendar"></i> Member</span>
+              <span id="v2-profile-crown-label" class="v2-profile-meta-pill hidden"></span>
+            </div>
           </div>
+
           <div id="v2-profile-stats-row" class="v2-profile-stats-grid hidden"></div>
+
           <div class="v2-crown-ladder-box" id="v2-profile-crown-ladder-box">
             <div class="v2-crown-ladder-head">
               <span class="v2-crown-ladder-title">Crown Level</span>
@@ -1392,6 +1405,7 @@
             <div id="v2-profile-crown-ladder" class="v2-crown-ladder-track"></div>
             <div id="v2-profile-crown-progress" class="v2-profile-crown-progress hidden"></div>
           </div>
+
           <div id="v2-profile-mood-section" class="v2-profile-section hidden">
             <div class="v2-profile-section-lbl">Current Mood</div>
             <div id="v2-profile-mood-pill" class="v2-profile-mood-display"></div>
@@ -1407,23 +1421,40 @@
           <div id="v2-profile-empty-state" class="v2-profile-empty-state hidden">
             <i class="fa-regular fa-sparkles"></i> This user hasn't set their mood or interests yet.
           </div>
-          <div id="v2-profile-self-actions" class="v2-profile-self-actions hidden">
-            <button type="button" class="v2-btn-save-nick" style="width: 100%;" onclick="openMyProfileEditor()">
-              <i class="fa-solid fa-sliders"></i> Edit My Mood &amp; Interests
+
+          <!-- Polls Created Accordion (Collapsed by Default, Latest First) -->
+          <div id="v2-profile-polls-accordion" class="v2-profile-polls-accordion hidden">
+            <button type="button" id="v2-profile-polls-acc-btn" class="v2-profile-polls-acc-head" onclick="toggleProfilePollsAccordion()">
+              <span><i class="fa-solid fa-square-poll-vertical" style="color:#a78bfa; margin-right:6px;"></i> Polls Created (<span id="v2-profile-polls-count">0</span>)</span>
+              <i id="v2-profile-polls-acc-chev" class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div id="v2-profile-polls-acc-body" class="v2-profile-polls-acc-body hidden">
+              <div id="v2-profile-polls-list" class="v2-profile-polls-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="v2-profile-sticky-footer">
+          <div id="v2-profile-self-actions" class="v2-profile-self-actions hidden" style="display:flex; gap:8px;">
+            <button type="button" class="v2-btn-save-nick" style="flex:1;" onclick="openMyProfileEditor()">
+              <i class="fa-solid fa-sliders"></i> Edit Profile
+            </button>
+            <button type="button" class="v2-profile-action-btn v2-profile-btn-wave" style="flex:1;" onclick="openMyPollsInSettings()">
+              <i class="fa-solid fa-square-poll-vertical"></i> My Polls
             </button>
           </div>
           <div id="v2-profile-peer-actions" class="v2-profile-peer-actions hidden">
-            <button type="button" id="v2-profile-fav-btn" class="v2-profile-action-btn" onclick="toggleFavoriteFromProfileCard()">
+            <button type="button" id="v2-profile-fav-btn" class="v2-profile-action-btn v2-profile-btn-fav" onclick="toggleFavoriteFromProfileCard()">
               ⭐ Favorite
             </button>
-            <button type="button" class="v2-profile-action-btn" onclick="waveHiFromProfileCard()">
-              👋 Wave Hi
-            </button>
-            <button type="button" class="v2-profile-action-btn" onclick="challengeLudoFromProfileCard()">
+            <button type="button" class="v2-profile-action-btn v2-profile-btn-ludo" onclick="challengeLudoFromProfileCard()">
               🎲 Ludo
             </button>
+            <button type="button" class="v2-profile-action-btn v2-profile-btn-wave" onclick="waveHiFromProfileCard()">
+              👋 Wave Hi
+            </button>
           </div>
-        </div>
+        </footer>
       </div>
     </div>
 
@@ -1612,6 +1643,27 @@
               <div class="v2-favorites-empty-text">No favorites added yet. Tap ☆ next to any name in chat!</div>
             </div>
             <div class="v2-favorites-loss-warning"><i class="fa-solid fa-circle-exclamation"></i> Disabling notifications or uninstalling the app will permanently clear your saved favorites.</div>
+          </div>
+
+          <!-- Card 2B: My Polls & Results (Collapsible Accordion) -->
+          <div class="v2-settings-group" id="v2-settings-polls-card" style="padding: 0; overflow: hidden;">
+            <button type="button" class="v2-profile-polls-acc-head" onclick="toggleSettingsPollsAccordion()" style="padding: 15px 18px;">
+              <span style="display:flex; align-items:center; gap:8px; font-size:0.92rem;">
+                <i class="fa-solid fa-square-poll-vertical text-purple-400"></i> My Polls &amp; Results
+              </span>
+              <i id="v2-settings-polls-acc-chev" class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div id="v2-settings-polls-acc-body" class="v2-profile-polls-acc-body hidden" style="padding: 0 16px 16px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px;">
+                <p class="v2-settings-desc" style="margin:0;">Track votes on your polls &amp; repost approved polls:</p>
+                <button type="button" class="v2-summary-pencil-btn" onclick="loadMyPollsInSettings()" title="Refresh My Polls" style="width:28px; height:28px; flex-shrink:0;">
+                  <i class="fa-solid fa-rotate-right"></i>
+                </button>
+              </div>
+              <div id="v2-settings-my-polls-list" class="v2-profile-polls-list">
+                <div class="v2-favorites-empty-text">Tap to load your polls...</div>
+              </div>
+            </div>
           </div>
 
           <!-- Card 2: Call Voice -->
@@ -2046,9 +2098,9 @@
     <script src="ad_mediation_config.js?v=351" defer></script>
     <script src="socket.io.min.js?v=301"></script>
     <script src="bad_words_config.js?v=386" defer></script>
-    <script src="ludo_game.js?v=491" defer></script>
-    <script src="app.js?v=491" defer></script>
-    <script src="gangs_ui.js?v=491" defer></script>
+    <script src="ludo_game.js?v=492" defer></script>
+    <script src="app.js?v=492" defer></script>
+    <script src="gangs_ui.js?v=492" defer></script>
 </body>
 
 </html>
