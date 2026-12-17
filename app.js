@@ -534,7 +534,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v496";
+const APP_CLIENT_VERSION = "v497";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -7381,6 +7381,28 @@ function joinGroupChatOnConnect() {
     }
   }
   socket.emit("join_group_chat", payload);
+
+  // Watchdog retry if #v2-lounge-skeleton remains stuck after reload / PWA SW switch
+  if (window._loungeSkeletonWatchdog) clearTimeout(window._loungeSkeletonWatchdog);
+  window._loungeSkeletonRetryCount = window._loungeSkeletonRetryCount || 0;
+  window._loungeSkeletonWatchdog = setTimeout(() => {
+    const skel = document.getElementById("v2-lounge-skeleton");
+    if (
+      skel &&
+      is18Confirmed &&
+      !inCall &&
+      !window.isJoiningPrivateInvite &&
+      window._loungeSkeletonRetryCount < 3
+    ) {
+      window._loungeSkeletonRetryCount++;
+      console.warn(`🔄 [Group Chat Watchdog] Skeleton still visible after 3.5s, retrying join (${window._loungeSkeletonRetryCount}/3)...`);
+      lastGroupJoinEmitTime = 0;
+      if (socket && !socket.connected) {
+        try { socket.connect(); } catch (e) {}
+      }
+      joinGroupChatOnConnect();
+    }
+  }, 3500);
 }
 
 function handlePendingGroupChatJoin() {

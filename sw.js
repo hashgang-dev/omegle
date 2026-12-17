@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hashgang-v496';
+const CACHE_NAME = 'hashgang-v497';
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -16,10 +16,6 @@ const ASSETS_TO_CACHE = [
   '/socket.io.min.js',
   '/ads.js',
   '/ad_mediation_config.js',
-  '/website.html',
-  '/press.html',
-  '/terms-of-service.html',
-  '/privacy-policy.html',
   '/favicon.ico',
   '/favicon-16x16.png',
   '/favicon-32x32.png',
@@ -35,49 +31,7 @@ const ASSETS_TO_CACHE = [
   '/logo-sm.webp',
   '/og-image.webp',
   '/logo.png',
-  '/qr-code.png',
-  '/manifest.json',
-  '/sitemap.xml',
-  '/robots.txt',
-  '/blog/index.html',
-  '/blog/top-omegle-alternatives.html',
-  '/blog/free-video-chat-no-login.html',
-  '/blog/ometv-vs-hashgang-chat.html',
-  '/blog/how-to-favorite-strangers-and-get-online-alerts.html',
-  '/blog/mobile-pwa-stranger-video-chat.html',
-  '/blog/p2p-webrtc-video-chat-explained.html',
-  '/blog/safe-anonymous-video-chat-guide.html',
-  '/blog/end-to-end-encryption-anonymous-chat.html',
-  '/blog/global-stranger-chat-tips.html',
-  '/blog/faq-frequently-asked-questions.html',
-  '/blog/best-stranger-chat-apps-for-college-students.html',
-  '/blog/how-to-fix-camera-permission-issues.html',
-  '/blog/language-exchange-video-chat.html',
-  '/blog/is-stranger-video-chat-safe-for-women.html',
-  '/blog/how-p2p-reduces-server-lag-and-buffering.html',
-  '/blog/camsurf-vs-hashgang-chat.html',
-  '/blog/emerald-chat-vs-hashgang-chat.html',
-  '/blog/chatroulette-vs-hashgang-chat.html',
-  '/blog/how-anti-screen-recording-trace-watermark-works.html',
-  '/blog/why-free-unlimited-video-chat-beats-coin-paywalls.html',
-  '/blog/zero-wait-instant-video-chat-matchmaking.html',
-  '/blog/free-online-voice-changer-stranger-chat-no-download.html',
-  '/blog/how-to-install-stranger-chat-pwa-android-ios.html',
-  '/blog/anonymous-random-voice-chat-no-login.html',
-  '/blog/anonymous-text-chat-strangers-no-registration.html',
-  '/blog/3-way-text-voice-video-stranger-chat-guide.html',
-  '/blog/direct-personal-invite-stranger-chat.html',
-  '/blog/how-session-trace-codes-and-it-rules-compliance-protect-users.html',
-  '/blog/why-hashgang-chat-is-legally-compliant-and-safe-omegle-alternative.html',
-  '/blog/how-to-share-photos-and-videos-in-anonymous-stranger-chat.html',
-  '/blog/monkey-app-vs-hashgang-chat.html',
-  '/blog/coomeet-vs-hashgang-chat-review.html',
-  '/blog/how-to-practice-spoken-english-with-strangers-free.html',
-  '/blog/do-you-need-vpn-for-stranger-video-chat.html',
-  '/blog/bored-at-night-fun-ways-to-talk-to-strangers-online.html',
-  '/blog/stranger-chat-mini-games-play-with-strangers.html',
-  '/blog/multiplayer-ludo-board-game-stranger-chat-guide.html',
-  '/blog/public-group-lounge-consensual-stranger-chat.html'
+  '/manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
@@ -141,19 +95,18 @@ self.addEventListener('fetch', (event) => {
       })
     );
   } else {
-    // Network-First for HTML, JS, CSS, and API requests to ensure fresh deployments
+    // Network-First with 4s timeout fallback to cache so PWA reloads never hang
     event.respondWith(
-      fetch(event.request)
-        .then((networkResponse) => {
+      Promise.race([
+        fetch(event.request).then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const responseClone = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
           }
           return networkResponse;
-        })
-        .catch(() => {
-          return caches.match(event.request);
-        })
+        }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('sw_net_timeout')), 4000))
+      ]).catch(() => caches.match(event.request).then((cached) => cached || fetch(event.request)))
     );
   }
 });
