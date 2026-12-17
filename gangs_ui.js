@@ -151,9 +151,13 @@ function updateGangNudgeBarUI() {
   const bar = document.getElementById("v2-gang-status-nudge");
   const timerEl = document.getElementById("v2-gang-nudge-timer");
   if (!bar) return;
+  const invitePill = bar.querySelector(".v2-gang-nudge-pill");
+  const shareBtn = bar.querySelector(".v2-gang-nudge-share-btn");
   const meta = window.currentGangMeta;
   if (meta && meta.isCustomGang && meta.gangCode && !meta.isOfficialRegionalGang) {
     bar.classList.remove("hidden");
+    if (invitePill) invitePill.classList.remove("hidden");
+    if (shareBtn) shareBtn.classList.remove("hidden");
     if (timerEl) {
       const exp = formatGangExpiryMeta(meta.expiresAt);
       timerEl.textContent = `⏳ ${exp.text} • ${window.t ? window.t("gangs.only_invited", "Only invited friends can join") : "Only invited friends can join"}`;
@@ -161,6 +165,8 @@ function updateGangNudgeBarUI() {
     }
   } else if (meta && meta.isOfficialRegionalGang && meta.autoJoinedRegional) {
     bar.classList.remove("hidden");
+    if (invitePill) invitePill.classList.add("hidden");
+    if (shareBtn) shareBtn.classList.add("hidden");
     if (timerEl) {
       const joinedLbl = window.t ? window.t("gangs.auto_joined_pill", "📍 Joined {{name}}", { name: meta.gangName || meta.gangCode }) : `📍 Joined ${meta.gangName || meta.gangCode}`;
       const switchLbl = window.t ? window.t("gangs.switch_global_btn", "Switch to Global") : "Switch to Global";
