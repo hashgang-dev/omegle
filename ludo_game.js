@@ -372,7 +372,7 @@
       ctx.font = "bold 11px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("⭐ YOU", centerX, centerY);
+      ctx.fillText("⭐ " + (window.t ? window.t("ludo.you_chip", "YOU") : "YOU"), centerX, centerY);
       ctx.restore();
     }
 
@@ -590,7 +590,7 @@
     ludoPromptTimeout = setTimeout(() => {
       announceEl.style.borderColor = "";
       if (currentGame && currentGame.isMyTurn && currentGame.dice === null) {
-        announceEl.innerHTML = `<span class="val-turn">🎲 Your Turn! Roll the dice.</span>`;
+        announceEl.innerHTML = `<span class="val-turn">🎲 ${window.t ? window.t("ludo.your_turn_roll", "Your Turn! Roll the dice.") : "Your Turn! Roll the dice."}</span>`;
       } else {
         announceEl.classList.add("hidden");
       }
@@ -795,8 +795,8 @@
       <div class="v2-ludo-lock-card">
         <span class="lock-icon">🔒</span>
         <div class="lock-text">
-          <strong>Need 6 to Unlock!</strong>
-          <small>Roll a 6 to bring token out ⚅</small>
+          <strong>${window.t ? window.t("ludo.need_six", "Need 6 to Unlock!") : "Need 6 to Unlock!"}</strong>
+          <small>${window.t ? window.t("ludo.roll_six_sub", "Roll a 6 to bring token out ⚅") : "Roll a 6 to bring token out ⚅"}</small>
         </div>
       </div>
     `;
@@ -984,7 +984,7 @@
     localAudioStream.getAudioTracks().forEach(t => { t.enabled = !isMicMuted; });
     updateMicButtonUI();
     if (typeof v2ShowToast === "function") {
-      v2ShowToast(isMicMuted ? "🔇 Microphone Muted" : "🎙️ Microphone Unmuted");
+      v2ShowToast(isMicMuted ? (window.t ? window.t("ludo.mic_muted", "🔇 Microphone Muted") : "🔇 Microphone Muted") : (window.t ? window.t("ludo.mic_unmuted", "🎙️ Microphone Unmuted") : "🎙️ Microphone Unmuted"));
     }
   };
 
@@ -1055,10 +1055,10 @@
     if (dock) {
       dock.classList.remove("hidden");
       const dockTitle = dock.querySelector(".v2-dock-title");
-      if (dockTitle) dockTitle.textContent = "Ludo Game";
+      if (dockTitle) dockTitle.textContent = window.t ? window.t("ludo.game_title", "Ludo Game") : "Ludo Game";
     }
     if (typeof v2ShowToast === "function") {
-      v2ShowToast("💬 In Group Lounge. Voice audio is LIVE! Tap floating dice anytime to return to Ludo.", 4000);
+      v2ShowToast(window.t ? window.t("ludo.minimized_toast", "💬 In Group Lounge. Voice audio is LIVE! Tap floating dice anytime to return to Ludo.") : "💬 In Group Lounge. Voice audio is LIVE! Tap floating dice anytime to return to Ludo.", 4000);
     }
   };
 
@@ -1077,7 +1077,7 @@
   };
 
   window.confirmLeaveLudoGame = function () {
-    if (confirm("Are you sure you want to leave the Ludo game?")) {
+    if (confirm(window.t ? window.t("ludo.confirm_leave", "Are you sure you want to leave the Ludo game?") : "Are you sure you want to leave the Ludo game?")) {
       if (window.socket && window.socket.connected) {
         window.socket.emit("ludo_leave_game");
       }
@@ -1173,7 +1173,7 @@
 
       playLudoChime("win");
       if (typeof v2ShowToast === "function") {
-        v2ShowToast(`🎲 Ludo Started! You are ${currentGame.myColor.toUpperCase()}`, 3500);
+        v2ShowToast(window.t ? window.t("ludo.started_toast", "🎲 Ludo Started! You are {{color}}", { color: currentGame.myColor.toUpperCase() }) : `🎲 Ludo Started! You are ${currentGame.myColor.toUpperCase()}`, 3500);
       }
     });
 
@@ -1192,23 +1192,23 @@
         announceEl.classList.remove("hidden");
         if (data.extraTurn) {
           if (currentGame.isMyTurn) {
-            announceEl.innerHTML = `<span class="val-turn">🎁</span> <strong>BONUS ROLL! Roll Again! 🎲</strong>`;
+            announceEl.innerHTML = `<span class="val-turn">🎁</span> <strong>${window.t ? window.t("ludo.bonus_roll_again", "BONUS ROLL! Roll Again! 🎲") : "BONUS ROLL! Roll Again! 🎲"}</strong>`;
             playLudoChime("hop");
             if (typeof v2ShowToast === "function") {
-              v2ShowToast("🎁 Bonus Roll! Roll the dice again!", 2500);
+              v2ShowToast(window.t ? window.t("ludo.bonus_roll_toast", "🎁 Bonus Roll! Roll the dice again!") : "🎁 Bonus Roll! Roll the dice again!", 2500);
             }
           } else {
             const activeP = currentGame.players.find(p => p.color === data.activeColor);
             const pName = activeP ? activeP.nickname : data.activeColor.toUpperCase();
-            announceEl.innerHTML = `<span class="val-turn">🎁</span> <strong>${escapeHtml(pName)} got a BONUS ROLL! 🎲</strong>`;
+            announceEl.innerHTML = `<span class="val-turn">🎁</span> <strong>${window.t ? window.t("ludo.peer_bonus_roll", "{{name}} got a BONUS ROLL! 🎲", { name: escapeHtml(pName) }) : `${escapeHtml(pName)} got a BONUS ROLL! 🎲`}</strong>`;
           }
         } else {
           if (currentGame.isMyTurn) {
-            announceEl.innerHTML = `<span class="val-turn">🟢</span> <strong>Your Turn! Roll Dice (60s).</strong>`;
+            announceEl.innerHTML = `<span class="val-turn">🟢</span> <strong>${window.t ? window.t("ludo.your_turn_60s", "Your Turn! Roll Dice (60s).") : "Your Turn! Roll Dice (60s)."}</strong>`;
           } else {
             const activeP = currentGame.players.find(p => p.color === data.activeColor);
             const pName = activeP ? activeP.nickname : data.activeColor.toUpperCase();
-            announceEl.innerHTML = `<span class="val-turn">⏳</span> <strong>${escapeHtml(pName)}'s turn to roll...</strong>`;
+            announceEl.innerHTML = `<span class="val-turn">⏳</span> <strong>${window.t ? window.t("ludo.peer_turn_roll", "{{name}}'s turn to roll...", { name: escapeHtml(pName) }) : `${escapeHtml(pName)}'s turn to roll...`}</strong>`;
           }
         }
       }
@@ -1220,14 +1220,19 @@
         if (dock && !dock.classList.contains("hidden")) {
           dock.classList.add("your-turn");
           const dockStatus = document.getElementById("v2-dock-status");
-          if (dockStatus) dockStatus.textContent = data.extraTurn ? "BONUS ROLL! 🎁" : "YOUR TURN! 🎲";
+          if (dockStatus) dockStatus.textContent = data.extraTurn ? (window.t ? window.t("ludo.bonus_roll", "BONUS ROLL! 🎁") : "BONUS ROLL! 🎁") : (window.t ? window.t("ludo.your_turn_short", "YOUR TURN! 🎲") : "YOUR TURN! 🎲");
         }
       } else {
         const dock = document.getElementById("v2-ludo-floating-dock");
         if (dock) {
           dock.classList.remove("your-turn");
           const dockStatus = document.getElementById("v2-dock-status");
-          if (dockStatus) dockStatus.textContent = data.extraTurn ? `${data.activeColor.toUpperCase()} bonus roll! 🎁` : `${data.activeColor.toUpperCase()}'s turn`;
+          if (dockStatus) {
+            const cLbl = window.t ? window.t("ludo.color_" + String(data.activeColor || "").toLowerCase(), String(data.activeColor || "").toUpperCase()) : String(data.activeColor || "").toUpperCase();
+            dockStatus.textContent = data.extraTurn
+              ? (window.t ? window.t("ludo.color_bonus_roll", "{{color}} bonus roll! 🎁", { color: cLbl }) : `${cLbl} bonus roll! 🎁`)
+              : (window.t ? window.t("ludo.color_turn", "{{color}}'s turn", { color: cLbl }) : `${cLbl}'s turn`);
+          }
         }
       }
     });
@@ -1252,9 +1257,9 @@
           if (announceEl) {
             announceEl.classList.remove("hidden");
             if (currentGame.movableTokens.length === 0) {
-              announceEl.innerHTML = `<span class="val-dice">🎲 ${data.dice}</span> <strong>Rolled ${data.dice}!</strong> Need 6 to unlock 🔒`;
+              announceEl.innerHTML = `<span class="val-dice">🎲 ${data.dice}</span> ${window.t ? window.t("ludo.need_six", "<strong>Rolled {{n}}!</strong> Need 6 to unlock 🔒", { n: data.dice }) : `<strong>Rolled ${data.dice}!</strong> Need 6 to unlock 🔒`}`;
             } else if (currentGame.movableTokens.length === 1) {
-              announceEl.innerHTML = `<span class="val-dice">🎲 ${data.dice}</span> <strong>Rolled ${data.dice}!</strong> Moving token... ⚡`;
+              announceEl.innerHTML = `<span class="val-dice">🎲 ${data.dice}</span> ${window.t ? window.t("ludo.moving_token", "<strong>Rolled {{n}}!</strong> Moving token... ⚡", { n: data.dice }) : `<strong>Rolled ${data.dice}!</strong> Moving token... ⚡`}`;
               // Single token moves automatically
               setTimeout(() => {
                 if (currentGame && currentGame.isMyTurn && currentGame.dice !== null && !currentGame.isMovingToken) {
@@ -1268,7 +1273,7 @@
                 }
               }, 400);
             } else {
-              announceEl.innerHTML = `<span class="val-dice">🎲 ${data.dice}</span> <strong>Rolled ${data.dice}!</strong> Tap highlighted token to move ✨`;
+              announceEl.innerHTML = `<span class="val-dice">🎲 ${data.dice}</span> ${window.t ? window.t("ludo.tap_token", "<strong>Rolled {{n}}!</strong> Tap highlighted token to move ✨", { n: data.dice }) : `<strong>Rolled ${data.dice}!</strong> Tap highlighted token to move ✨`}`;
             }
           }
           // Only show Need a 6 warning NOW (never during rolling!)
@@ -1278,7 +1283,7 @@
         } else {
           if (announceEl) {
             announceEl.classList.remove("hidden");
-            announceEl.innerHTML = `<span class="val-dice">🎲 ${data.dice}</span> <strong>${escapeHtml(rollerName)} rolled ${data.dice}!</strong>`;
+            announceEl.innerHTML = `<span class="val-dice">🎲 ${data.dice}</span> <strong>${window.t ? window.t("ludo.peer_rolled", "{{name}} rolled {{n}}!", { name: escapeHtml(rollerName), n: data.dice }) : `${escapeHtml(rollerName)} rolled ${data.dice}!`}</strong>`;
           }
         }
       });
@@ -1289,7 +1294,7 @@
       const announceEl = document.getElementById("v2-ludo-dice-announce");
       if (announceEl) {
         announceEl.classList.remove("hidden");
-        announceEl.innerHTML = `<span class="val-strike">⚠️</span> <strong>${escapeHtml(data.nickname || data.color)} missed turn! (Strike ${data.missedTurns}/${data.maxMisses})</strong>`;
+        announceEl.innerHTML = `<span class="val-strike">⚠️</span> <strong>${window.t ? window.t("ludo.missed_turn", "{{name}} missed turn! (Strike {{s}}/{{m}})", { name: escapeHtml(data.nickname || data.color), s: data.missedTurns, m: data.maxMisses }) : `${escapeHtml(data.nickname || data.color)} missed turn! (Strike ${data.missedTurns}/${data.maxMisses})`}</strong>`;
       }
     });
 
@@ -1327,12 +1332,12 @@
       const winnerSub = document.getElementById("v2-ludo-winner-subtitle");
 
       if (winnerTitle) {
-        winnerTitle.textContent = (data.winner === currentGame.myColor) ? "You Won!" : `${data.winnerName} Won!`;
+        winnerTitle.textContent = (data.winner === currentGame.myColor) ? (window.t ? window.t("ludo.you_won", "You Won!") : "You Won!") : (window.t ? window.t("ludo.player_won", "{{name}} Won!", { name: data.winnerName }) : `${data.winnerName} Won!`);
       }
       if (winnerSub) {
         winnerSub.textContent = data.reason === "forfeit"
-          ? `${data.leaverName || "Opponent"} left the game. Victory by forfeit!`
-          : `Match completed! Fantastic battle!`;
+          ? (window.t ? window.t("ludo.forfeit_sub", "{{name}} left the game. Victory by forfeit!", { name: data.leaverName || "Opponent" }) : `${data.leaverName || "Opponent"} left the game. Victory by forfeit!`)
+          : (window.t ? window.t("ludo.completed_sub", "Match completed! Fantastic battle!") : "Match completed! Fantastic battle!");
       }
       if (victoryOverlay) victoryOverlay.classList.remove("hidden");
 
@@ -1351,7 +1356,7 @@
       if (p) p.isSilent = true;
       updatePlayerCardsUI();
       if (typeof v2ShowToast === "function") {
-        v2ShowToast(`🔇 ${data.nickname} (${data.color.toUpperCase()}) left. Tokens set to silent.`);
+        v2ShowToast(window.t ? window.t("ludo.peer_left_silent", "🔇 {{name}} ({{color}}) left. Tokens set to silent.", { name: data.nickname, color: data.color.toUpperCase() }) : `🔇 ${data.nickname} (${data.color.toUpperCase()}) left. Tokens set to silent.`);
       }
     });
 
@@ -1377,11 +1382,11 @@
         card.style.display = "flex";
         const isMe = (col === currentGame.myColor);
         if (nameEl) {
-          nameEl.innerHTML = `${escapeHtml(player.nickname || col)}${isMe ? ' <span class="v2-you-badge-chip">YOU</span>' : ''}`;
+          nameEl.innerHTML = `${escapeHtml(player.nickname || col)}${isMe ? (' <span class="v2-you-badge-chip">' + (window.t ? window.t("ludo.you_chip", "YOU") : "YOU") + '</span>') : ''}`;
         }
         if (scoreEl) {
           const homeCount = player.tokens.filter(pos => pos === 56).length;
-          scoreEl.textContent = player.isSilent ? "Silent" : `${homeCount}/4 Home`;
+          scoreEl.textContent = player.isSilent ? (window.t ? window.t("ludo.silent", "Silent") : "Silent") : (window.t ? window.t("ludo.home_n", "{{n}}/4 Home", { n: homeCount }) : `${homeCount}/4 Home`);
         }
         if (player.isSilent) {
           card.classList.add("silent");
@@ -1401,9 +1406,10 @@
 
     if (turnText) {
       if (currentGame.isMyTurn) {
-        turnText.innerHTML = `<span style="color: #FBBF24; font-weight: 700;">🟢 YOUR TURN!</span>`;
+        turnText.innerHTML = `<span style="color: #FBBF24; font-weight: 700;">🟢 ${window.t ? window.t("ludo.your_turn_short", "YOUR TURN!") : "YOUR TURN!"}</span>`;
       } else {
-        turnText.innerHTML = `<span style="color: #94A3B8;">${activeColor.toUpperCase()}'s turn</span>`;
+        const colorLbl = window.t ? window.t("ludo.color_" + activeColor, activeColor.toUpperCase()) : activeColor.toUpperCase();
+        turnText.innerHTML = `<span style="color: #94A3B8;">${window.t ? window.t("ludo.color_turn", "{{color}}'s turn", { color: colorLbl }) : `${activeColor.toUpperCase()}'s turn`}</span>`;
       }
     }
 
@@ -1449,7 +1455,7 @@
     if (window.socket && window.socket.connected) {
       window.socket.emit("post_ludo_invite", { mode: "4p" });
     } else {
-      if (typeof v2ShowToast === "function") v2ShowToast("⚠️ Connecting to chat server...");
+      if (typeof v2ShowToast === "function") v2ShowToast(window.t ? window.t("ludo.connecting_server", "⚠️ Connecting to chat server...") : "⚠️ Connecting to chat server...");
     }
   };
 

@@ -4069,6 +4069,132 @@ async function runMasterE2ESuite() {
     logResult("Phase 15 Community Polls Suite Execution", false, err.message);
   }
 
+  // =========================================================================
+  // 📌 PHASE 16: 20-Language Localization, Schema Parity & Arabic RTL UI
+  // =========================================================================
+  console.log("\n───────────────────────────────────────────────────────────────────────");
+  console.log("📌 PHASE 16: 20-Language Localization, Schema Parity & Arabic RTL UI");
+  console.log("───────────────────────────────────────────────────────────────────────");
+
+  try {
+    const fs = require("fs");
+    const path = require("path");
+    const localesDir = path.join(__dirname, "locales");
+    const localeFiles = fs.readdirSync(localesDir).filter((f) => f.endsWith(".json")).sort();
+    const zh = JSON.parse(fs.readFileSync(path.join(localesDir, "zh.json"), "utf8"));
+    const zhKeys = Object.keys(zh).filter((k) => k !== "__exact");
+    const zhExKeys = Object.keys(zh.__exact || {});
+    const phRe = /\{\{[a-zA-Z0-9_]+\}\}/g;
+    const cjkRe = /[\u4e00-\u9fff]/;
+    const entRe = /&(?:amp|lt|gt|quot|apos|nbsp|#\d+|#x[0-9a-fA-F]+);/;
+
+    let schemaOk = localeFiles.length === 30;
+    let phOk = true;
+    let leakOk = true;
+    for (const fn of localeFiles) {
+      const lang = fn.replace(/\.json$/, "");
+      const raw = fs.readFileSync(path.join(localesDir, fn), "utf8");
+      const data = JSON.parse(raw);
+      const keys = Object.keys(data).filter((k) => k !== "__exact");
+      const exKeys = Object.keys(data.__exact || {});
+      if (keys.length !== zhKeys.length || exKeys.length !== zhExKeys.length) schemaOk = false;
+      if (JSON.stringify(keys) !== JSON.stringify(zhKeys) || JSON.stringify(exKeys) !== JSON.stringify(zhExKeys)) schemaOk = false;
+      if (entRe.test(raw) || /\$\{[^}]+\}/.test(raw)) leakOk = false;
+      for (const k of zhKeys) {
+        const a = (String(data[k]).match(phRe) || []).sort().join(",");
+        const b = (String(zh[k]).match(phRe) || []).sort().join(",");
+        if (a !== b) phOk = false;
+        if (lang !== "zh" && lang !== "ja" && cjkRe.test(String(data[k]))) leakOk = false;
+      }
+      if (lang !== "zh" && lang !== "ja") {
+        for (const ek of zhExKeys) {
+          if (cjkRe.test(String(data.__exact[ek]))) leakOk = false;
+        }
+      }
+    }
+    logResult("All 30 Locale JSONs Match Canonical Schema, Placeholders & Zero Entity/CJK Leaks", schemaOk && phOk && leakOk, `files=${localeFiles.length}`);
+
+    // Playwright Arabic RTL & Chinese Localization Verification
+    const browserP16 = await chromium.launch({ headless: true });
+    try {
+      // 1. Arabic RTL (Mobile 390x844)
+      const arCtx = await browserP16.newContext({ viewport: { width: 390, height: 844 }, locale: "ar" });
+      await arCtx.addInitScript(() => { localStorage.setItem("hashgang_app_lang", "ar"); });
+      const arPage = await arCtx.newPage();
+      const arErrs = [];
+      arPage.on("pageerror", (e) => arErrs.push(e.message));
+      await arPage.goto("http://127.0.0.1:8000/index.html", { waitUntil: "domcontentloaded" });
+      await arPage.waitForTimeout(1200);
+      await arPage.locator("#v2-btn-age-confirm").click({ force: true }).catch(() => {});
+      await arPage.waitForTimeout(1000);
+      const arAudit = await arPage.evaluate(() => {
+        const dir = document.documentElement.getAttribute("dir");
+        const lang = document.documentElement.getAttribute("lang");
+        const overflowX = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+        const bodyText = document.body.innerText || "";
+        const entityLeaks = (bodyText.match(/&(?:amp|lt|gt|quot|apos);/g) || []).length;
+        const sendBtnSvg = document.querySelector("#v2-btn-group-send svg, .v2-group-send-btn svg");
+        const sendFlipped = sendBtnSvg ? getComputedStyle(sendBtnSvg).transform !== "none" : true;
+        return { dir, lang, overflowX, entityLeaks, sendFlipped };
+      });
+      await arCtx.close();
+      logResult(
+        "Arabic RTL Mobile UI (dir=rtl, No Overflow, Zero Entity Leaks, Flipped Send Icon)",
+        arAudit.dir === "rtl" && arAudit.lang === "ar" && !arAudit.overflowX && arAudit.entityLeaks === 0 && arAudit.sendFlipped && arErrs.length === 0,
+        JSON.stringify(arAudit)
+      );
+
+      // 2. Chinese (zh) Localization & translateUiText Check
+      const zhCtx = await browserP16.newContext({ viewport: { width: 1280, height: 800 }, locale: "zh-CN" });
+      await zhCtx.addInitScript(() => { localStorage.setItem("hashgang_app_lang", "zh"); });
+      const zhPage = await zhCtx.newPage();
+      await zhPage.goto("http://127.0.0.1:8000/index.html", { waitUntil: "domcontentloaded" });
+      await zhPage.waitForTimeout(1200);
+      await zhPage.locator("#v2-btn-age-confirm").click({ force: true }).catch(() => {});
+      await zhPage.waitForTimeout(1000);
+      const zhAudit = await zhPage.evaluate(() => {
+        const dir = document.documentElement.getAttribute("dir");
+        const lang = document.documentElement.getAttribute("lang");
+        const sendBtnTitle = document.getElementById("v2-btn-group-send")?.getAttribute("title") || "";
+        const translatedExact = typeof window.translateUiText === "function" ? window.translateUiText("Poll deleted.") : "";
+        const maskedEs = typeof window.maskExplicitKeywords === "function" ? window.maskExplicitKeywords("Hola amigo porno") : "";
+        const maskedZh = typeof window.maskExplicitKeywords === "function" ? window.maskExplicitKeywords("你好 色情 朋友") : "";
+        const maskedSafe = typeof window.maskExplicitKeywords === "function" ? window.maskExplicitKeywords("Dame uno por favor") : "";
+        return { dir, lang, sendBtnTitle, translatedExact, maskedEs, maskedZh, maskedSafe };
+      });
+      await zhCtx.close();
+      logResult(
+        "Chinese (zh) UI, translateUiText & Multilingual Explicit Masking",
+        zhAudit.dir === "ltr" && zhAudit.lang === "zh" && /发送/.test(zhAudit.sendBtnTitle) && zhAudit.translatedExact === "投票已删除。" && zhAudit.maskedEs.includes("*****") && zhAudit.maskedZh.includes("**") && zhAudit.maskedSafe === "Dame uno por favor",
+        JSON.stringify(zhAudit)
+      );
+    } finally {
+      await browserP16.close();
+    }
+
+    // 3. Backend getGangManifest Null-Gang Local-Origin Regression Check
+    const manifestRes = await fetch("http://localhost:5000/api/v1/strangerchat/gang-manifest/NONEXISTENT99?origin=http://localhost:8000");
+    const manifestJson = await manifestRes.json();
+    logResult(
+      "Backend getGangManifest Null-Gang Local-Origin Fallback (HTTP 200)",
+      manifestRes.status === 200 && manifestJson.name === "HashGANG Chat" && Array.isArray(manifestJson.icons) && manifestJson.icons.length > 0
+    );
+
+    // 4. Expanded 33 Official Regional #GANGs (e.g. VIETNAMESE) & Alphabetical 34-Lang Profile Picker Search
+    const vnSock = io(SOCKET_URL, { auth: { anonUserId: `hg_usr_vn_${Date.now()}` }, transports: ["websocket"] });
+    const vnJoined = await new Promise((resolve) => {
+      vnSock.on("group_joined", resolve);
+      vnSock.emit("join_group_chat", { nickname: "Minh_VN", anonUserId: `hg_usr_vn_${Date.now()}`, gangCode: "VIETNAMESE" });
+    });
+    vnSock.disconnect();
+    logResult(
+      "Expanded Official Regional #GANGs Join (VIETNAMESE -> Tiếng Việt)",
+      vnJoined && vnJoined.isOfficialRegionalGang && vnJoined.gangCode === "VIETNAMESE" && vnJoined.gangName === "Tiếng Việt"
+    );
+  } catch (err) {
+    logResult("Phase 16 Localization & RTL Suite Execution", false, err.message);
+  }
+
   console.log("\n=======================================================================");
   console.log(`📊 MASTER TEST SUITE SUMMARY: ${totalPassed} Passed | ${totalFailed} Failed`);
   console.log("=======================================================================\n");

@@ -8,6 +8,7 @@ var _pendingBusyGangCode = null;
 var _selectedDiscoverGangLang = "";
 var _selectedCreateGangLangs = ["English"];
 var _showAllCreateGangLangs = false;
+var _gangCreateLangSearchQuery = "";
 var _pendingFormLogoData = null;
 window._editingGangCode = null;
 window._lastGangsByCode = {};
@@ -44,9 +45,14 @@ function renderGangLanguageChips() {
 
   const createWrap = document.getElementById("v2-gang-create-lang-chips");
   if (createWrap) {
+    const query = (_gangCreateLangSearchQuery || "").trim().toLowerCase();
     const visibleLangs = _showAllCreateGangLangs
-      ? langs
+      ? (query ? langs.filter((l) => l.toLowerCase().includes(query)) : langs)
       : langs.filter((l) => _selectedCreateGangLangs.includes(l));
+    const searchPh = window.t ? window.t("profile.search_languages", "Search languages...") : "Search languages...";
+    const searchHtml = _showAllCreateGangLangs
+      ? `<input type="search" id="v2-gang-create-lang-search" class="v2-lang-search-input" value="${_gangEsc(_gangCreateLangSearchQuery)}" placeholder="${_gangEsc(searchPh)}" oninput="filterCreateGangLangChips(this.value)" autocomplete="off" />`
+      : "";
     const chipsHtml = visibleLangs
       .map((l) => {
         const active = _selectedCreateGangLangs.includes(l);
@@ -55,7 +61,12 @@ function renderGangLanguageChips() {
       .join("");
     const hiddenCount = Math.max(0, langs.length - visibleLangs.length);
     const toggleBtn = `<button type="button" class="v2-gang-lang-chip v2-lang-toggle-chip" onclick="toggleShowAllCreateGangLangs()">${_showAllCreateGangLangs ? "Hide ▲" : `+ Show all (${hiddenCount} more)`}</button>`;
-    createWrap.innerHTML = chipsHtml + toggleBtn;
+    const hadFocus = document.activeElement && document.activeElement.id === "v2-gang-create-lang-search";
+    createWrap.innerHTML = searchHtml + `<div class="v2-gang-lang-chips-inner">${chipsHtml + toggleBtn}</div>`;
+    if (hadFocus) {
+      const inp = document.getElementById("v2-gang-create-lang-search");
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    }
   }
 }
 
@@ -83,13 +94,13 @@ function toggleCreateGangLang(lang) {
   const idx = _selectedCreateGangLangs.indexOf(lang);
   if (idx >= 0) {
     if (_selectedCreateGangLangs.length === 1) {
-      v2ShowToast("Select at least 1 language.", 2200);
+      v2ShowToast(window.t ? window.t("gangs.err_min_lang", "Select at least 1 language.") : "Select at least 1 language.", 2200);
       return;
     }
     _selectedCreateGangLangs.splice(idx, 1);
   } else {
     if (_selectedCreateGangLangs.length >= 5) {
-      v2ShowToast("You can select up to 5 languages per GANG.", 2500);
+      v2ShowToast(window.t ? window.t("gangs.err_max_lang", "You can select up to 5 languages per GANG.") : "You can select up to 5 languages per GANG.", 2500);
       return;
     }
     _selectedCreateGangLangs.push(lang);
@@ -121,17 +132,17 @@ function _gangEsc(str) {
 var _DEFAULT_HASHGANG_TITLE = document.title;
 
 function formatGangExpiryMeta(expiresAt) {
-  if (!expiresAt) return { text: "Active keeps it alive", urgent: false };
+  if (!expiresAt) return { text: window.t ? window.t("gangs.exp_active", "Active keeps it alive") : "Active keeps it alive", urgent: false };
   const ms = new Date(expiresAt).getTime() - Date.now();
-  if (isNaN(ms) || ms <= 0) return { text: "Expiring soon", urgent: true };
+  if (isNaN(ms) || ms <= 0) return { text: window.t ? window.t("gangs.exp_soon", "Expiring soon") : "Expiring soon", urgent: true };
   const totalMins = Math.max(1, Math.ceil(ms / 60000));
   if (totalMins < 60) {
-    return { text: `${totalMins}m left if idle`, urgent: true };
+    return { text: window.t ? window.t("gangs.exp_mins", "{{m}}m left if idle", { m: totalMins }) : `${totalMins}m left if idle`, urgent: true };
   }
   const hrs = Math.floor(totalMins / 60);
   const mins = totalMins % 60;
   return {
-    text: hrs < 2 ? `${hrs}h ${mins}m left if idle` : `${hrs}h left if idle`,
+    text: hrs < 2 ? (window.t ? window.t("gangs.exp_hrs_mins", "{{h}}h {{m}}m left if idle", { h: hrs, m: mins }) : `${hrs}h ${mins}m left if idle`) : (window.t ? window.t("gangs.exp_hrs", "{{h}}h left if idle", { h: hrs }) : `${hrs}h left if idle`),
     urgent: hrs < 2,
   };
 }
@@ -145,13 +156,39 @@ function updateGangNudgeBarUI() {
     bar.classList.remove("hidden");
     if (timerEl) {
       const exp = formatGangExpiryMeta(meta.expiresAt);
-      timerEl.textContent = `⏳ ${exp.text} • Only invited friends can join`;
+      timerEl.textContent = `⏳ ${exp.text} • ${window.t ? window.t("gangs.only_invited", "Only invited friends can join") : "Only invited friends can join"}`;
       timerEl.style.color = exp.urgent ? "#fcd34d" : "#cbd5e1";
+    }
+  } else if (meta && meta.isOfficialRegionalGang && meta.autoJoinedRegional) {
+    bar.classList.remove("hidden");
+    if (timerEl) {
+      const joinedLbl = window.t ? window.t("gangs.auto_joined_pill", "📍 Joined {{name}}", { name: meta.gangName || meta.gangCode }) : `📍 Joined ${meta.gangName || meta.gangCode}`;
+      const switchLbl = window.t ? window.t("gangs.switch_global_btn", "Switch to Global") : "Switch to Global";
+      timerEl.innerHTML = `<span>${_gangEsc(joinedLbl)}</span> <button type="button" class="v2-nudge-switch-btn" onclick="switchToGlobalHashGang()">${_gangEsc(switchLbl)}</button>`;
+      timerEl.style.color = "#e2e8f0";
     }
   } else {
     bar.classList.add("hidden");
   }
 }
+
+window.filterCreateGangLangChips = function (val) {
+  _gangCreateLangSearchQuery = typeof val === "string" ? val : "";
+  renderGangLanguageChips();
+};
+
+window.switchToGlobalHashGang = function () {
+  try { localStorage.setItem("hg_explicit_global_choice", "1"); } catch (e) {}
+  window.currentGangCode = null;
+  window.currentGangMeta = null;
+  if (typeof socket !== "undefined" && socket && socket.connected) {
+    socket.emit("join_group_chat", {
+      nickname: typeof currentNickname !== "undefined" ? currentNickname : "Stranger",
+      anonUserId: typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : "",
+      explicitGlobal: true,
+    });
+  }
+};
 
 function updateActiveGangBannerUI(data) {
   const brandTitle = document.getElementById("v2-brand-title-text");
@@ -172,10 +209,10 @@ function updateActiveGangBannerUI(data) {
     if (brandLogo) brandLogo.src = data.logoUrl || "logo-sm.webp";
     if (faviconLink) faviconLink.setAttribute("href", data.logoUrl || "favicon-32x32.png");
     if (privateLinkSec) privateLinkSec.classList.add("hidden");
-    if (settingsInstallLabel) settingsInstallLabel.textContent = `Install ${gName} App`;
+    if (settingsInstallLabel) settingsInstallLabel.textContent = window.t ? window.t("gangs.install_named_app", "Install {{name}} App", { name: gName }) : `Install ${gName} App`;
     if (gangActionsSec) gangActionsSec.classList.remove("hidden");
-    if (attachShareLabel) attachShareLabel.textContent = `Share ${gName}`;
-    if (attachInstallLabel) attachInstallLabel.textContent = `Install ${gName}`;
+    if (attachShareLabel) attachShareLabel.textContent = window.t ? window.t("gangs.share_named", "Share {{name}}", { name: gName }) : `Share ${gName}`;
+    if (attachInstallLabel) attachInstallLabel.textContent = window.t ? window.t("gangs.install_named", "Install {{name}}", { name: gName }) : `Install ${gName}`;
     document.title = `${gName} - #GANG`;
 
     if (watermark) {
@@ -200,7 +237,7 @@ function updateActiveGangBannerUI(data) {
     if (brandLogo) brandLogo.src = "logo-sm.webp";
     if (faviconLink) faviconLink.setAttribute("href", "favicon-32x32.png");
     if (privateLinkSec) privateLinkSec.classList.remove("hidden");
-    if (settingsInstallLabel) settingsInstallLabel.textContent = "Install HashGANG App";
+    if (settingsInstallLabel) settingsInstallLabel.textContent = window.t ? window.t("settings.install_app_btn", "Install HashGANG App") : "Install HashGANG App";
     if (gangActionsSec) gangActionsSec.classList.add("hidden");
     document.title = _DEFAULT_HASHGANG_TITLE;
 
@@ -274,8 +311,8 @@ function toggleCreateGangPane(showCreate, editCode = null) {
     if (editCode && window._lastGangsByCode[editCode]) {
       const g = window._lastGangsByCode[editCode];
       window._editingGangCode = editCode;
-      if (titleEl) titleEl.textContent = "Edit GANG";
-      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Save Changes"; }
+      if (titleEl) titleEl.textContent = window.t ? window.t("gangs.edit_title", "Edit GANG") : "Edit GANG";
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = window.t ? window.t("gangs.save_changes", "Save Changes") : "Save Changes"; }
       if (rulesBox) rulesBox.classList.add("hidden");
       if (nameInput) nameInput.value = g.name || "";
       _selectedCreateGangLangs = Array.isArray(g.languages) && g.languages.length > 0 ? [...g.languages] : ["English"];
@@ -285,8 +322,8 @@ function toggleCreateGangPane(showCreate, editCode = null) {
       if (clearBtn) clearBtn.classList.add("hidden");
     } else {
       window._editingGangCode = null;
-      if (titleEl) titleEl.textContent = "Create Your Own GANG";
-      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Create GANG"; }
+      if (titleEl) titleEl.textContent = window.t ? window.t("gangs.create_title", "Create Your Own GANG") : "Create Your Own GANG";
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = window.t ? window.t("gangs.submit", "Create GANG") : "Create GANG"; }
       if (rulesBox) rulesBox.classList.remove("hidden");
       if (nameInput) nameInput.value = "";
       _selectedCreateGangLangs = ["English"];
@@ -394,8 +431,8 @@ function renderPublicGangsList(gangs, officialRegional = null) {
       <div class="v2-gang-card-left">
         <img src="logo-sm.webp" alt="HashGANG" class="v2-gang-card-logo" />
         <div class="v2-gang-card-info">
-          <div class="v2-gang-card-title">HashGANG <span class="v2-gang-owner-badge" style="color:#6ee7b7; background:rgba(16,185,129,0.18); border-color:rgba(52,211,153,0.35);">🌍 Official</span></div>
-          <div class="v2-gang-card-sub">Open to everyone worldwide</div>
+          <div class="v2-gang-card-title">HashGANG <span class="v2-gang-owner-badge" style="color:#6ee7b7; background:rgba(16,185,129,0.18); border-color:rgba(52,211,153,0.35);">🌍 ${window.t ? window.t("gangs.official_badge", "Official") : "Official"}</span></div>
+          <div class="v2-gang-card-sub">${window.t ? window.t("gangs.global_sub", "Open to everyone worldwide") : "Open to everyone worldwide"}</div>
         </div>
       </div>
     </div>
@@ -411,8 +448,8 @@ function renderPublicGangsList(gangs, officialRegional = null) {
         <div class="v2-gang-card-left">
           <img src="logo-sm.webp" alt="${_gangEsc(rg.name)}" class="v2-gang-card-logo" />
           <div class="v2-gang-card-info">
-            <div class="v2-gang-card-title">${_gangEsc(rg.name)} <span class="v2-gang-owner-badge" style="color:#7dd3fc; background:rgba(56,189,248,0.16); border-color:rgba(56,189,248,0.35);">🌐 Official</span></div>
-            <div class="v2-gang-card-sub">Connect with ${_gangEsc(rg.language || rg.name)} speakers</div>
+            <div class="v2-gang-card-title">${_gangEsc(rg.name)} <span class="v2-gang-owner-badge" style="color:#7dd3fc; background:rgba(56,189,248,0.16); border-color:rgba(56,189,248,0.35);">🌐 ${window.t ? window.t("gangs.official_badge", "Official") : "Official"}</span></div>
+            <div class="v2-gang-card-sub">${window.t ? window.t("gangs.regional_sub", "Connect with {{lang}} speakers", { lang: _gangEsc(rg.language || rg.name) }) : ("Connect with " + _gangEsc(rg.language || rg.name) + " speakers")}</div>
           </div>
         </div>
       </div>
@@ -420,7 +457,7 @@ function renderPublicGangsList(gangs, officialRegional = null) {
 
   const list = Array.isArray(gangs) ? gangs : [];
   if (list.length === 0 && !officialCardHtml && !regionalHtml) {
-    container.innerHTML = `<div class="v2-gangs-empty">No matching #GANGs found. Tap + below to create one!</div>`;
+    container.innerHTML = `<div class="v2-gangs-empty">${window.t ? window.t("gangs.empty", "No matching #GANGs found. Tap + below to create one!") : "No matching #GANGs found. Tap + below to create one!"}</div>`;
     return;
   }
 
@@ -433,20 +470,20 @@ function renderPublicGangsList(gangs, officialRegional = null) {
     const exp = formatGangExpiryMeta(g.expiresAt);
     const expPill = `<span class="v2-gang-expiry-pill ${exp.urgent ? "urgent" : ""}">⏳ ${exp.text}</span>`;
     const ownerBadge = g.isMine
-      ? `<span class="v2-gang-owner-badge" title="Created by you">👑 Yours</span>`
-      : `<span class="v2-gang-owner-badge" style="color:#c4b5fd; background:rgba(139,92,246,0.16); border-color:rgba(139,92,246,0.35);">🔗 Joined</span>`;
+      ? `<span class="v2-gang-owner-badge" title="${window.t ? window.t("gangs.created_by_you", "Created by you") : "Created by you"}">👑 ${window.t ? window.t("gangs.yours_badge", "Yours") : "Yours"}</span>`
+      : `<span class="v2-gang-owner-badge" style="color:#c4b5fd; background:rgba(139,92,246,0.16); border-color:rgba(139,92,246,0.35);">🔗 ${window.t ? window.t("gangs.joined_badge", "Joined") : "Joined"}</span>`;
     const langBadges = "";
     const creatorNudge = g.isMine && score === 0
-      ? `<div class="v2-gang-card-nudge">🔒 Invite-only: Share your link so friends join &amp; keep it alive!</div>`
+      ? `<div class="v2-gang-card-nudge">🔒 ${window.t ? window.t("gangs.invite_nudge", "Invite-only: Share your link so friends join & keep it alive!") : "Invite-only: Share your link so friends join &amp; keep it alive!"}</div>`
       : "";
     const cardActions = g.isMine ? `
       <div class="v2-gang-card-actions" onclick="event.stopPropagation()">
-        <button type="button" class="v2-gang-mini-btn" onclick="copyGangInviteLink('${code}')" title="Share GANG Link"><i class="fa-solid fa-share-nodes"></i></button>
-        <button type="button" class="v2-gang-mini-btn" onclick="openEditGangForm('${code}')" title="Edit GANG"><i class="fa-solid fa-pen"></i></button>
+        <button type="button" class="v2-gang-mini-btn" onclick="copyGangInviteLink('${code}')" title="${window.t ? window.t("gangs.share_link", "Share GANG Link") : "Share GANG Link"}"><i class="fa-solid fa-share-nodes"></i></button>
+        <button type="button" class="v2-gang-mini-btn" onclick="openEditGangForm('${code}')" title="${window.t ? window.t("gangs.edit_gang", "Edit GANG") : "Edit GANG"}"><i class="fa-solid fa-pen"></i></button>
       </div>
     ` : `
       <div class="v2-gang-card-actions" onclick="event.stopPropagation()">
-        <button type="button" class="v2-gang-mini-btn" onclick="leaveJoinedGang('${code}')" title="Leave GANG"><i class="fa-solid fa-right-from-bracket"></i></button>
+        <button type="button" class="v2-gang-mini-btn" onclick="leaveJoinedGang('${code}')" title="${window.t ? window.t("gangs.leave_gang", "Leave GANG") : "Leave GANG"}"><i class="fa-solid fa-right-from-bracket"></i></button>
       </div>
     `;
     return `
@@ -455,7 +492,7 @@ function renderPublicGangsList(gangs, officialRegional = null) {
           <img src="${logo}" alt="GANG" class="v2-gang-card-logo" />
           <div class="v2-gang-card-info">
             <div class="v2-gang-card-title" dir="auto">${name}${ownerBadge}</div>
-            <div class="v2-gang-card-sub">🔒 Invite-Only • 🔥 ${score} ${expPill}</div>
+            <div class="v2-gang-card-sub">🔒 ${window.t ? window.t("gangs.invite_only", "Invite-Only") : "Invite-Only"} • 🔥 ${score} ${expPill}</div>
             ${langBadges}
             ${creatorNudge}
           </div>
@@ -469,11 +506,12 @@ function renderPublicGangsList(gangs, officialRegional = null) {
 }
 
 function promptRenameCustomGang(code, currentName) {
-  const newName = window.prompt(`Rename GANG "${currentName}" (max 25 chars, 24h cooldown):`, currentName);
+  const promptMsg = window.t ? window.t("gangs.rename_prompt", 'Rename GANG "{{name}}" (max 25 chars, 24h cooldown):', { name: currentName }) : `Rename GANG "${currentName}" (max 25 chars, 24h cooldown):`;
+  const newName = window.prompt(promptMsg, currentName);
   if (newName === null) return;
   const trimmed = newName.trim().slice(0, 25);
   if (trimmed.length < 3) {
-    v2ShowToast("GANG name must be at least 3 characters.", 2600);
+    v2ShowToast(window.t ? window.t("gangs.err_min_name", "GANG name must be at least 3 characters.") : "GANG name must be at least 3 characters.", 2600);
     return;
   }
   if (typeof socket !== "undefined" && socket && socket.connected) {
@@ -515,27 +553,27 @@ function submitCreateOrUpdateGang() {
   const btn = document.getElementById("v2-gang-create-submit-btn");
   const name = (input ? input.value : "").trim();
   if (name.length < 3) {
-    showGangFormError("GANG name must be at least 3 characters.");
+    showGangFormError(window.t ? window.t("gangs.err_min_name", "GANG name must be at least 3 characters.") : "GANG name must be at least 3 characters.");
     return;
   }
   if (!/^[a-zA-Z\u0600-\u06FF\u0900-\u097F\u0C00-\u0C7F0-9 _-]{3,25}$/.test(name)) {
-    showGangFormError("Use letters, numbers, spaces, - or _ only (3-25 chars).");
+    showGangFormError(window.t ? window.t("gangs.err_chars", "Use letters, numbers, spaces, - or _ only (3-25 chars).") : "Use letters, numbers, spaces, - or _ only (3-25 chars).");
     return;
   }
   if ((name.match(/\d/g) || []).length > 4) {
-    showGangFormError("Phone numbers or 5+ digits are not allowed in GANG names.");
+    showGangFormError(window.t ? window.t("gangs.err_digits", "Phone numbers or 5+ digits are not allowed in GANG names.") : "Phone numbers or 5+ digits are not allowed in GANG names.");
     return;
   }
   if (!window._editingGangCode && agreeBox && !agreeBox.checked) {
-    showGangFormError("Please agree to the GANG Rules & Terms before creating.");
+    showGangFormError(window.t ? window.t("gangs.err_agree_terms", "Please agree to the GANG Rules & Terms before creating.") : "Please agree to the GANG Rules & Terms before creating.");
     return;
   }
   if (typeof socket === "undefined" || !socket || !socket.connected) {
-    showGangFormError("Connecting to server... Please try again.");
+    showGangFormError(window.t ? window.t("gangs.err_connecting", "Connecting to server... Please try again.") : "Connecting to server... Please try again.");
     return;
   }
   if (window._editingGangCode) {
-    if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+    if (btn) { btn.disabled = true; btn.textContent = window.t ? window.t("gangs.saving", "Saving...") : "Saving..."; }
     socket.emit("update_custom_gang", {
       gangCode: window._editingGangCode,
       name,
@@ -543,7 +581,7 @@ function submitCreateOrUpdateGang() {
       anonUserId: getOrCreateAnonUserId(),
     });
   } else {
-    if (btn) { btn.disabled = true; btn.textContent = "Creating..."; }
+    if (btn) { btn.disabled = true; btn.textContent = window.t ? window.t("gangs.creating", "Creating...") : "Creating..."; }
     socket.emit("create_custom_gang", {
       name,
       logoData: _pendingFormLogoData || null,
@@ -578,7 +616,7 @@ function leaveJoinedGang(code) {
   try {
     localStorage.setItem("hg_joined_gangs", JSON.stringify(remaining));
   } catch (e) {}
-  v2ShowToast("🚪 Left GANG. Switched to HashGANG Public Lounge.", 2800);
+  v2ShowToast(window.t ? window.t("gangs.left_lounge", "🚪 Left GANG. Switched to HashGANG Public Lounge.") : "🚪 Left GANG. Switched to HashGANG Public Lounge.", 2800);
   if (window.currentGangCode === clean) {
     switchToPublicLounge();
     closeV2GangsModal();
@@ -597,12 +635,14 @@ function leaveCurrentGang() {
 
 function reportCurrentGang() {
   if (!window.currentGangCode) return;
-  const reason = window.prompt("Why are you reporting this GANG? (optional)", "Unsafe / Abusive GANG");
+  const promptTitle = window.t ? window.t("gangs.report_prompt", "Why are you reporting this GANG? (optional)") : "Why are you reporting this GANG? (optional)";
+  const defaultReason = window.t ? window.t("gangs.report_default", "Unsafe / Abusive GANG") : "Unsafe / Abusive GANG";
+  const reason = window.prompt(promptTitle, defaultReason);
   if (reason === null) return;
   if (typeof socket !== "undefined" && socket && socket.connected) {
     socket.emit("report_custom_gang", {
       gangCode: window.currentGangCode,
-      reason: reason.trim() || "Unsafe / Abusive GANG",
+      reason: reason.trim() || defaultReason,
       anonUserId: getOrCreateAnonUserId(),
     });
   }
@@ -636,7 +676,7 @@ function copyGangInviteLink(code) {
   const link = `${window.location.origin}/?gang=${encodeURIComponent(code)}`;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(link).then(() => {
-      v2ShowToast(`🔗 Copied GANG invite link!`, 2600);
+      v2ShowToast(window.t ? window.t("gangs.copied_link", "🔗 Copied GANG invite link!") : `🔗 Copied GANG invite link!`, 2600);
     }).catch(() => v2ShowToast(link, 4000));
   } else {
     v2ShowToast(link, 4000);
@@ -651,7 +691,7 @@ function installCurrentGangPwa() {
   if (typeof handlePwaInstallPrompt === "function") {
     handlePwaInstallPrompt();
   } else {
-    v2ShowToast("Use browser menu → Install App / Add to Home Screen!", 3500);
+    v2ShowToast(window.t ? window.t("gangs.install_menu_hint", "Use browser menu → Install App / Add to Home Screen!") : "Use browser menu → Install App / Add to Home Screen!", 3500);
   }
 }
 
@@ -692,14 +732,14 @@ function handleGangLogoFileSelected(event) {
   const file = event && event.target && event.target.files ? event.target.files[0] : null;
   if (!file || !_pendingLogoUploadGangCode) return;
   if (file.size > 8 * 1024 * 1024) {
-    v2ShowToast("⚠️ Please choose an image under 8MB.", 3000);
+    v2ShowToast(window.t ? window.t("gangs.err_img_8mb", "⚠️ Please choose an image under 8MB.") : "⚠️ Please choose an image under 8MB.", 3000);
     return;
   }
   const reader = new FileReader();
   reader.onload = () => {
     const processLogo = (finalDataUrl) => {
       if (finalDataUrl.length > 205000) {
-        v2ShowToast("⚠️ Compressed image is still too large. Please pick another image.", 3000);
+        v2ShowToast(window.t ? window.t("gangs.err_img_large", "⚠️ Compressed image is still too large. Please pick another image.") : "⚠️ Compressed image is still too large. Please pick another image.", 3000);
         return;
       }
       if (_pendingLogoUploadGangCode === "__FORM__") {

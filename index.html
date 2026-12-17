@@ -74,7 +74,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- v2 Modern Glassmorphic Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=495" />
+  <link rel="stylesheet" href="style.css?v=496" />
 
   <!-- Google AdSense Library (Ready for approval) -->
   <meta name="google-adsense-account" content="ca-pub-6927010746708408" />
@@ -257,7 +257,7 @@
     <!-- Top Navigation Bar -->
     <header class="v2-top-bar">
       <div class="v2-header-brand-col">
-        <a href="index.html" class="v2-brand-logo" title="HashGANG Home">
+        <a href="index.html" class="v2-brand-logo" title="HashGANG Home" data-i18n-title="title.home">
           <img src="logo-sm.webp" alt="HashGANG Logo" class="v2-brand-img" id="v2-brand-logo-img" width="40" height="40" />
         </a>
         <div class="v2-brand-meta-col">
@@ -266,8 +266,8 @@
           </div>
           <div class="v2-header-submeta" id="v2-header-submeta">
             <span id="v2-group-room-badge" style="display: none;" aria-hidden="true">Group #1</span>
-            <button class="v2-nick-pill" id="v2-btn-edit-nick" onclick="promptEditNickname()" title="Tap to Change Your Name">
-              <span class="v2-nick-prefix">You:</span>
+            <button class="v2-nick-pill" id="v2-btn-edit-nick" onclick="promptEditNickname()" title="Tap to Change Your Name" data-i18n-title="title.change_name">
+              <span class="v2-nick-prefix" data-i18n="header.you">You:</span>
               <strong id="v2-user-nickname-display">Stranger</strong>
               <i class="fa-solid fa-pen v2-nick-pen"></i>
             </button>
@@ -278,20 +278,20 @@
 
       <div class="v2-top-right">
         <!-- Custom #GANGs Hub Button (Icon-only on mobile) -->
-        <button class="v2-gangs-pill-btn" id="v2-top-gangs-btn" title="Discover & Create #GANGs"
+        <button class="v2-gangs-pill-btn" id="v2-top-gangs-btn" title="Discover & Create #GANGs" data-i18n-title="title.discover_gangs"
           onclick="openV2GangsModal()">
           <i class="fa-solid fa-users"></i>
-          <span class="v2-gangs-btn-label">#GANGs</span>
+          <span class="v2-gangs-btn-label" data-i18n="header.gangs">#GANGs</span>
         </button>
 
         <!-- Report & Block Stranger Flag Button (Visible only during private call) -->
-        <button class="v2-icon-btn v2-top-flag-btn hidden" id="v2-btn-flag-report" title="Report & Block Stranger"
+        <button class="v2-icon-btn v2-top-flag-btn hidden" id="v2-btn-flag-report" title="Report & Block Stranger" data-i18n-title="header.report_stranger"
           onclick="v2ReportAndBlockStranger()">
           <i class="fa-solid fa-flag text-rose-500"></i>
         </button>
 
         <!-- Settings Button -->
-        <button class="v2-icon-btn" id="v2-btn-settings-toggle" title="Settings" onclick="openV2SettingsModal()">
+        <button class="v2-icon-btn" id="v2-btn-settings-toggle" title="Settings" data-i18n-title="header.settings" onclick="openV2SettingsModal()">
           <i class="fa-solid fa-gear"></i>
         </button>
       </div>
@@ -303,7 +303,7 @@
       <section class="v2-viewport-area">
         <!-- Co-Viewing Shared Photo / Video Stage in Video Call (Split View Top Zone) -->
         <div class="v2-video-shared-media-stage hidden" id="v2-video-shared-media-stage">
-          <button class="v2-video-media-close-btn" title="Close Shared Media" onclick="dismissV2VideoSharedMedia()">
+          <button class="v2-video-media-close-btn" title="Close Shared Media" data-i18n-title="title.close_media" onclick="dismissV2VideoSharedMedia()">
             &times;
           </button>
           <div class="v2-video-media-content" id="v2-video-media-content"></div>
@@ -319,8 +319,8 @@
           <!-- Focus Loss Privacy Shield -->
           <div class="v2-privacy-shield hidden" id="v2-privacy-shield">
             <i class="fa-solid fa-user-shield"></i>
-            <h3>Privacy Shield Active</h3>
-            <p>
+            <h3 data-i18n="chat.privacy_shield">Privacy Shield Active</h3>
+            <p data-i18n="chat.privacy_shield_desc">
               Video is blurred while tab focus is away to protect privacy.
             </p>
           </div>
@@ -328,11 +328,11 @@
           <!-- Video Stranger Disconnect Overlay -->
           <div class="v2-video-disc-overlay hidden" id="v2-video-disc-overlay">
             <i class="fa-solid fa-video-slash"></i>
-            <h3>🔴 Video Stranger Disconnected</h3>
-            <p>The stranger has left the video call.</p>
+            <h3 data-i18n="chat.video_disc_title">🔴 Video Stranger Disconnected</h3>
+            <p data-i18n="chat.video_disc_desc">The stranger has left the video call.</p>
             <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px;">
-              <button class="v2-btn-disc-back-group" id="v2-btn-video-disc-back" onclick="v2ReturnToGroupChat(false)" title="Back to Group Chat">
-                <i class="fa-solid fa-comments"></i> Back to Group Chat
+              <button class="v2-btn-disc-back-group" id="v2-btn-video-disc-back" onclick="v2ReturnToGroupChat(false)" title="Back to Group Chat" data-i18n-title="chat.back_to_group">
+                <i class="fa-solid fa-comments"></i> <span data-i18n="chat.back_to_group">Back to Group Chat</span>
               </button>
             </div>
           </div>
@@ -343,7 +343,7 @@
               <i class="fa-solid fa-user-astronaut" id="v2-audio-avatar-icon"></i>
               <div class="v2-pulse-ring" id="v2-pulse-ring"></div>
             </div>
-            <div class="v2-audio-label" id="v2-audio-label">
+            <div class="v2-audio-label" id="v2-audio-label" data-i18n="call.voice_connected">
               Voice Stranger Connected
             </div>
             <div class="v2-equalizer-bars" id="v2-equalizer-bars">
@@ -358,7 +358,7 @@
 
             <!-- Co-Viewing Shared Photo / Video Stage in Voice Call -->
             <div class="v2-audio-shared-media-stage hidden" id="v2-audio-shared-media-stage">
-              <button class="v2-audio-media-close-btn" title="Close Shared Media" onclick="dismissV2AudioSharedMedia()">
+              <button class="v2-audio-media-close-btn" title="Close Shared Media" data-i18n-title="title.close_media" onclick="dismissV2AudioSharedMedia()">
                 &times;
               </button>
               <div class="v2-audio-media-content" id="v2-audio-media-content"></div>
@@ -367,12 +367,12 @@
 
           <!-- Self Local PIP Video Container (Anchored in Remote Container to Move Together) -->
           <div class="v2-local-pip hidden" id="v2-local-pip" onclick="toggleV2VideoSwap()"
-            title="Click to swap screens">
+            title="Click to swap screens" data-i18n-title="title.swap_screens">
             <video id="local" autoplay muted playsinline webkit-playsinline></video>
-            <span class="v2-pip-label">You</span>
+            <span class="v2-pip-label" data-i18n="call.you">You</span>
 
             <div class="v2-pip-actions">
-              <button class="v2-pip-btn" title="Switch Camera" onclick="
+              <button class="v2-pip-btn" title="Switch Camera" data-i18n-title="title.switch_camera" onclick="
                     event.stopPropagation();
                     switchCamera();
                   ">
@@ -392,11 +392,11 @@
           <!-- Psychological Invite-Only & Expiry Nudge Bar (Visible only in Custom GANGs) -->
           <div id="v2-gang-status-nudge" class="v2-gang-status-nudge hidden">
             <div class="v2-gang-status-nudge-text">
-              <span class="v2-gang-nudge-pill">🔒 Invite-Only</span>
-              <span id="v2-gang-nudge-timer">⏳ Keeps alive with active chats</span>
+              <span class="v2-gang-nudge-pill" data-i18n="gangs.invite_only_pill">🔒 Invite-Only</span>
+              <span id="v2-gang-nudge-timer" data-i18n="gangs.keeps_alive">⏳ Keeps alive with active chats</span>
             </div>
             <button type="button" class="v2-gang-nudge-share-btn" onclick="copyCurrentGangInviteLink()">
-              <i class="fa-solid fa-share-nodes"></i> Invite Friends
+              <i class="fa-solid fa-share-nodes"></i> <span data-i18n="gangs.invite_friends_btn">Invite Friends</span>
             </button>
           </div>
           <!-- Group Chat Messages Feed (Timeless, No Timestamps) -->
@@ -404,7 +404,7 @@
             <div class="v2-feed-skeleton-wrap" id="v2-lounge-skeleton">
               <div class="v2-skeleton-pill">
                 <i class="fa-solid fa-spinner"></i>
-                <span>Connecting to Live Lounge...</span>
+                <span data-i18n="chat.connecting">Connecting to Live Lounge...</span>
               </div>
               <div class="v2-skeleton-row other">
                 <div class="v2-skeleton-bubble w-large">
@@ -435,7 +435,7 @@
           <div class="v2-group-reply-bar hidden" id="v2-group-reply-bar">
             <div class="v2-group-reply-content">
               <i class="fa-solid fa-reply text-purple-400"></i>
-              <span>Replying to <strong id="v2-reply-target-name">Stranger</strong>: <em id="v2-reply-target-snippet">...</em></span>
+              <span data-i18n="chat.replying_to">Replying to</span> <strong id="v2-reply-target-name">Stranger</strong>: <em id="v2-reply-target-snippet">...</em>
             </div>
             <button class="v2-group-reply-dismiss" onclick="cancelGroupReply()">&times;</button>
           </div>
@@ -444,25 +444,25 @@
           <div id="v2-group-pinned-game-slot" class="v2-group-pinned-game-slot bottom-docked hidden"></div>
 
           <!-- Floating Scroll-to-Bottom / New Messages Pill -->
-          <button id="v2-group-scroll-bottom-btn" class="v2-group-scroll-bottom-btn hidden" onclick="scrollGroupFeedToBottom(true, true)" title="Scroll to latest messages">
+          <button id="v2-group-scroll-bottom-btn" class="v2-group-scroll-bottom-btn hidden" onclick="scrollGroupFeedToBottom(true, true)" title="Scroll to latest messages" data-i18n-title="title.scroll_latest">
             <i class="fa-solid fa-arrow-down"></i>
-            <span id="v2-group-scroll-bottom-label">New messages</span>
+            <span id="v2-group-scroll-bottom-label" data-i18n="chat.new_messages">New messages</span>
           </button>
 
           <!-- Community Strike Warning Banner (Above Input Dock) -->
           <div id="v2-group-strike-indicator" class="v2-group-strike-indicator hidden">
-            <span id="v2-strike-text">⚠️ Warning: Keep conversations respectful</span>
+            <span id="v2-strike-text" data-i18n="chat.strike_warning">⚠️ Warning: Keep conversations respectful</span>
           </div>
 
           <!-- Group Message Input Dock (Full Width, Centered) with Attachment-Style Thunder Trigger -->
           <div class="v2-group-dock" id="v2-group-dock">
             <div id="v2-group-dock-hint" class="v2-dock-hint hidden"></div>
             <div class="v2-group-input-pill">
-              <button class="v2-dock-call-trigger" id="v2-btn-open-1v1-drawer" onclick="toggleV2CallDrawer()" title="Start Private Chat">
+              <button class="v2-dock-call-trigger" id="v2-btn-open-1v1-drawer" onclick="toggleV2CallDrawer()" title="Start Private Chat" data-i18n-title="title.start_private">
                 <i class="fa-solid fa-paperclip"></i>
               </button>
-              <textarea id="v2-group-input-field" dir="auto" placeholder="Share your thoughts, feelings or day..." maxlength="180" rows="1" autocomplete="off"></textarea>
-              <button class="v2-group-send-btn" id="v2-btn-group-send" onclick="sendGroupMessage()" title="Send Message">
+              <textarea id="v2-group-input-field" dir="auto" placeholder="Share your thoughts, feelings or day..." data-i18n-placeholder="chat.placeholder" maxlength="180" rows="1" autocomplete="off"></textarea>
+              <button class="v2-group-send-btn" id="v2-btn-group-send" onclick="sendGroupMessage()" title="Send Message" data-i18n-title="chat.send">
                 <i class="fa-solid fa-paper-plane"></i>
               </button>
             </div>
@@ -476,26 +476,26 @@
                 <div class="v2-drawer-title-box">
                   <span class="v2-drawer-icon"><i class="fa-solid fa-paperclip"></i></span>
                   <div>
-                    <h4>Attachments & Private Chat</h4>
+                    <h4><span data-i18n="drawer.title">Attachments &amp; Private Chat</span></h4>
                   </div>
                 </div>
-                <button class="v2-drawer-close-btn" onclick="closeV2CallDrawer()" title="Close">&times;</button>
+                <button class="v2-drawer-close-btn" onclick="closeV2CallDrawer()" title="Close" data-i18n-title="title.close">&times;</button>
               </div>
 
               <!-- Section 0: Express in Group Chat -->
               <div class="v2-drawer-section" style="margin-bottom:8px;">
                 <div class="v2-attach-top-row" style="grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 4px;">
-                  <button class="v2-attach-quick-btn gif-btn" onclick="openV2GifDrawer('gif', 'group')" type="button" title="Send a GIF" style="padding:9px 6px; font-size:0.85rem; gap:6px;">
+                  <button class="v2-attach-quick-btn gif-btn" onclick="openV2GifDrawer('gif', 'group')" type="button" title="Send a GIF" data-i18n-title="title.send_gif" style="padding:9px 6px; font-size:0.85rem; gap:6px;">
                     <span class="v2-quick-btn-icon"><i class="fa-solid fa-film"></i></span>
-                    <span class="v2-quick-btn-label">GIFs</span>
+                    <span class="v2-quick-btn-label" data-i18n="drawer.gifs">GIFs</span>
                   </button>
-                  <button class="v2-attach-quick-btn sticker-btn" onclick="openV2GifDrawer('sticker', 'group')" type="button" title="Send a Sticker" style="padding:9px 6px; font-size:0.85rem; gap:6px;">
+                  <button class="v2-attach-quick-btn sticker-btn" onclick="openV2GifDrawer('sticker', 'group')" type="button" title="Send a Sticker" data-i18n-title="title.send_sticker" style="padding:9px 6px; font-size:0.85rem; gap:6px;">
                     <span class="v2-quick-btn-icon"><i class="fa-solid fa-note-sticky"></i></span>
-                    <span class="v2-quick-btn-label">Stickers</span>
+                    <span class="v2-quick-btn-label" data-i18n="drawer.stickers">Stickers</span>
                   </button>
-                  <button class="v2-attach-quick-btn" id="v2-drawer-poll-tile" onclick="closeV2CallDrawer(); openGroupPollModal();" type="button" title="Create Group Poll" style="padding:9px 6px; font-size:0.85rem; gap:6px; border-color:rgba(56,189,248,0.4); background:rgba(14,165,233,0.12);">
+                  <button class="v2-attach-quick-btn" id="v2-drawer-poll-tile" onclick="closeV2CallDrawer(); openGroupPollModal();" type="button" title="Create Group Poll" data-i18n-title="title.create_poll" style="padding:9px 6px; font-size:0.85rem; gap:6px; border-color:rgba(56,189,248,0.4); background:rgba(14,165,233,0.12);">
                     <span class="v2-quick-btn-icon"><i class="fa-solid fa-square-poll-vertical" style="color:#38bdf8;"></i></span>
-                    <span class="v2-quick-btn-label">Poll</span>
+                    <span class="v2-quick-btn-label" data-i18n="drawer.poll">Poll</span>
                   </button>
                 </div>
               </div>
@@ -504,21 +504,21 @@
               <div class="v2-drawer-section">
                 <div class="v2-drawer-section-title">
                   <i class="fa-solid fa-users text-purple-400"></i>
-                  <span>With this group members</span>
+                  <span data-i18n="drawer.with_group">With this group members</span>
                   <span class="v2-drawer-cooldown-badge hidden" id="v2-drawer-cooldown-indicator"></span>
                 </div>
                 <div class="v2-drawer-grid-3">
-                  <button class="v2-drawer-tile video v2-tray-btn video video-tray-btn" onclick="selectDrawerCallMode('video')" title="Private Video Call with Group Member">
+                  <button class="v2-drawer-tile video v2-tray-btn video video-tray-btn" onclick="selectDrawerCallMode('video')" title="Private Video Call with Group Member" data-i18n-title="title.priv_video">
                     <div class="v2-drawer-tile-icon"><i class="fa-solid fa-video"></i></div>
-                    <span class="v2-drawer-tile-label">Video Call</span>
+                    <span class="v2-drawer-tile-label" data-i18n="drawer.video_call">Video Call</span>
                   </button>
-                  <button class="v2-drawer-tile voice v2-tray-btn voice audio-tray-btn" onclick="selectDrawerCallMode('audio')" title="Private Audio Call with Group Member">
+                  <button class="v2-drawer-tile voice v2-tray-btn voice audio-tray-btn" onclick="selectDrawerCallMode('audio')" title="Private Audio Call with Group Member" data-i18n-title="title.priv_audio">
                     <div class="v2-drawer-tile-icon"><i class="fa-solid fa-microphone"></i></div>
-                    <span class="v2-drawer-tile-label">Audio Call</span>
+                    <span class="v2-drawer-tile-label" data-i18n="drawer.audio_call">Audio Call</span>
                   </button>
-                  <button class="v2-drawer-tile text v2-tray-btn text text-tray-btn" onclick="selectDrawerCallMode('text')" title="Private Text Chat with Group Member">
+                  <button class="v2-drawer-tile text v2-tray-btn text text-tray-btn" onclick="selectDrawerCallMode('text')" title="Private Text Chat with Group Member" data-i18n-title="title.priv_text">
                     <div class="v2-drawer-tile-icon"><i class="fa-solid fa-comment-dots"></i></div>
-                    <span class="v2-drawer-tile-label">Text Chat</span>
+                    <span class="v2-drawer-tile-label" data-i18n="drawer.text_chat">Text Chat</span>
                   </button>
                 </div>
               </div>
@@ -527,20 +527,20 @@
               <div class="v2-drawer-section" id="v2-drawer-private-link-section">
                 <div class="v2-drawer-section-title">
                   <i class="fa-solid fa-link text-indigo-400"></i>
-                  <span>Invite your friends via private link</span>
+                  <span data-i18n="drawer.invite_friends_link">Invite your friends via private link</span>
                 </div>
                 <div class="v2-drawer-grid-3">
-                  <button class="v2-drawer-tile link-video" id="v2-btn-share-direct-video" onclick="triggerDirect1v1Share('video')" title="Share Private Video Call Link">
+                  <button class="v2-drawer-tile link-video" id="v2-btn-share-direct-video" onclick="triggerDirect1v1Share('video')" title="Share Private Video Call Link" data-i18n-title="title.share_video_link">
                     <div class="v2-drawer-tile-icon"><i class="fa-solid fa-video"></i></div>
-                    <span class="v2-drawer-tile-label">Video Link</span>
+                    <span class="v2-drawer-tile-label" data-i18n="drawer.video_link">Video Link</span>
                   </button>
-                  <button class="v2-drawer-tile link-audio" id="v2-btn-share-direct-audio" onclick="triggerDirect1v1Share('audio')" title="Share Private Audio Call Link">
+                  <button class="v2-drawer-tile link-audio" id="v2-btn-share-direct-audio" onclick="triggerDirect1v1Share('audio')" title="Share Private Audio Call Link" data-i18n-title="title.share_audio_link">
                     <div class="v2-drawer-tile-icon"><i class="fa-solid fa-phone"></i></div>
-                    <span class="v2-drawer-tile-label">Audio Link</span>
+                    <span class="v2-drawer-tile-label" data-i18n="drawer.audio_link">Audio Link</span>
                   </button>
-                  <button class="v2-drawer-tile link-text" id="v2-btn-share-direct-text" onclick="triggerDirect1v1Share('text')" title="Share Private Text Chat Link">
+                  <button class="v2-drawer-tile link-text" id="v2-btn-share-direct-text" onclick="triggerDirect1v1Share('text')" title="Share Private Text Chat Link" data-i18n-title="title.share_text_link">
                     <div class="v2-drawer-tile-icon"><i class="fa-solid fa-message"></i></div>
-                    <span class="v2-drawer-tile-label">Text Link</span>
+                    <span class="v2-drawer-tile-label" data-i18n="drawer.text_link">Text Link</span>
                   </button>
                 </div>
               </div>
@@ -549,19 +549,19 @@
               <div class="v2-drawer-section">
                 <div class="v2-drawer-section-title">
                   <i class="fa-solid fa-gamepad text-yellow-400"></i>
-                  <span>Mini Games</span>
+                  <span data-i18n="drawer.mini_games">Mini Games</span>
                 </div>
                 <div class="v2-drawer-game-card" id="v2-drawer-balloon-game-card" onclick="launchBalloonGameFromDrawer()">
                   <div class="v2-drawer-game-icon">🎈</div>
                   <div class="v2-drawer-game-info">
                     <div class="v2-drawer-game-title">
-                      <strong>Pop Color Balloon</strong>
-                      <span class="v2-drawer-game-tag">SOLO</span>
+                      <strong data-i18n="drawer.balloon_title">Pop Color Balloon</strong>
+                      <span class="v2-drawer-game-tag" data-i18n="drawer.solo">SOLO</span>
                     </div>
-                    <p class="v2-drawer-game-desc">Pop matching colors on the conveyor belt & level up!</p>
+                    <p class="v2-drawer-game-desc" data-i18n="drawer.balloon_desc">Pop matching colors on the conveyor belt & level up!</p>
                   </div>
-                  <button class="v2-btn-play-tile" title="Play Game">
-                    <i class="fa-solid fa-play"></i> PLAY
+                  <button class="v2-btn-play-tile" title="Play Game" data-i18n-title="title.play_game">
+                    <i class="fa-solid fa-play"></i> <span data-i18n="drawer.play">PLAY</span>
                   </button>
                 </div>
 
@@ -570,13 +570,13 @@
                   <div class="v2-drawer-game-icon">🎲</div>
                   <div class="v2-drawer-game-info">
                     <div class="v2-drawer-game-title">
-                      <strong>Ludo Game</strong>
-                      <span class="v2-drawer-game-tag ludo-tag">2 - 4 PLAYERS</span>
+                      <strong data-i18n="ludo.title">Ludo Game</strong>
+                      <span class="v2-drawer-game-tag ludo-tag" data-i18n="ludo.players_tag">2 - 4 PLAYERS</span>
                     </div>
-                    <p class="v2-drawer-game-desc">Real-time multiplayer board game with live voice chat!</p>
+                    <p class="v2-drawer-game-desc" data-i18n="ludo.desc">Real-time multiplayer board game with live voice chat!</p>
                   </div>
-                  <button class="v2-btn-play-tile ludo-btn" title="Invite Group to Ludo">
-                    <i class="fa-solid fa-play"></i> PLAY
+                  <button class="v2-btn-play-tile ludo-btn" title="Invite Group to Ludo" data-i18n-title="title.invite_ludo">
+                    <i class="fa-solid fa-play"></i> <span data-i18n="drawer.play">PLAY</span>
                   </button>
                 </div>
               </div>
@@ -585,24 +585,24 @@
               <div class="v2-drawer-section hidden" id="v2-drawer-gang-actions-section">
                 <div class="v2-drawer-section-title">
                   <i class="fa-solid fa-users text-indigo-400"></i>
-                  <span>GANG Actions</span>
+                  <span data-i18n="drawer.gang_actions">GANG Actions</span>
                 </div>
                 <div class="v2-attach-top-row" style="grid-template-columns: 1fr 1fr auto auto; gap: 8px; margin-bottom: 0;">
                   <button class="v2-attach-quick-btn" id="v2-attach-gang-report-tile" onclick="closeV2CallDrawer(); reportCurrentGang();" type="button" style="border-color:rgba(244,63,94,0.4); padding:10px 8px; font-size:0.84rem; gap:6px;">
                     <span class="v2-quick-btn-icon"><i class="fa-solid fa-flag" style="color:#f43f5e;"></i></span>
-                    <span class="v2-quick-btn-label">Report</span>
+                    <span class="v2-quick-btn-label" data-i18n="gangs.action_report">Report</span>
                   </button>
                   <button class="v2-attach-quick-btn" id="v2-attach-gang-leave-tile" onclick="closeV2CallDrawer(); leaveCurrentGang();" type="button" style="border-color:rgba(148,163,184,0.35); padding:10px 8px; font-size:0.84rem; gap:6px;">
                     <span class="v2-quick-btn-icon"><i class="fa-solid fa-right-from-bracket" style="color:#cbd5e1;"></i></span>
-                    <span class="v2-quick-btn-label">Leave</span>
+                    <span class="v2-quick-btn-label" data-i18n="gangs.action_leave">Leave</span>
                   </button>
-                  <button class="v2-attach-quick-btn" id="v2-attach-gang-install-tile" onclick="closeV2CallDrawer(); installCurrentGangPwa();" type="button" title="Install App" aria-label="Install App" style="border-color:rgba(56,189,248,0.4); padding:10px 14px;">
+                  <button class="v2-attach-quick-btn" id="v2-attach-gang-install-tile" onclick="closeV2CallDrawer(); installCurrentGangPwa();" type="button" title="Install App" data-i18n-title="title.install_app" aria-label="Install App" style="border-color:rgba(56,189,248,0.4); padding:10px 14px;">
                     <span class="v2-quick-btn-icon"><i class="fa-solid fa-download" style="color:#38bdf8;"></i></span>
-                    <span class="v2-quick-btn-label hidden" id="v2-attach-gang-install-label">Install</span>
+                    <span class="v2-quick-btn-label hidden" id="v2-attach-gang-install-label" data-i18n="gangs.action_install">Install</span>
                   </button>
-                  <button class="v2-attach-quick-btn" id="v2-attach-gang-share-tile" onclick="closeV2CallDrawer(); copyCurrentGangInviteLink();" type="button" title="Share GANG" aria-label="Share GANG" style="border-color:rgba(167,139,250,0.4); padding:10px 14px;">
+                  <button class="v2-attach-quick-btn" id="v2-attach-gang-share-tile" onclick="closeV2CallDrawer(); copyCurrentGangInviteLink();" type="button" title="Share GANG" data-i18n-title="title.share_gang" aria-label="Share GANG" style="border-color:rgba(167,139,250,0.4); padding:10px 14px;">
                     <span class="v2-quick-btn-icon"><i class="fa-solid fa-share-nodes" style="color:#a78bfa;"></i></span>
-                    <span class="v2-quick-btn-label hidden" id="v2-attach-gang-share-label">Share</span>
+                    <span class="v2-quick-btn-label hidden" id="v2-attach-gang-share-label" data-i18n="gangs.action_share">Share</span>
                   </button>
                 </div>
               </div>
@@ -659,8 +659,8 @@
           <!-- Ludo Subheader (Slim & Spacious, Under Main App Header) -->
           <div class="v2-ludo-header" id="v2-ludo-header">
             <div class="v2-ludo-header-left">
-              <button class="v2-btn-chat-back-group" id="v2-ludo-back-btn" onclick="minimizeLudoGame()" title="Back to Group Chat">
-                <i class="fa-solid fa-chevron-left"></i> <span>Back to Group</span>
+              <button class="v2-btn-chat-back-group" id="v2-ludo-back-btn" onclick="minimizeLudoGame()" title="Back to Group Chat" data-i18n-title="chat.back_to_group">
+                <i class="fa-solid fa-chevron-left"></i> <span data-i18n="ludo.back_to_group">Back to Group</span>
               </button>
             </div>
 
@@ -670,11 +670,11 @@
             </div>
 
             <div class="v2-ludo-header-right">
-              <button class="v2-ludo-btn-action" id="v2-ludo-mic-btn" onclick="toggleLudoMic()" title="Toggle Microphone">
+              <button class="v2-ludo-btn-action" id="v2-ludo-mic-btn" onclick="toggleLudoMic()" title="Toggle Microphone" data-i18n-title="title.toggle_mic">
                 <i class="fa-solid fa-microphone"></i>
               </button>
-              <button class="v2-ludo-btn-action danger v2-ludo-btn-exit" id="v2-ludo-exit-btn" onclick="confirmLeaveLudoGame()" title="Exit Game">
-                <span>Exit</span>
+              <button class="v2-ludo-btn-action danger v2-ludo-btn-exit" id="v2-ludo-exit-btn" onclick="confirmLeaveLudoGame()" title="Exit Game" data-i18n-title="ludo.exit_game">
+                <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="ludo.exit_short">Exit</span>
               </button>
             </div>
           </div>
@@ -690,8 +690,8 @@
                   <div class="v2-ludo-voice-ring"></div>
                 </div>
                 <div class="v2-ludo-p-meta">
-                  <span class="v2-ludo-p-name" id="v2-ludo-name-red">Red</span>
-                  <span class="v2-ludo-p-score" id="v2-ludo-score-red">0/4 Home</span>
+                  <span class="v2-ludo-p-name" id="v2-ludo-name-red" data-i18n="ludo.color_red">Red</span>
+                  <span class="v2-ludo-p-score" id="v2-ludo-score-red" data-i18n="ludo.home_0">0/4 Home</span>
                 </div>
               </div>
               <div class="v2-ludo-player-card green" id="v2-ludo-p-green">
@@ -701,8 +701,8 @@
                   <div class="v2-ludo-voice-ring"></div>
                 </div>
                 <div class="v2-ludo-p-meta">
-                  <span class="v2-ludo-p-name" id="v2-ludo-name-green">Green</span>
-                  <span class="v2-ludo-p-score" id="v2-ludo-score-green">0/4 Home</span>
+                  <span class="v2-ludo-p-name" id="v2-ludo-name-green" data-i18n="ludo.color_green">Green</span>
+                  <span class="v2-ludo-p-score" id="v2-ludo-score-green" data-i18n="ludo.home_0">0/4 Home</span>
                 </div>
               </div>
             </div>
@@ -729,8 +729,8 @@
                   <div class="v2-ludo-voice-ring"></div>
                 </div>
                 <div class="v2-ludo-p-meta">
-                  <span class="v2-ludo-p-name" id="v2-ludo-name-blue">Blue</span>
-                  <span class="v2-ludo-p-score" id="v2-ludo-score-blue">0/4 Home</span>
+                  <span class="v2-ludo-p-name" id="v2-ludo-name-blue" data-i18n="ludo.color_blue">Blue</span>
+                  <span class="v2-ludo-p-score" id="v2-ludo-score-blue" data-i18n="ludo.home_0">0/4 Home</span>
                 </div>
               </div>
               <div class="v2-ludo-player-card yellow" id="v2-ludo-p-yellow">
@@ -740,8 +740,8 @@
                   <div class="v2-ludo-voice-ring"></div>
                 </div>
                 <div class="v2-ludo-p-meta">
-                  <span class="v2-ludo-p-name" id="v2-ludo-name-yellow">Yellow</span>
-                  <span class="v2-ludo-p-score" id="v2-ludo-score-yellow">0/4 Home</span>
+                  <span class="v2-ludo-p-name" id="v2-ludo-name-yellow" data-i18n="ludo.color_yellow">Yellow</span>
+                  <span class="v2-ludo-p-score" id="v2-ludo-score-yellow" data-i18n="ludo.home_0">0/4 Home</span>
                 </div>
               </div>
             </div>
@@ -769,7 +769,7 @@
 
               <!-- Main Interactive 3D Dice (Physical Dice: Tap to roll, flies to board center & back) -->
               <div class="v2-ludo-dice-container" id="v2-ludo-dice-container">
-                <button class="v2-ludo-real-dice-btn" id="v2-ludo-dice-btn" onclick="rollLudoDice()" title="Roll Dice">
+                <button class="v2-ludo-real-dice-btn" id="v2-ludo-dice-btn" onclick="rollLudoDice()" title="Roll Dice" data-i18n-title="title.roll_dice">
                   <div class="v2-3d-dice-cube face-5" id="v2-ludo-dice-display" data-face="5">
                     <div class="v2-real-dice-face face-5">
                       <span class="dice-pip pip-tl"></span>
@@ -788,11 +788,11 @@
           <div class="v2-ludo-victory-overlay hidden" id="v2-ludo-victory-overlay">
             <div class="v2-ludo-victory-modal">
               <div class="v2-victory-confetti-icon">🏆</div>
-              <h2 id="v2-ludo-winner-title">Victory!</h2>
+              <h2 id="v2-ludo-winner-title" data-i18n="ludo.victory">Victory!</h2>
               <p id="v2-ludo-winner-subtitle">Player Red dominated the board!</p>
               <div class="v2-ludo-victory-buttons">
                 <button class="v2-btn-victory-exit" onclick="exitLudoToLounge()">
-                  <i class="fa-solid fa-comments"></i> Back to Group
+                  <i class="fa-solid fa-comments"></i> <span data-i18n="ludo.back_to_group">Back to Group</span>
                 </button>
               </div>
             </div>
@@ -803,8 +803,8 @@
         <div class="v2-ludo-floating-dock hidden" id="v2-ludo-floating-dock" onclick="expandLudoGame()">
           <span class="v2-dock-dice-icon" id="v2-dock-dice">🎲</span>
           <div class="v2-dock-meta">
-            <span class="v2-dock-title">Ludo Game</span>
-            <span class="v2-dock-status" id="v2-dock-status">Tap to open</span>
+            <span class="v2-dock-title" data-i18n="ludo.title">Ludo Game</span>
+            <span class="v2-dock-status" id="v2-dock-status" data-i18n="ludo.tap_to_open">Tap to open</span>
           </div>
         </div>
 
@@ -818,10 +818,10 @@
           </div>
 
           <h3 class="v2-search-title" id="v2-search-title">
-            ✨ Finding a Stranger...
+            <span data-i18n="call.finding_stranger">✨ Finding a Stranger...</span>
           </h3>
           <p class="v2-search-sub" id="v2-search-sub">
-            Matching you with random online users worldwide.
+            <span data-i18n="call.matching_desc">Matching you with random online users worldwide.</span>
           </p>
 
           <!-- Inline Media Permission Unblock Guidance (Shown if camera/mic blocked) -->
@@ -830,9 +830,9 @@
               <i class="fa-solid fa-lock text-rose-400"></i>
             </div>
             <div class="v2-perm-text-content">
-              <strong>Camera or Microphone Access Blocked</strong>
+              <strong data-i18n="call.perm_blocked_title">Camera or Microphone Access Blocked</strong>
               <p id="v2-perm-guide-desc">
-                Tap the lock icon 🔒 in your browser address bar to allow permissions.
+                <span data-i18n="call.perm_blocked_desc">Tap the lock icon 🔒 in your browser address bar to allow permissions.</span>
               </p>
             </div>
           </div>
@@ -844,13 +844,13 @@
           <div class="v2-engaged-box" id="v2-engaged-box">
             <div class="v2-engaged-actions">
               <button class="v2-btn-engaged-share" onclick="openV2ShareModal()">
-                <i class="fa-solid fa-share-nodes"></i> Invite Friends 🚀
+                <i class="fa-solid fa-share-nodes"></i> <span data-i18n="call.invite_friends_rocket">Invite Friends 🚀</span>
               </button>
               <button class="v2-btn-engaged-group" id="v2-btn-engaged-group" onclick="v2ReturnToGroupChat()">
-                <i class="fa-solid fa-comments text-amber-400"></i> Join Group Chat 💬
+                <i class="fa-solid fa-comments text-amber-400"></i> <span data-i18n="call.join_group_chat">Join Group Chat 💬</span>
               </button>
               <button class="v2-btn-engaged-switch" id="v2-btn-engaged-switch" onclick="v2SwitchModeAndSearch()">
-                <i class="fa-solid fa-video"></i> Switch to Video 📹
+                <i class="fa-solid fa-video"></i> <span data-i18n="call.switch_video">Switch to Video 📹</span>
               </button>
             </div>
           </div>
@@ -858,50 +858,50 @@
           <!-- Stop Searching Button -->
           <button class="v2-btn-stop-search" id="v2-btn-stop-search" onclick="v2StopCall()">
             <i class="fa-solid fa-stop text-rose-400" id="v2-btn-stop-search-icon"></i>
-            <span id="v2-btn-stop-search-label">Stop Searching</span>
+            <span id="v2-btn-stop-search-label" data-i18n="call.stop_searching">Stop Searching</span>
           </button>
         </div>
 
         <!-- Floating Voice Persona Bar (Privacy / Anonymous Voice) -->
         <div class="v2-voice-selector-bar hidden" id="v2-voice-selector-bar" role="region" aria-label="Voice Masking">
           <div class="v2-voice-pill-group">
-            <button type="button" class="v2-voice-chip active" id="v2-voice-chip-normal" onclick="setVoicePersona('normal')" title="Original Voice">
+            <button type="button" class="v2-voice-chip active" id="v2-voice-chip-normal" onclick="setVoicePersona('normal')" title="Original Voice" data-i18n-title="title.voice_original">
               <span class="v2-voice-chip-icon">🎙️</span>
-              <span class="v2-voice-chip-label">Normal</span>
+              <span class="v2-voice-chip-label" data-i18n="call.voice_normal">Normal</span>
             </button>
-            <button type="button" class="v2-voice-chip" id="v2-voice-chip-girl" onclick="setVoicePersona('girl')" title="Girl Voice">
+            <button type="button" class="v2-voice-chip" id="v2-voice-chip-girl" onclick="setVoicePersona('girl')" title="Girl Voice" data-i18n-title="settings.voice_girl">
               <span class="v2-voice-chip-icon">👩</span>
-              <span class="v2-voice-chip-label">Girl</span>
+              <span class="v2-voice-chip-label" data-i18n="call.voice_girl">Girl</span>
             </button>
-            <button type="button" class="v2-voice-chip" id="v2-voice-chip-boy" onclick="setVoicePersona('boy')" title="Boy Voice">
+            <button type="button" class="v2-voice-chip" id="v2-voice-chip-boy" onclick="setVoicePersona('boy')" title="Boy Voice" data-i18n-title="settings.voice_boy">
               <span class="v2-voice-chip-icon">👨</span>
-              <span class="v2-voice-chip-label">Boy</span>
+              <span class="v2-voice-chip-label" data-i18n="call.voice_boy">Boy</span>
             </button>
           </div>
           <div class="v2-voice-divider"></div>
-          <button type="button" class="v2-voice-test-btn" id="v2-voice-test-btn" onclick="triggerVoiceSelfTest()" title="Test My Voice (Say Hello)">
+          <button type="button" class="v2-voice-test-btn" id="v2-voice-test-btn" onclick="triggerVoiceSelfTest()" title="Test My Voice (Say Hello)" data-i18n-title="title.test_voice">
             <i class="fa-solid fa-headphones" id="v2-voice-test-icon"></i>
-            <span class="v2-voice-test-label" id="v2-voice-test-label">Test</span>
+            <span class="v2-voice-test-label" id="v2-voice-test-label" data-i18n="call.voice_test">Test</span>
           </button>
         </div>
 
         <!-- Floating Call Control Toolbar (Hidden on Mode Selection Screen) -->
         <div class="v2-control-toolbar hidden" id="v2-control-toolbar">
-          <button class="v2-ctrl-btn" id="v2-btn-audio-attach" title="Share Photo or Video"
+          <button class="v2-ctrl-btn" id="v2-btn-audio-attach" title="Share Photo or Video" data-i18n-title="title.share_media"
             onclick="openV2CallAttachModal()">
             <i class="fa-solid fa-paperclip"></i>
           </button>
-          <button class="v2-ctrl-btn" id="v2-btn-mute" title="Toggle Mic" onclick="toggleAudio()">
+          <button class="v2-ctrl-btn" id="v2-btn-mute" title="Toggle Mic" data-i18n-title="title.toggle_mic" onclick="toggleAudio()">
             <i class="fa-solid fa-microphone"></i>
           </button>
-          <button class="v2-ctrl-btn" id="v2-btn-cam" title="Toggle Cam" onclick="toggleVideo()">
+          <button class="v2-ctrl-btn" id="v2-btn-cam" title="Toggle Cam" data-i18n-title="title.toggle_cam" onclick="toggleVideo()">
             <i class="fa-solid fa-video"></i>
           </button>
 
           <!-- Main Primary Action Button (Back to Group) -->
-          <button class="v2-btn-primary back-to-group" id="v2-btn-next" onclick="v2ReturnToGroupChat(false)" title="Back to Group Chat">
+          <button class="v2-btn-primary back-to-group" id="v2-btn-next" onclick="v2ReturnToGroupChat(false)" title="Back to Group Chat" data-i18n-title="chat.back_to_group">
             <i class="fa-solid fa-comments"></i>
-            <span id="v2-next-label">Back to Group</span>
+            <span id="v2-next-label" data-i18n="ludo.back_to_group">Back to Group</span>
           </button>
         </div>
 
@@ -911,19 +911,19 @@
 
           <!-- Top Sticky Bar inside Private Chat Window -->
           <div class="v2-chat-top-bar" id="v2-chat-top-bar">
-            <button class="v2-btn-chat-back-group" id="v2-btn-chat-back-group" onclick="v2ReturnToGroupChat(false)" title="Back to Group Chat">
+            <button class="v2-btn-chat-back-group" id="v2-btn-chat-back-group" onclick="v2ReturnToGroupChat(false)" title="Back to Group Chat" data-i18n-title="chat.back_to_group">
               <i class="fa-solid fa-chevron-left"></i>
-              <span>Back to Group</span>
+              <span data-i18n="ludo.back_to_group">Back to Group</span>
             </button>
             <div class="v2-chat-peer-status" id="v2-chat-peer-status">
               <span class="v2-live-pulse-dot" id="v2-chat-peer-dot"></span>
-              <span id="v2-chat-peer-status-text">Private Chat</span>
+              <span id="v2-chat-peer-status-text" data-i18n="call.private_chat">Private Chat</span>
             </div>
             <div class="v2-chat-upgrade-actions" id="v2-chat-upgrade-actions">
-              <button class="v2-btn-upgrade-mode video" id="v2-btn-upgrade-video" onclick="requestInCallModeUpgrade('video')" title="Invite Stranger to Video Call">
+              <button class="v2-btn-upgrade-mode video" id="v2-btn-upgrade-video" onclick="requestInCallModeUpgrade('video')" title="Invite Stranger to Video Call" data-i18n-title="title.upgrade_video">
                 <i class="fa-solid fa-video"></i>
               </button>
-              <button class="v2-btn-upgrade-mode audio" id="v2-btn-upgrade-audio" onclick="requestInCallModeUpgrade('audio')" title="Invite Stranger to Voice Call">
+              <button class="v2-btn-upgrade-mode audio" id="v2-btn-upgrade-audio" onclick="requestInCallModeUpgrade('audio')" title="Invite Stranger to Voice Call" data-i18n-title="call.invite_voice_title">
                 <i class="fa-solid fa-microphone"></i>
               </button>
             </div>
@@ -942,20 +942,20 @@
           <div class="v2-chat-input-row" id="v2-chat-input-row">
             <div id="v2-chat-dock-hint" class="v2-dock-hint hidden"></div>
             <div class="v2-chat-input-pill">
-              <button class="v2-attach-btn" id="v2-btn-attachment-menu" title="Share Photo/Video or Play Games" type="button" onclick="openV2AttachmentMenu()">
+              <button class="v2-attach-btn" id="v2-btn-attachment-menu" title="Share Photo/Video or Play Games" data-i18n-title="title.attach_menu" type="button" onclick="openV2AttachmentMenu()">
                 <i class="fa-solid fa-paperclip"></i>
               </button>
               <input type="file" id="v2-media-file-input" accept="image/*,video/*" style="display: none"
                 onchange="v2HandleMediaUpload(event)" />
-              <textarea id="chat-input" placeholder="Type a message..." rows="1" autocomplete="off">Hi 👋</textarea>
-              <button class="v2-send-btn" id="btn-send-chat" title="Send">
+              <textarea id="chat-input" placeholder="Type a message..." data-i18n-placeholder="call.type_message" rows="1" autocomplete="off">Hi 👋</textarea>
+              <button class="v2-send-btn" id="btn-send-chat" title="Send" data-i18n-title="chat.send">
                 <i class="fa-solid fa-paper-plane"></i>
               </button>
             </div>
           </div>
           <div class="v2-chat-disconnected-bar hidden" id="v2-chat-disconnected-bar">
-            <button class="v2-btn-disc-back-group" id="v2-btn-chat-disc-back" onclick="v2ReturnToGroupChat(false)" title="Back to Group Chat">
-              <i class="fa-solid fa-comments"></i> Back to Group Chat
+            <button class="v2-btn-disc-back-group" id="v2-btn-chat-disc-back" onclick="v2ReturnToGroupChat(false)" title="Back to Group Chat" data-i18n-title="chat.back_to_group">
+              <i class="fa-solid fa-comments"></i> <span data-i18n="chat.back_to_group">Back to Group Chat</span>
             </button>
           </div>
         </div>
@@ -966,60 +966,60 @@
     <div class="v2-modal-overlay hidden" id="v2-share-modal" onclick="closeV2ShareModal(event)">
       <div class="v2-modal-card v2-timeout-card" onclick="event.stopPropagation()">
         <div class="v2-timeout-header">
-          <span class="v2-timeout-badge" id="v2-timeout-badge-text"><i class="fa-solid fa-lock text-purple-400"></i> Private Link</span>
+          <span class="v2-timeout-badge" id="v2-timeout-badge-text"><i class="fa-solid fa-lock text-purple-400"></i> <span data-i18n="share.private_link">Private Link</span></span>
           <button class="v2-close-btn" onclick="closeV2ShareModal()">&times;</button>
         </div>
         <div class="v2-timeout-body">
-          <div class="v2-timeout-status-badge invite-mode" id="v2-timeout-status-heading">
+          <div class="v2-timeout-status-badge invite-mode" id="v2-timeout-status-heading" data-i18n="share.invite_heading">
             🚀 Invite Friends to HashGANG!
           </div>
-          <p class="v2-timeout-subtext" id="v2-timeout-subtext-para">
+          <p class="v2-timeout-subtext" id="v2-timeout-subtext-para" data-i18n="share.invite_subtext">
             Share your personal room link below to jump directly into a private chat or match instantly with active online users!
           </p>
           <!-- Mode Selector for Private Link -->
           <div class="v2-share-mode-selector hidden" id="v2-share-mode-selector">
             <button class="v2-share-mode-pill active" id="v2-share-pill-video" onclick="switchShare1v1Mode('video')">
-              <i class="fa-solid fa-video"></i> Video
+              <i class="fa-solid fa-video"></i> <span data-i18n="invite.mode_video">Video</span>
             </button>
             <button class="v2-share-mode-pill" id="v2-share-pill-audio" onclick="switchShare1v1Mode('audio')">
-              <i class="fa-solid fa-phone"></i> Audio
+              <i class="fa-solid fa-phone"></i> <span data-i18n="invite.mode_audio">Audio</span>
             </button>
             <button class="v2-share-mode-pill" id="v2-share-pill-text" onclick="switchShare1v1Mode('text')">
-              <i class="fa-solid fa-comment"></i> Text
+              <i class="fa-solid fa-comment"></i> <span data-i18n="invite.mode_text">Text</span>
             </button>
           </div>
 
           <!-- Secret Link Preview / Copy Box -->
           <div class="v2-share-link-input-box hidden" id="v2-share-link-input-box">
             <input type="text" readonly id="v2-share-link-input" class="v2-share-link-input" />
-            <button class="v2-btn-copy-inline" onclick="copyV2TimeoutInviteLink()" title="Copy Link">
+            <button class="v2-btn-copy-inline" onclick="copyV2TimeoutInviteLink()" title="Copy Link" data-i18n-title="settings.copy_link">
               <i class="fa-solid fa-copy"></i>
             </button>
           </div>
 
           <div class="v2-timeout-trust-box" id="v2-timeout-trust-box">
-            <div class="v2-trust-pill">🛡️ 100% Real Humans • Zero AI / Fake Bots</div>
-            <p class="v2-trust-desc">We strictly don't use fake bots, so queue times depend on real people.</p>
+            <div class="v2-trust-pill" data-i18n="share.trust_pill">🛡️ 100% Real Humans • Zero AI / Fake Bots</div>
+            <p class="v2-trust-desc" data-i18n="share.trust_desc">We strictly don't use fake bots, so queue times depend on real people.</p>
           </div>
           <div class="v2-timeout-protip-box" id="v2-timeout-protip-box">
-            <div class="v2-protip-title"><i class="fa-solid fa-lightbulb text-amber-400"></i> Pro-Tip (Instant Connect):</div>
-            <p>Share this link in your <strong>WhatsApp / Telegram Groups</strong>! When anyone from your group joins, people online will match instantly with you!</p>
+            <div class="v2-protip-title"><i class="fa-solid fa-lightbulb text-amber-400"></i> <span data-i18n="share.protip_title">Pro-Tip (Instant Connect):</span></div>
+            <p data-i18n-html="share.protip_desc">Share this link in your <strong>WhatsApp / Telegram Groups</strong>! When anyone from your group joins, people online will match instantly with you!</p>
           </div>
           <div class="v2-timeout-actions">
             <div class="v2-share-primary-grid">
               <button class="v2-btn-primary-share wa" onclick="triggerV2TimeoutNativeShare('whatsapp')">
-                <i class="fa-brands fa-whatsapp"></i> Share on WhatsApp
+                <i class="fa-brands fa-whatsapp"></i> <span data-i18n="share.wa">Share on WhatsApp</span>
               </button>
               <button class="v2-btn-primary-share tg" onclick="triggerV2TimeoutNativeShare('telegram')">
-                <i class="fa-brands fa-telegram"></i> Share on Telegram
+                <i class="fa-brands fa-telegram"></i> <span data-i18n="share.tg">Share on Telegram</span>
               </button>
             </div>
             <div class="v2-timeout-secondary-actions">
               <button class="v2-btn-copy-link" onclick="copyV2TimeoutInviteLink()">
-                <i class="fa-solid fa-copy"></i> Copy Link
+                <i class="fa-solid fa-copy"></i> <span data-i18n="settings.copy_link">Copy Link</span>
               </button>
               <button class="v2-btn-retry-search" id="v2-btn-timeout-retry" onclick="handleDynamicModalAction()">
-                <i class="fa-solid fa-bolt" id="v2-btn-timeout-retry-icon"></i> <span id="v2-btn-timeout-retry-text">Start Chat</span>
+                <i class="fa-solid fa-bolt" id="v2-btn-timeout-retry-icon"></i> <span id="v2-btn-timeout-retry-text" data-i18n="share.start_chat">Start Chat</span>
               </button>
             </div>
           </div>
@@ -1031,59 +1031,59 @@
     <div class="v2-modal-overlay hidden" id="v2-group-report-modal" onclick="closeGroupReportModal(event)">
       <div class="v2-modal-card v2-report-modal-card" onclick="event.stopPropagation()">
         <div class="v2-timeout-header">
-          <span class="v2-timeout-badge report-badge"><i class="fa-solid fa-flag text-rose-500"></i> Report to Community</span>
+          <span class="v2-timeout-badge report-badge"><i class="fa-solid fa-flag text-rose-500"></i> <span data-i18n="report.title">Report to Community</span></span>
           <button class="v2-close-btn" onclick="closeGroupReportModal()">&times;</button>
         </div>
         <div class="v2-report-modal-body">
           <div class="v2-report-target-info">
-            <span class="v2-report-target-label">Reporting message from:</span>
+            <span class="v2-report-target-label" data-i18n="report.from">Reporting message from:</span>
             <span class="v2-report-target-nick" id="v2-report-target-nick">Stranger</span>
           </div>
           <div class="v2-report-snippet-box">
             <p id="v2-report-message-snippet">"..."</p>
           </div>
-          <p class="v2-report-instruction">Select a reason to flag this message for community moderation:</p>
+          <p class="v2-report-instruction" data-i18n="report.instruction">Select a reason to flag this message for community moderation:</p>
           <div class="v2-report-reasons-grid">
             <button type="button" class="v2-report-reason-btn active" data-reason="abuse" onclick="selectReportReason(this)">
               <span class="reason-icon">🚫</span>
               <div class="reason-text">
-                <strong>Abuse / Harassment</strong>
-                <small>Hate speech, insults or bullying</small>
+                <strong data-i18n="report.abuse">Abuse / Harassment</strong>
+                <small data-i18n="report.abuse_desc">Hate speech, insults or bullying</small>
               </div>
             </button>
             <button type="button" class="v2-report-reason-btn" data-reason="inappropriate" onclick="selectReportReason(this)">
               <span class="reason-icon">🔞</span>
               <div class="reason-text">
-                <strong>Inappropriate / Adult</strong>
-                <small>Sexually explicit or vulgar</small>
+                <strong data-i18n="report.inappropriate">Inappropriate / Adult</strong>
+                <small data-i18n="report.inappropriate_desc">Sexually explicit or vulgar</small>
               </div>
             </button>
             <button type="button" class="v2-report-reason-btn" data-reason="spam" onclick="selectReportReason(this)">
               <span class="reason-icon">📢</span>
               <div class="reason-text">
-                <strong>Spam or Links</strong>
-                <small>Scams, ads or promotional links</small>
+                <strong data-i18n="report.spam">Spam or Links</strong>
+                <small data-i18n="report.spam_desc">Scams, ads or promotional links</small>
               </div>
             </button>
             <button type="button" class="v2-report-reason-btn" data-reason="impersonation" onclick="selectReportReason(this)">
               <span class="reason-icon">🎭</span>
               <div class="reason-text">
-                <strong>Impersonation / Fake Name</strong>
-                <small>Pretending to be someone else</small>
+                <strong data-i18n="report.impersonation">Impersonation / Fake Name</strong>
+                <small data-i18n="report.impersonation_desc">Pretending to be someone else</small>
               </div>
             </button>
             <button type="button" class="v2-report-reason-btn" data-reason="child_safety" onclick="selectReportReason(this)">
               <span class="reason-icon">🛡️</span>
               <div class="reason-text">
-                <strong>Underage / Child Safety</strong>
-                <small>Minor safety or exploitation (Zero Tolerance)</small>
+                <strong data-i18n="report.child_safety">Underage / Child Safety</strong>
+                <small data-i18n="report.child_safety_desc">Minor safety or exploitation (Zero Tolerance)</small>
               </div>
             </button>
           </div>
           <div class="v2-report-actions">
-            <button type="button" class="v2-btn-cancel-report" onclick="closeGroupReportModal()">Cancel</button>
+            <button type="button" class="v2-btn-cancel-report" onclick="closeGroupReportModal()" data-i18n="report.cancel">Cancel</button>
             <button type="button" class="v2-btn-submit-report" id="v2-btn-submit-group-report" onclick="submitGroupReport()">
-              <i class="fa-solid fa-flag"></i> Submit Report
+              <i class="fa-solid fa-flag"></i> <span data-i18n="report.submit">Submit Report</span>
             </button>
           </div>
         </div>
@@ -1094,39 +1094,39 @@
     <div class="v2-modal-overlay hidden" id="v2-attachment-modal" onclick="closeV2AttachmentMenu(event)">
       <div class="v2-modal-card v2-attach-menu-card" onclick="event.stopPropagation()">
         <div class="v2-timeout-header">
-          <span class="v2-timeout-badge"><i class="fa-solid fa-sparkles text-purple-400"></i> Share & Play</span>
+          <span class="v2-timeout-badge"><i class="fa-solid fa-sparkles text-purple-400"></i> <span data-i18n="attach.share_play">Share &amp; Play</span></span>
           <button class="v2-close-btn" onclick="closeV2AttachmentMenu()">&times;</button>
         </div>
         <div class="v2-attach-top-row">
-          <button class="v2-attach-quick-btn gif-btn" onclick="openV2GifDrawer('gif', 'private')" type="button" title="Send a GIF">
+          <button class="v2-attach-quick-btn gif-btn" onclick="openV2GifDrawer('gif', 'private')" type="button" title="Send a GIF" data-i18n-title="title.send_gif">
             <span class="v2-quick-btn-icon"><i class="fa-solid fa-film"></i></span>
-            <span class="v2-quick-btn-label">GIFs</span>
+            <span class="v2-quick-btn-label" data-i18n="drawer.gifs">GIFs</span>
           </button>
-          <button class="v2-attach-quick-btn sticker-btn" onclick="openV2GifDrawer('sticker', 'private')" type="button" title="Send a Sticker">
+          <button class="v2-attach-quick-btn sticker-btn" onclick="openV2GifDrawer('sticker', 'private')" type="button" title="Send a Sticker" data-i18n-title="title.send_sticker">
             <span class="v2-quick-btn-icon"><i class="fa-solid fa-note-sticky"></i></span>
-            <span class="v2-quick-btn-label">Stickers</span>
+            <span class="v2-quick-btn-label" data-i18n="drawer.stickers">Stickers</span>
           </button>
         </div>
         <div class="v2-attach-menu-grid">
           <button class="v2-attach-tile view-once-tile" onclick="triggerAttachmentMediaUpload(true)">
             <div class="v2-attach-tile-icon"><span class="v2-view-once-badge-icon">1</span></div>
             <div class="v2-attach-tile-body">
-              <span class="v2-attach-tile-label">Photo / Video</span>
-              <span class="v2-attach-tile-sub">Share a camera picture or clip</span>
+              <span class="v2-attach-tile-label" data-i18n="attach.photo_video">Photo / Video</span>
+              <span class="v2-attach-tile-sub" data-i18n="attach.photo_video_sub">Share a camera picture or clip</span>
             </div>
           </button>
           <button class="v2-attach-tile rps-tile" onclick="triggerManualGameChallenge('rps')">
             <div class="v2-attach-tile-icon"><span style="font-size: 1.6rem; line-height: 1;">✊</span></div>
             <div class="v2-attach-tile-body">
-              <span class="v2-attach-tile-label">Rock-Paper-Scissors</span>
-              <span class="v2-attach-tile-sub">Best of 3 fast 15s duel</span>
+              <span class="v2-attach-tile-label" data-i18n="attach.rps">Rock-Paper-Scissors</span>
+              <span class="v2-attach-tile-sub" data-i18n="attach.rps_sub">Best of 3 fast 15s duel</span>
             </div>
           </button>
           <button class="v2-attach-tile balloon-tile" onclick="triggerManualGameChallenge('balloon')">
             <div class="v2-attach-tile-icon"><span style="font-size: 1.6rem; line-height: 1;">🎈</span></div>
             <div class="v2-attach-tile-body">
-              <span class="v2-attach-tile-label">Balloon Pop Duel</span>
-              <span class="v2-attach-tile-sub">30s live speed pop battle</span>
+              <span class="v2-attach-tile-label" data-i18n="attach.balloon">Balloon Pop Duel</span>
+              <span class="v2-attach-tile-sub" data-i18n="attach.balloon_sub">30s live speed pop battle</span>
             </div>
           </button>
         </div>
@@ -1137,15 +1137,15 @@
     <div class="v2-modal-overlay hidden" id="v2-call-attach-modal" onclick="closeV2CallAttachModal(event)">
       <div class="v2-modal-card v2-attach-menu-card" onclick="event.stopPropagation()">
         <div class="v2-timeout-header">
-          <span class="v2-timeout-badge"><i class="fa-solid fa-paperclip text-purple-400"></i> Share Media in Call</span>
+          <span class="v2-timeout-badge"><i class="fa-solid fa-paperclip text-purple-400"></i> <span data-i18n="attach.share_media_call">Share Media in Call</span></span>
           <button class="v2-close-btn" onclick="closeV2CallAttachModal()">&times;</button>
         </div>
         <div class="v2-attach-menu-grid">
           <button class="v2-attach-tile view-once-tile" onclick="selectCallMediaMode(true)">
             <div class="v2-attach-tile-icon"><span class="v2-view-once-badge-icon">1</span></div>
             <div class="v2-attach-tile-body">
-              <span class="v2-attach-tile-label">Photo / Video</span>
-              <span class="v2-attach-tile-sub">Share a camera picture or clip</span>
+              <span class="v2-attach-tile-label" data-i18n="attach.photo_video">Photo / Video</span>
+              <span class="v2-attach-tile-sub" data-i18n="attach.photo_video_sub">Share a camera picture or clip</span>
             </div>
           </button>
         </div>
@@ -1158,46 +1158,46 @@
         <div class="v2-gif-drawer-header">
           <div class="v2-gif-tabs">
             <button class="v2-gif-tab-btn active" id="v2-tab-gifs" onclick="switchGifTab('gif')" type="button">
-              <i class="fa-solid fa-film"></i> GIFs
+              <i class="fa-solid fa-film"></i> <span data-i18n="drawer.gifs">GIFs</span>
             </button>
             <button class="v2-gif-tab-btn" id="v2-tab-stickers" onclick="switchGifTab('sticker')" type="button">
-              <i class="fa-solid fa-note-sticky"></i> Stickers
+              <i class="fa-solid fa-note-sticky"></i> <span data-i18n="drawer.stickers">Stickers</span>
             </button>
           </div>
-          <button class="v2-close-btn" onclick="closeV2GifDrawer()" title="Close">&times;</button>
+          <button class="v2-close-btn" onclick="closeV2GifDrawer()" title="Close" data-i18n-title="title.close">&times;</button>
         </div>
 
         <div class="v2-gif-search-bar">
           <i class="fa-solid fa-magnifying-glass v2-gif-search-icon"></i>
-          <input type="text" id="v2-gif-search-input" placeholder="Search GIFs on GIPHY..." autocomplete="off" oninput="debounceGifSearch()" />
+          <input type="text" id="v2-gif-search-input" placeholder="Search GIFs on GIPHY..." data-i18n-placeholder="gif.search" autocomplete="off" oninput="debounceGifSearch()" />
           <button class="v2-gif-search-clear hidden" id="v2-gif-search-clear" onclick="clearGifSearch()" type="button">&times;</button>
         </div>
 
         <div class="v2-gif-chips-scroll" id="v2-gif-chips">
-          <button class="v2-gif-chip active" onclick="selectGifCategory('trending')" type="button">🔥 Trending</button>
-          <button class="v2-gif-chip" onclick="selectGifCategory('funny')" type="button">😂 Funny</button>
-          <button class="v2-gif-chip" onclick="selectGifCategory('love')" type="button">❤️ Love</button>
-          <button class="v2-gif-chip" onclick="selectGifCategory('dance')" type="button">💃 Dance</button>
-          <button class="v2-gif-chip" onclick="selectGifCategory('shocked')" type="button">😮 Shocked</button>
-          <button class="v2-gif-chip" onclick="selectGifCategory('sad')" type="button">😢 Sad</button>
-          <button class="v2-gif-chip" onclick="selectGifCategory('clap')" type="button">👏 Clap</button>
-          <button class="v2-gif-chip" onclick="selectGifCategory('fire')" type="button">🔥 Fire</button>
+          <button class="v2-gif-chip active" onclick="selectGifCategory('trending')" type="button" data-i18n="gif.cat_trending">🔥 Trending</button>
+          <button class="v2-gif-chip" onclick="selectGifCategory('funny')" type="button" data-i18n="gif.cat_funny">😂 Funny</button>
+          <button class="v2-gif-chip" onclick="selectGifCategory('love')" type="button" data-i18n="gif.cat_love">❤️ Love</button>
+          <button class="v2-gif-chip" onclick="selectGifCategory('dance')" type="button" data-i18n="gif.cat_dance">💃 Dance</button>
+          <button class="v2-gif-chip" onclick="selectGifCategory('shocked')" type="button" data-i18n="gif.cat_shocked">😮 Shocked</button>
+          <button class="v2-gif-chip" onclick="selectGifCategory('sad')" type="button" data-i18n="gif.cat_sad">😢 Sad</button>
+          <button class="v2-gif-chip" onclick="selectGifCategory('clap')" type="button" data-i18n="gif.cat_clap">👏 Clap</button>
+          <button class="v2-gif-chip" onclick="selectGifCategory('fire')" type="button" data-i18n="gif.cat_fire">🔥 Fire</button>
         </div>
 
         <div class="v2-gif-grid" id="v2-gif-grid"></div>
 
         <div class="v2-gif-loader hidden" id="v2-gif-loader">
           <div class="v2-gif-spinner"></div>
-          <span>Loading media...</span>
+          <span data-i18n="gif.loading">Loading media...</span>
         </div>
 
         <div class="v2-gif-empty hidden" id="v2-gif-empty">
           <i class="fa-solid fa-face-meh"></i>
-          <p>No results found. Try another search!</p>
+          <p data-i18n="gif.empty">No results found. Try another search!</p>
         </div>
 
         <div class="v2-gif-attribution">
-          <span>Powered by <strong>GIPHY</strong></span>
+          <span data-i18n-html="gif.powered">Powered by <strong>GIPHY</strong></span>
         </div>
       </div>
     </div>
@@ -1208,14 +1208,14 @@
         <div class="v2-peek-header">
           <div class="v2-peek-title-group">
             <span class="v2-peek-icon"><i class="fa-solid fa-quote-left"></i></span>
-            <span class="v2-peek-title">Original Message Context</span>
+            <span class="v2-peek-title" data-i18n="peek.title">Original Message Context</span>
           </div>
-          <button class="v2-close-btn" onclick="closeV2ContextPeek()" title="Close">&times;</button>
+          <button class="v2-close-btn" onclick="closeV2ContextPeek()" title="Close" data-i18n-title="title.close">&times;</button>
         </div>
 
         <div class="v2-peek-badge-row">
           <span class="v2-peek-status-badge">
-            <i class="fa-solid fa-clock-rotate-left"></i> Auto-cleared from recent feed (50+ msgs ago)
+            <i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="peek.badge">Auto-cleared from recent feed (50+ msgs ago)</span>
           </span>
         </div>
 
@@ -1231,9 +1231,9 @@
 
         <div class="v2-peek-footer">
           <span class="v2-peek-helper-tip">
-            <i class="fa-solid fa-shield-halved"></i> Memory-optimized: older messages roll off the live feed, but quote context is preserved.
+            <i class="fa-solid fa-shield-halved"></i> <span data-i18n="peek.footer_tip">Memory-optimized: older messages roll off the live feed, but quote context is preserved.</span>
           </span>
-          <button class="v2-btn-peek-dismiss" type="button" onclick="closeV2ContextPeek()">Got it</button>
+          <button class="v2-btn-peek-dismiss" type="button" onclick="closeV2ContextPeek()" data-i18n="peek.got_it">Got it</button>
         </div>
       </div>
     </div>
@@ -1241,7 +1241,7 @@
     <!-- Toast Feedback Notification -->
     <div class="v2-toast hidden" id="v2-toast">
       <i class="fa-solid fa-circle-check"></i>
-      <span id="v2-toast-text">Link copied to clipboard!</span>
+      <span id="v2-toast-text" data-i18n="share.link_copied">Link copied to clipboard!</span>
     </div>
     <!-- Off-Screen Background Adsterra Prefetch Buffer -->
     <div id="v2-ad-prefetch-buffer"
@@ -1253,7 +1253,7 @@
       <div class="v2-lightbox-card" id="v2-lightbox-card" onclick="event.stopPropagation()">
         <div class="v2-lightbox-header" id="v2-lightbox-header">
           <div class="v2-lightbox-header-left" id="v2-lightbox-header-title">
-            <span class="v2-lightbox-title-text"><i class="fa-solid fa-photo-film text-purple-400"></i> Media Preview</span>
+            <span class="v2-lightbox-title-text"><i class="fa-solid fa-photo-film text-purple-400"></i> <span data-i18n="media.preview">Media Preview</span></span>
           </div>
           <div class="v2-lightbox-header-right">
             <!-- 7-Second Circular Countdown Badge for View Once -->
@@ -1264,7 +1264,7 @@
               </svg>
               <span id="v2-countdown-text" class="v2-countdown-text">7s</span>
             </div>
-            <button type="button" class="v2-lightbox-close v2-lightbox-header-close" onclick="closeV2Lightbox()" title="Close">&times;</button>
+            <button type="button" class="v2-lightbox-close v2-lightbox-header-close" onclick="closeV2Lightbox()" title="Close" data-i18n-title="title.close">&times;</button>
           </div>
         </div>
 
@@ -1285,13 +1285,13 @@
 
               <div class="v2-hold-tag-pill">
                 <span class="v2-hold-tag-dot"></span>
-                <span id="v2-hold-title">Touch &amp; Hold to View</span>
+                <span id="v2-hold-title" data-i18n="media.hold_title">Touch &amp; Hold to View</span>
               </div>
 
-              <p class="v2-hold-sub" id="v2-hold-sub">Hold down to view • Lifting finger destroys it</p>
+              <p class="v2-hold-sub" id="v2-hold-sub" data-i18n="media.hold_sub">Hold down to view • Lifting finger destroys it</p>
 
               <div class="v2-hold-badge" id="v2-hold-badge">
-                <i class="fa-solid fa-fire-flame-curved"></i> <span id="v2-hold-badge-text">View Once (10s)</span>
+                <i class="fa-solid fa-fire-flame-curved"></i> <span id="v2-hold-badge-text" data-i18n="media.view_once">View Once (10s)</span>
               </div>
             </div>
           </div>
@@ -1301,7 +1301,7 @@
         <div class="v2-lightbox-forensic-footer" id="v2-lightbox-forensic-footer">
           <p class="v2-lightbox-forensic-label" id="v2-lightbox-forensic-label">
             <i class="fa-solid fa-shield-halved text-emerald-400"></i>
-            Forensic Watermarked • Recording &amp; sharing without consent is punishable under IT Rules 2021
+            <span data-i18n="media.forensic_notice">Forensic Watermarked • Recording &amp; sharing without consent is punishable under IT Rules 2021</span>
           </p>
         </div>
 
@@ -1309,8 +1309,8 @@
         <div class="v2-lightbox-blackout hidden" id="v2-lightbox-blackout">
           <div class="v2-blackout-content">
             <i class="fa-solid fa-eye-slash v2-blackout-icon"></i>
-            <h4 class="v2-blackout-title">⚠️ Privacy Protection Activated</h4>
-            <p class="v2-blackout-desc">Screen obscured because app focus was lost. Media has been destroyed to protect privacy.</p>
+            <h4 class="v2-blackout-title" data-i18n="media.blackout_title">⚠️ Privacy Protection Activated</h4>
+            <p class="v2-blackout-desc" data-i18n="media.blackout_desc">Screen obscured because app focus was lost. Media has been destroyed to protect privacy.</p>
           </div>
         </div>
       </div>
@@ -1322,21 +1322,21 @@
         <div class="v2-age-icon-wrap">
           <img src="logo-sm.webp" alt="HashGANG" class="v2-welcome-modal-logo" width="48" height="48" />
         </div>
-        <h3 class="v2-age-title">Welcome to HashGANG</h3>
-        <p class="v2-age-desc">
+        <h3 class="v2-age-title" data-i18n="age.title">Welcome to HashGANG</h3>
+        <p class="v2-age-desc" data-i18n="age.desc">
           Free Instant Stranger Chat in one click.
         </p>
         <div class="v2-age-rules">
-          <span>⚡ No Login or Signup Needed</span>
-          <span>🎭 100% Free & Anonymous</span>
-          <span>🛡️ Safe Community (No Bots)</span>
+          <span data-i18n="age.rule1">⚡ No Login or Signup Needed</span>
+          <span data-i18n="age.rule2">🎭 100% Free & Anonymous</span>
+          <span data-i18n="age.rule3">🛡️ Safe Community (No Bots)</span>
         </div>
         <button class="v2-btn-confirm-age" id="v2-btn-age-confirm" onclick="confirmAgeAndEnter()">
           <i class="fa-solid fa-check" style="font-size: 0.95rem; color: #4ade80;"></i>
-          <span>I am 18+ • Start Chat</span>
+          <span data-i18n="age.confirm">I am 18+ • Start Chat</span>
           <i class="fa-solid fa-arrow-right"></i>
         </button>
-        <span class="v2-age-legal">By entering, you agree to <a href="terms-of-service.html" target="_blank">Terms</a>, <a href="privacy-policy.html" target="_blank">Privacy</a>, and <a href="about.html" target="_blank">About Us</a>.</span>
+        <span class="v2-age-legal" data-i18n-html="age.legal">By entering, you agree to <a href="terms-of-service.html" target="_blank">Terms</a>, <a href="privacy-policy.html" target="_blank">Privacy</a>, and <a href="about.html" target="_blank">About Us</a>.</span>
       </div>
     </div>
 
@@ -1344,21 +1344,21 @@
     <div class="v2-modal-overlay hidden" id="v2-nickname-modal" onclick="closeNicknameModal()">
       <div class="v2-modal-card v2-nick-card" onclick="event.stopPropagation()">
         <div class="v2-modal-header">
-          <h3><i class="fa-solid fa-user-astronaut text-purple-400"></i> Change Nickname</h3>
+          <h3><i class="fa-solid fa-user-astronaut text-purple-400"></i> <span data-i18n="nick.title">Change Nickname</span></h3>
           <button class="v2-close-btn" onclick="closeNicknameModal()">&times;</button>
         </div>
         <div class="v2-modal-body">
-          <p class="v2-nick-help">Choose your anonymous handle (Letters, numbers, spaces, _ - . max 20 chars):</p>
+          <p class="v2-nick-help" data-i18n="nick.help">Choose your anonymous handle (Letters, numbers, spaces, _ - . max 20 chars):</p>
           <div class="v2-nick-input-wrap">
-            <input type="text" id="v2-input-new-nick" maxlength="20" placeholder="e.g. Neon_Falcon" autocomplete="off" />
+            <input type="text" id="v2-input-new-nick" maxlength="20" placeholder="e.g. Neon_Falcon" data-i18n-placeholder="nick.placeholder" autocomplete="off" />
           </div>
           <div id="v2-nick-inline-error" class="v2-nick-inline-error hidden"></div>
           <p class="v2-nick-cooldown-hint" id="v2-nick-cooldown-hint">
-            <i class="fa-solid fa-clock"></i> <span>Can be changed once every 12 hours</span>
+            <i class="fa-solid fa-clock"></i> <span data-i18n="nick.cooldown">Can be changed once every 12 hours</span>
           </p>
           <div class="v2-nick-actions">
-            <button class="v2-btn-cancel-nick" id="v2-btn-nickname-cancel" onclick="closeNicknameModal()">Cancel</button>
-            <button class="v2-btn-save-nick" id="v2-btn-nickname-save" onclick="saveNewNickname()">Save Name</button>
+            <button class="v2-btn-cancel-nick" id="v2-btn-nickname-cancel" onclick="closeNicknameModal()" data-i18n="nick.cancel">Cancel</button>
+            <button class="v2-btn-save-nick" id="v2-btn-nickname-save" onclick="saveNewNickname()" data-i18n="nick.save">Save Name</button>
           </div>
         </div>
       </div>
@@ -1369,12 +1369,12 @@
     <div class="v2-settings-fullscreen-overlay hidden" id="v2-user-profile-modal" onclick="closeUserProfileCard(event)">
       <div class="v2-settings-fullscreen-container v2-profile-fullscreen-container" onclick="event.stopPropagation()">
         <header class="v2-settings-top-nav">
-          <button type="button" class="v2-settings-back-btn" onclick="closeUserProfileCard()" title="Back to Chat">
+          <button type="button" class="v2-settings-back-btn" onclick="closeUserProfileCard()" title="Back to Chat" data-i18n-title="title.back_to_chat">
             <i class="fa-solid fa-arrow-left"></i>
-            <span>Back</span>
+            <span data-i18n="common.back">Back</span>
           </button>
           <div class="v2-settings-nav-title">
-            <h2>Profile</h2>
+            <h2 data-i18n="profile.title">Profile</h2>
           </div>
           <div style="width: 44px;"></div>
         </header>
@@ -1385,12 +1385,12 @@
               <span id="v2-profile-card-avatar" class="v2-profile-card-avatar">S</span>
               <span id="v2-profile-card-crown" class="v2-profile-card-crown hidden"></span>
               <h3 id="v2-profile-card-nick">Stranger</h3>
-              <span id="v2-profile-regular-badge" class="v2-profile-regular-badge hidden" title="Active 7+ days with clean record">
-                <i class="fa-solid fa-shield-check"></i> Regular
+              <span id="v2-profile-regular-badge" class="v2-profile-regular-badge hidden" title="Active 7+ days with clean record" data-i18n-title="title.regular_badge">
+                <i class="fa-solid fa-shield-check"></i> <span data-i18n="profile.regular">Regular</span>
               </span>
             </div>
             <div class="v2-profile-meta-row" style="margin-top: 10px; margin-bottom: 0;">
-              <span id="v2-profile-member-since" class="v2-profile-meta-pill"><i class="fa-regular fa-calendar"></i> Member</span>
+              <span id="v2-profile-member-since" class="v2-profile-meta-pill"><i class="fa-regular fa-calendar"></i> <span data-i18n="profile.member">Member</span></span>
               <span id="v2-profile-crown-label" class="v2-profile-meta-pill hidden"></span>
             </div>
           </div>
@@ -1399,8 +1399,8 @@
 
           <div class="v2-crown-ladder-box" id="v2-profile-crown-ladder-box">
             <div class="v2-crown-ladder-head">
-              <span class="v2-crown-ladder-title">Crown Level</span>
-              <button type="button" class="v2-crown-info-btn" onclick="openCrownInfoModal(event)" title="How Crown Levels Work">
+              <span class="v2-crown-ladder-title" data-i18n="settings.crown_level">Crown Level</span>
+              <button type="button" class="v2-crown-info-btn" onclick="openCrownInfoModal(event)" title="How Crown Levels Work" data-i18n-title="crown.how_title">
                 <i class="fa-solid fa-circle-info"></i>
               </button>
             </div>
@@ -1409,25 +1409,25 @@
           </div>
 
           <div id="v2-profile-mood-section" class="v2-profile-section hidden">
-            <div class="v2-profile-section-lbl">Current Mood</div>
+            <div class="v2-profile-section-lbl" data-i18n="profile.mood">Current Mood</div>
             <div id="v2-profile-mood-pill" class="v2-profile-mood-display"></div>
           </div>
           <div id="v2-profile-langs-section" class="v2-profile-section hidden">
-            <div class="v2-profile-section-lbl">Languages</div>
+            <div class="v2-profile-section-lbl" data-i18n="profile.languages">Languages</div>
             <div id="v2-profile-langs-chips" class="v2-profile-chips-display"></div>
           </div>
           <div id="v2-profile-interests-section" class="v2-profile-section hidden">
-            <div class="v2-profile-section-lbl">Interests</div>
+            <div class="v2-profile-section-lbl" data-i18n="profile.interests">Interests</div>
             <div id="v2-profile-interests-chips" class="v2-profile-chips-display"></div>
           </div>
           <div id="v2-profile-empty-state" class="v2-profile-empty-state hidden">
-            <i class="fa-regular fa-sparkles"></i> This user hasn't set their mood or interests yet.
+            <i class="fa-regular fa-sparkles"></i> <span data-i18n="profile.empty_hint">This user hasn't set their mood or interests yet.</span>
           </div>
 
           <!-- Polls Created Accordion (Collapsed by Default, Latest First) -->
           <div id="v2-profile-polls-accordion" class="v2-profile-polls-accordion hidden">
             <button type="button" id="v2-profile-polls-acc-btn" class="v2-profile-polls-acc-head" onclick="toggleProfilePollsAccordion()">
-              <span><i class="fa-solid fa-square-poll-vertical" style="color:#a78bfa; margin-right:6px;"></i> Polls Created (<span id="v2-profile-polls-count">0</span>)</span>
+              <span><i class="fa-solid fa-square-poll-vertical" style="color:#a78bfa; margin-right:6px;"></i> <span data-i18n="profile.polls_created">Polls Created</span> (<span id="v2-profile-polls-count">0</span>)</span>
               <i id="v2-profile-polls-acc-chev" class="fa-solid fa-chevron-down"></i>
             </button>
             <div id="v2-profile-polls-acc-body" class="v2-profile-polls-acc-body hidden">
@@ -1439,21 +1439,21 @@
         <footer class="v2-profile-sticky-footer">
           <div id="v2-profile-self-actions" class="v2-profile-self-actions hidden" style="display:flex; gap:8px;">
             <button type="button" class="v2-btn-save-nick" style="flex:1;" onclick="openMyProfileEditor()">
-              <i class="fa-solid fa-sliders"></i> Edit Profile
+              <i class="fa-solid fa-sliders"></i> <span data-i18n="profile.edit_profile">Edit Profile</span>
             </button>
             <button type="button" class="v2-profile-action-btn v2-profile-btn-wave" style="flex:1;" onclick="openMyPollsInSettings()">
-              <i class="fa-solid fa-square-poll-vertical"></i> My Polls
+              <i class="fa-solid fa-square-poll-vertical"></i> <span data-i18n="profile.my_polls">My Polls</span>
             </button>
           </div>
           <div id="v2-profile-peer-actions" class="v2-profile-peer-actions hidden">
             <button type="button" id="v2-profile-fav-btn" class="v2-profile-action-btn v2-profile-btn-fav" onclick="toggleFavoriteFromProfileCard()">
-              <i class="fa-solid fa-user-plus"></i> Follow
+              <i class="fa-solid fa-user-plus"></i> <span data-i18n="profile.follow">Follow</span>
             </button>
             <button type="button" class="v2-profile-action-btn v2-profile-btn-ludo" onclick="challengeLudoFromProfileCard()">
-              🎲 Ludo
+              <span data-i18n="profile.ludo">🎲 Ludo</span>
             </button>
             <button type="button" class="v2-profile-action-btn v2-profile-btn-wave" onclick="waveHiFromProfileCard()">
-              👋 Wave Hi
+              <span data-i18n="profile.wave_hi">👋 Wave Hi</span>
             </button>
           </div>
         </footer>
@@ -1475,7 +1475,7 @@
         </div>
         <div class="v2-modal-body" id="v2-profile-picker-body" style="max-height: 62vh; overflow-y: auto;"></div>
         <div style="padding: 10px 16px 14px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: flex-end;">
-          <button type="button" class="v2-btn-save-nick" style="width: 100%;" onclick="closeProfilePickerModal()">Done</button>
+          <button type="button" class="v2-btn-save-nick" style="width: 100%;" onclick="closeProfilePickerModal()" data-i18n="common.done">Done</button>
         </div>
       </div>
     </div>
@@ -1484,17 +1484,17 @@
     <div class="v2-modal-overlay hidden" id="v2-crown-info-modal" style="z-index: 1000020;" onclick="closeCrownInfoModal(event)">
       <div class="v2-modal-card v2-crown-info-card" onclick="event.stopPropagation()">
         <div class="v2-modal-header">
-          <h3 style="margin: 0;"><i class="fa-solid fa-crown" style="color: #fbbf24; margin-right: 6px;"></i> How Crown Levels Work</h3>
+          <h3 style="margin: 0;"><i class="fa-solid fa-crown" style="color: #fbbf24; margin-right: 6px;"></i> <span data-i18n="crown.how_title">How Crown Levels Work</span></h3>
           <button class="v2-close-btn" onclick="closeCrownInfoModal()">&times;</button>
         </div>
         <div class="v2-modal-body" style="font-size: 0.84rem; line-height: 1.55; color: #cbd5e1;">
           <div class="v2-crown-info-item up">
-            <div class="v2-crown-info-lbl"><i class="fa-solid fa-arrow-trend-up"></i> Level Up &amp; Daily Streak</div>
-            <p>Stay active on screen, chat in Group or Private, join Voice/Video calls, play Ludo, and visit daily for <strong>Streak bonus points</strong>.</p>
+            <div class="v2-crown-info-lbl"><i class="fa-solid fa-arrow-trend-up"></i> <span data-i18n="crown.level_up_title">Level Up &amp; Daily Streak</span></div>
+            <p data-i18n-html="crown.level_up_desc">Stay active on screen, chat in Group or Private, join Voice/Video calls, play Ludo, and visit daily for <strong>Streak bonus points</strong>.</p>
           </div>
           <div class="v2-crown-info-item down">
-            <div class="v2-crown-info-lbl"><i class="fa-solid fa-arrow-trend-down"></i> Level Drop &amp; Penalties</div>
-            <p>Long inactivity gaps offline or receiving reports in <strong>Group Chat or Private Text/Audio/Video calls</strong> reduces your points and level.</p>
+            <div class="v2-crown-info-lbl"><i class="fa-solid fa-arrow-trend-down"></i> <span data-i18n="crown.level_down_title">Level Drop &amp; Penalties</span></div>
+            <p data-i18n-html="crown.level_down_desc">Long inactivity gaps offline or receiving reports in <strong>Group Chat or Private Text/Audio/Video calls</strong> reduces your points and level.</p>
           </div>
         </div>
       </div>
@@ -1504,7 +1504,7 @@
     <div class="v2-modal-overlay hidden" id="v2-permission-modal" onclick="closePermissionModal(event)">
       <div class="v2-modal-card v2-perm-card" onclick="event.stopPropagation()">
         <div class="v2-modal-header">
-          <h3><span id="v2-perm-modal-icon">🎙️</span> <span id="v2-perm-modal-title">Microphone Access Needed</span></h3>
+          <h3><span id="v2-perm-modal-icon">🎙️</span> <span id="v2-perm-modal-title" data-i18n="perm.mic_needed">Microphone Access Needed</span></h3>
           <button class="v2-close-btn" onclick="closePermissionModal()">&times;</button>
         </div>
         <div class="v2-modal-body">
@@ -1515,9 +1515,9 @@
           </div>
           <div style="display: flex; gap: 10px; margin-top: 14px;">
             <button type="button" class="v2-btn-save-nick" id="v2-perm-btn-grant" onclick="retryMediaPermission()" style="flex: 1;">
-              <i class="fa-solid fa-unlock"></i> Grant Permission
+              <i class="fa-solid fa-unlock"></i> <span data-i18n="perm.grant">Grant Permission</span>
             </button>
-            <button type="button" class="v2-btn-cancel-nick" onclick="closePermissionModal()">
+            <button type="button" class="v2-btn-cancel-nick" onclick="closePermissionModal()" data-i18n="perm.dismiss">
               Dismiss
             </button>
           </div>
@@ -1530,39 +1530,82 @@
       <div class="v2-settings-fullscreen-container">
         <!-- App-Style Navigation Header with Back and Done buttons -->
         <header class="v2-settings-top-nav">
-          <button type="button" class="v2-settings-back-btn" onclick="closeV2SettingsModal()" title="Back to Chat">
+          <button type="button" class="v2-settings-back-btn" onclick="closeV2SettingsModal()" title="Back to Chat" data-i18n-title="title.back_to_chat">
             <i class="fa-solid fa-arrow-left"></i>
-            <span>Back</span>
+            <span data-i18n="settings.back">Back</span>
           </button>
           <div class="v2-settings-nav-title">
-            <h2>Settings</h2>
+            <h2 data-i18n="settings.title">Settings</h2>
           </div>
           <div style="width: 44px;"></div>
         </header>
 
         <div class="v2-settings-scroll-body">
+          <!-- Card 0: App Language -->
+          <div class="v2-settings-group" id="v2-settings-language-card">
+            <div class="v2-settings-group-title" style="justify-content: space-between;">
+              <span><i class="fa-solid fa-globe text-sky-400"></i> <span data-i18n="settings.app_lang">App Language</span></span>
+              <span id="v2-settings-app-lang-detected" style="font-size:0.74rem; color:#7dd3fc; font-weight:600;">English</span>
+            </div>
+            <p class="v2-settings-desc" data-i18n="settings.app_lang_desc">Choose your interface language (auto-detected from browser by default):</p>
+            <select id="v2-settings-app-lang" class="v2-settings-input" onchange="if(window.setAppLanguage) window.setAppLanguage(this.value, { reloadIfIdle: true });" style="width:100%; cursor:pointer;">
+              <option value="auto" data-i18n="settings.app_lang_auto">Auto (Browser)</option>
+              <option value="en">English</option>
+              <option value="zh">中文 (简体)</option>
+              <option value="ar">العربية (Arabic)</option>
+              <option value="es">Español</option>
+              <option value="pt">Português</option>
+              <option value="ja">日本語</option>
+              <option value="ko">한국어</option>
+              <option value="id">Bahasa Indonesia</option>
+              <option value="ru">Русский</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+              <option value="tr">Türkçe</option>
+              <option value="it">Italiano</option>
+              <option value="vi">Tiếng Việt (Vietnamese)</option>
+              <option value="th">ไทย (Thai)</option>
+              <option value="tl">Filipino (Tagalog)</option>
+              <option value="ms">Bahasa Melayu (Malay)</option>
+              <option value="fa">فارسی (Persian)</option>
+              <option value="pl">Polski (Polish)</option>
+              <option value="uk">Українська (Ukrainian)</option>
+              <option value="nl">Nederlands (Dutch)</option>
+              <option value="el">Ελληνικά (Greek)</option>
+              <option value="sw">Kiswahili (Swahili)</option>
+              <option value="ur">اردو (Urdu)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="te">తెలుగు (Telugu)</option>
+              <option value="ta">தமிழ் (Tamil)</option>
+              <option value="kn">ಕನ್ನಡ (Kannada)</option>
+              <option value="ml">മലയാളം (Malayalam)</option>
+              <option value="bn">বাংলা (Bengali)</option>
+              <option value="mr">मराठी (Marathi)</option>
+            </select>
+          </div>
+
           <!-- Card 1: Account Name -->
           <div class="v2-settings-group">
             <div class="v2-settings-group-title">
-              <i class="fa-solid fa-user text-purple-400"></i> Account Name
+              <i class="fa-solid fa-user text-purple-400"></i> <span data-i18n="settings.account_name">Account Name</span>
             </div>
-            <p class="v2-settings-desc">Your chat name shown to strangers:</p>
+            <p class="v2-settings-desc" data-i18n="settings.account_name_desc">Your chat name shown to strangers:</p>
             <div class="v2-settings-row">
-              <input type="text" id="v2-settings-nick-input" class="v2-settings-input" maxlength="20" placeholder="e.g. Stranger" />
-              <button type="button" class="v2-btn-save-nick" id="v2-btn-save-settings-nick" onclick="saveSettingsNickname()" style="white-space: nowrap; padding: 7px 16px; font-size: 0.88rem;">Save</button>
+              <input type="text" id="v2-settings-nick-input" class="v2-settings-input" maxlength="20" placeholder="e.g. Stranger" data-i18n-placeholder="settings.nick_placeholder" />
+              <button type="button" class="v2-btn-save-nick" id="v2-btn-save-settings-nick" onclick="saveSettingsNickname()" style="white-space: nowrap; padding: 7px 16px; font-size: 0.88rem;" data-i18n="settings.save">Save</button>
             </div>
             <div id="v2-settings-nick-error" class="v2-nick-inline-error hidden"></div>
             <div class="v2-settings-hint" id="v2-settings-nick-hint">
-              <i class="fa-solid fa-clock"></i> You can change your name once every 12 hours
+              <i class="fa-solid fa-clock"></i> <span data-i18n="settings.nick_cooldown">You can change your name once every 12 hours</span>
             </div>
 
             <div class="v2-crown-ladder-box settings-inline" id="v2-settings-crown-box">
               <div class="v2-crown-ladder-head">
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                  <span class="v2-crown-ladder-title">Crown Level</span>
+                  <span class="v2-crown-ladder-title" data-i18n="settings.crown_level">Crown Level</span>
                   <span id="v2-settings-crown-progress" class="v2-crown-progress-pill">New</span>
                 </div>
-                <button type="button" class="v2-crown-info-btn" onclick="openCrownInfoModal(event)" title="How Crown Levels Work">
+                <button type="button" class="v2-crown-info-btn" onclick="openCrownInfoModal(event)" title="How Crown Levels Work" data-i18n-title="crown.how_title">
                   <i class="fa-solid fa-circle-info"></i>
                 </button>
               </div>
@@ -1571,11 +1614,11 @@
                 <div id="v2-settings-crown-bar-fill" class="v2-crown-progress-bar-fill" style="width: 0%;"></div>
               </div>
               <div class="v2-vip-benefits-box">
-                <div class="v2-vip-benefits-title">👑 4,000+ pts VIP &amp; Prestige</div>
+                <div class="v2-vip-benefits-title" data-i18n="settings.vip_title">👑 4,000+ pts VIP &amp; Prestige</div>
                 <ul class="v2-vip-benefits-list">
-                  <li><strong>VIP</strong> (4k) • <strong>ELITE</strong> (6k) • <strong>BOSS</strong> (8.5k) • <strong>LEGEND</strong> (12k)</li>
-                  <li>Nickname reserved even while offline</li>
-                  <li>Up to <strong>45 Follows</strong> &amp; glowing avatar ring</li>
+                  <li data-i18n-html="settings.vip_tiers"><strong>VIP</strong> (4k) • <strong>ELITE</strong> (6k) • <strong>BOSS</strong> (8.5k) • <strong>LEGEND</strong> (12k)</li>
+                  <li data-i18n="settings.vip_reserve">Nickname reserved even while offline</li>
+                  <li data-i18n-html="settings.vip_follows">Up to <strong>45 Follows</strong> &amp; glowing avatar ring</li>
                 </ul>
               </div>
             </div>
@@ -1584,16 +1627,16 @@
           <!-- Card 1B: My Avatar, Mood & Interests (Compact Summary Rows) -->
           <div class="v2-settings-group" id="v2-settings-profile-card">
             <div class="v2-settings-group-title" style="justify-content: space-between;">
-              <span><i class="fa-solid fa-sparkles text-cyan-400"></i> My Avatar, Mood &amp; Interests</span>
-              <span id="v2-profile-save-status" class="v2-profile-save-status hidden"><i class="fa-solid fa-check"></i> Saved</span>
+              <span><i class="fa-solid fa-sparkles text-cyan-400"></i> <span data-i18n="settings.profile_title">My Avatar, Mood &amp; Interests</span></span>
+              <span id="v2-profile-save-status" class="v2-profile-save-status hidden"><i class="fa-solid fa-check"></i> <span data-i18n="settings.saved">Saved</span></span>
             </div>
             <div class="v2-profile-summary-list">
               <div class="v2-profile-summary-row" onclick="openProfilePickerModal('avatar')">
                 <div class="v2-summary-left">
                   <span id="v2-summary-avatar-preview" class="v2-avatar-preview-circle sm">S</span>
                   <div>
-                    <div class="v2-summary-lbl">Avatar Icon</div>
-                    <div id="v2-summary-avatar-text" class="v2-summary-val">First Letter</div>
+                    <div class="v2-summary-lbl" data-i18n="settings.avatar_icon">Avatar Icon</div>
+                    <div id="v2-summary-avatar-text" class="v2-summary-val" data-i18n="profile.first_letter_short">First Letter</div>
                   </div>
                 </div>
                 <button type="button" class="v2-summary-pencil-btn" aria-label="Edit Avatar"><i class="fa-solid fa-pen"></i></button>
@@ -1603,7 +1646,7 @@
                 <div class="v2-summary-left">
                   <span class="v2-summary-ico"><i class="fa-regular fa-face-smile"></i></span>
                   <div>
-                    <div class="v2-summary-lbl">Current Mood</div>
+                    <div class="v2-summary-lbl" data-i18n="profile.mood">Current Mood</div>
                     <div id="v2-summary-mood-text" class="v2-summary-val">😎 Chilling</div>
                   </div>
                 </div>
@@ -1614,7 +1657,7 @@
                 <div class="v2-summary-left">
                   <span class="v2-summary-ico"><i class="fa-solid fa-language"></i></span>
                   <div>
-                    <div class="v2-summary-lbl">Languages</div>
+                    <div class="v2-summary-lbl" data-i18n="profile.languages">Languages</div>
                     <div id="v2-summary-langs-text" class="v2-summary-val">English</div>
                   </div>
                 </div>
@@ -1625,7 +1668,7 @@
                 <div class="v2-summary-left">
                   <span class="v2-summary-ico"><i class="fa-solid fa-heart"></i></span>
                   <div>
-                    <div class="v2-summary-lbl">Interests</div>
+                    <div class="v2-summary-lbl" data-i18n="profile.interests">Interests</div>
                     <div id="v2-summary-interests-text" class="v2-summary-val">🎬 Movies, 🎵 Music</div>
                   </div>
                 </div>
@@ -1639,16 +1682,16 @@
             <button type="button" class="v2-profile-polls-acc-head" onclick="toggleSettingsFollowingAccordion()" style="padding: 15px 18px;">
               <span style="display:flex; align-items:center; gap:8px; font-size:0.92rem;">
                 <i class="fa-solid fa-user-plus text-amber-400"></i>
-                <span>Following (<span id="v2-favorites-count">0</span>/<span id="v2-favorites-max">15</span>)</span>
+                <span><span data-i18n="settings.following">Following</span> (<span id="v2-favorites-count">0</span>/<span id="v2-favorites-max">15</span>)</span>
               </span>
               <i id="v2-settings-favs-acc-chev" class="fa-solid fa-chevron-down"></i>
             </button>
             <div id="v2-settings-favs-acc-body" class="v2-profile-polls-acc-body hidden" style="padding: 0 16px 16px;">
-              <p class="v2-settings-desc" style="margin-top: 10px;">Follow up to <span id="v2-favorites-desc-max">15</span> people to get private alerts when they're back online (your identity stays hidden):</p>
+              <p class="v2-settings-desc" style="margin-top: 10px;" data-i18n-html="settings.following_desc">Follow up to <span id="v2-favorites-desc-max">15</span> people to get private alerts when they're back online (your identity stays hidden):</p>
               <div class="v2-favorites-list" id="v2-settings-favorites-list">
-                <div class="v2-favorites-empty-text">Not following anyone yet. Tap Follow on any profile or <i class="fa-solid fa-user-plus"></i> in chat!</div>
+                <div class="v2-favorites-empty-text" data-i18n-html="settings.following_empty">Not following anyone yet. Tap Follow on any profile or <i class="fa-solid fa-user-plus"></i> in chat!</div>
               </div>
-              <div class="v2-favorites-loss-warning"><i class="fa-solid fa-circle-exclamation"></i> Disabling notifications or uninstalling the app will permanently clear your following list.</div>
+              <div class="v2-favorites-loss-warning"><i class="fa-solid fa-circle-exclamation"></i> <span data-i18n="settings.following_warn">Disabling notifications or uninstalling the app will permanently clear your following list.</span></div>
             </div>
           </div>
 
@@ -1656,19 +1699,19 @@
           <div class="v2-settings-group" id="v2-settings-polls-card" style="padding: 0; overflow: hidden;">
             <button type="button" class="v2-profile-polls-acc-head" onclick="toggleSettingsPollsAccordion()" style="padding: 15px 18px;">
               <span style="display:flex; align-items:center; gap:8px; font-size:0.92rem;">
-                <i class="fa-solid fa-square-poll-vertical text-purple-400"></i> My Polls &amp; Results
+                <i class="fa-solid fa-square-poll-vertical text-purple-400"></i> <span data-i18n="settings.my_polls">My Polls &amp; Results</span>
               </span>
               <i id="v2-settings-polls-acc-chev" class="fa-solid fa-chevron-down"></i>
             </button>
             <div id="v2-settings-polls-acc-body" class="v2-profile-polls-acc-body hidden" style="padding: 0 16px 16px;">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px;">
-                <p class="v2-settings-desc" style="margin:0;">Track votes on your polls &amp; repost approved polls:</p>
-                <button type="button" class="v2-summary-pencil-btn" onclick="loadMyPollsInSettings()" title="Refresh My Polls" style="width:28px; height:28px; flex-shrink:0;">
+                <p class="v2-settings-desc" style="margin:0;" data-i18n="settings.my_polls_desc">Track votes on your polls &amp; repost approved polls:</p>
+                <button type="button" class="v2-summary-pencil-btn" onclick="loadMyPollsInSettings()" title="Refresh My Polls" data-i18n-title="title.refresh_polls" style="width:28px; height:28px; flex-shrink:0;">
                   <i class="fa-solid fa-rotate-right"></i>
                 </button>
               </div>
               <div id="v2-settings-my-polls-list" class="v2-profile-polls-list">
-                <div class="v2-favorites-empty-text">Tap to load your polls...</div>
+                <div class="v2-favorites-empty-text" data-i18n="settings.my_polls_tap">Tap to load your polls...</div>
               </div>
             </div>
           </div>
@@ -1676,31 +1719,31 @@
           <!-- Card 2: Call Voice -->
           <div class="v2-settings-group">
             <div class="v2-settings-group-title">
-              <i class="fa-solid fa-microphone-lines text-pink-400"></i> Call Voice
+              <i class="fa-solid fa-microphone-lines text-pink-400"></i> <span data-i18n="settings.call_voice">Call Voice</span>
             </div>
-            <p class="v2-settings-desc">Choose how your voice sounds in calls:</p>
+            <p class="v2-settings-desc" data-i18n="settings.call_voice_desc">Choose how your voice sounds in calls:</p>
             <div class="v2-voice-selector-cards" id="v2-settings-voice-options">
               <button type="button" class="v2-voice-select-card active" id="v2-set-voice-normal" onclick="applyDefaultVoicePersona('normal')">
                 <span class="v2-voice-card-ico">🎙️</span>
                 <div class="v2-voice-card-meta">
-                  <strong>Normal Voice</strong>
-                  <span>Your original real voice</span>
+                  <strong data-i18n="settings.voice_normal">Normal Voice</strong>
+                  <span data-i18n="settings.voice_normal_desc">Your original real voice</span>
                 </div>
                 <span class="v2-voice-check-badge"><i class="fa-solid fa-check"></i></span>
               </button>
               <button type="button" class="v2-voice-select-card" id="v2-set-voice-girl" onclick="applyDefaultVoicePersona('girl')">
                 <span class="v2-voice-card-ico">👩</span>
                 <div class="v2-voice-card-meta">
-                  <strong>Girl Voice</strong>
-                  <span>High pitch filter</span>
+                  <strong data-i18n="settings.voice_girl">Girl Voice</strong>
+                  <span data-i18n="settings.voice_girl_desc">High pitch filter</span>
                 </div>
                 <span class="v2-voice-check-badge"><i class="fa-solid fa-check"></i></span>
               </button>
               <button type="button" class="v2-voice-select-card" id="v2-set-voice-boy" onclick="applyDefaultVoicePersona('boy')">
                 <span class="v2-voice-card-ico">👨</span>
                 <div class="v2-voice-card-meta">
-                  <strong>Boy Voice</strong>
-                  <span>Deep pitch filter</span>
+                  <strong data-i18n="settings.voice_boy">Boy Voice</strong>
+                  <span data-i18n="settings.voice_boy_desc">Deep pitch filter</span>
                 </div>
                 <span class="v2-voice-check-badge"><i class="fa-solid fa-check"></i></span>
               </button>
@@ -1708,9 +1751,9 @@
             <div class="v2-set-voice-test-wrap">
               <button type="button" class="v2-set-voice-test-btn" id="v2-set-voice-test-btn" onclick="triggerVoiceSelfTest()">
                 <i class="fa-solid fa-headphones" id="v2-set-voice-test-icon"></i>
-                <span id="v2-set-voice-test-label">Test Voice</span>
+                <span id="v2-set-voice-test-label" data-i18n="settings.test_voice">Test Voice</span>
               </button>
-              <span class="v2-set-voice-test-hint">Speak a few words to hear how you sound with this voice</span>
+              <span class="v2-set-voice-test-hint" data-i18n="settings.test_voice_hint">Speak a few words to hear how you sound with this voice</span>
             </div>
           </div>
 
@@ -1718,8 +1761,8 @@
           <div class="v2-settings-group">
             <div class="v2-settings-switch-row">
               <div class="v2-switch-meta">
-                <span class="v2-switch-label"><i class="fa-solid fa-volume-high text-indigo-400"></i> Sounds &amp; Vibration</span>
-                <span class="v2-switch-sub">Play audio chimes and vibrate on matches, messages &amp; alerts</span>
+                <span class="v2-switch-label"><i class="fa-solid fa-volume-high text-indigo-400"></i> <span data-i18n="settings.sounds">Sounds &amp; Vibration</span></span>
+                <span class="v2-switch-sub" data-i18n="settings.sounds_desc">Play audio chimes and vibrate on matches, messages &amp; alerts</span>
               </div>
               <label class="v2-toggle-switch">
                 <input type="checkbox" id="v2-toggle-sound-chimes" checked onchange="toggleSoundMute(this)" />
@@ -1733,17 +1776,17 @@
           <div class="v2-settings-group">
             <div class="v2-perm-card-header">
               <div class="v2-perm-meta">
-                <span class="v2-switch-label"><i class="fa-solid fa-video text-cyan-400"></i> Camera</span>
-                <span class="v2-switch-sub">Required for video chat with strangers</span>
+                <span class="v2-switch-label"><i class="fa-solid fa-video text-cyan-400"></i> <span data-i18n="settings.camera">Camera</span></span>
+                <span class="v2-switch-sub" data-i18n="settings.camera_desc">Required for video chat with strangers</span>
               </div>
               <div class="v2-perm-right">
-                <span class="v2-perm-badge" id="v2-perm-status-cam"><span class="v2-perm-state">Checking...</span></span>
-                <button type="button" class="v2-perm-action-btn" id="v2-btn-req-cam" onclick="requestCamPermission()">Allow Camera</button>
+                <span class="v2-perm-badge" id="v2-perm-status-cam"><span class="v2-perm-state" data-i18n="settings.checking">Checking...</span></span>
+                <button type="button" class="v2-perm-action-btn" id="v2-btn-req-cam" onclick="requestCamPermission()" data-i18n="settings.allow_camera">Allow Camera</button>
               </div>
             </div>
             <div class="v2-perm-help-box hidden" id="v2-cam-unblock-help">
               <i class="fa-solid fa-circle-exclamation text-amber-400"></i>
-              <span><strong>Camera is blocked:</strong> Tap the Lock (🔒) icon in your browser URL bar &gt; Site settings &gt; Set Camera to "Allow".</span>
+              <span data-i18n-html="settings.cam_blocked_help"><strong>Camera is blocked:</strong> Tap the Lock (🔒) icon in your browser URL bar &gt; Site settings &gt; Set Camera to "Allow".</span>
             </div>
           </div>
 
@@ -1751,17 +1794,17 @@
           <div class="v2-settings-group">
             <div class="v2-perm-card-header">
               <div class="v2-perm-meta">
-                <span class="v2-switch-label"><i class="fa-solid fa-microphone text-emerald-400"></i> Microphone</span>
-                <span class="v2-switch-sub">Required for talking in voice & video calls</span>
+                <span class="v2-switch-label"><i class="fa-solid fa-microphone text-emerald-400"></i> <span data-i18n="settings.mic">Microphone</span></span>
+                <span class="v2-switch-sub" data-i18n="settings.mic_desc">Required for talking in voice &amp; video calls</span>
               </div>
               <div class="v2-perm-right">
-                <span class="v2-perm-badge" id="v2-perm-status-mic"><span class="v2-perm-state">Checking...</span></span>
-                <button type="button" class="v2-perm-action-btn" id="v2-btn-req-mic" onclick="requestMicPermission()">Allow Mic</button>
+                <span class="v2-perm-badge" id="v2-perm-status-mic"><span class="v2-perm-state" data-i18n="settings.checking">Checking...</span></span>
+                <button type="button" class="v2-perm-action-btn" id="v2-btn-req-mic" onclick="requestMicPermission()" data-i18n="settings.allow_mic">Allow Mic</button>
               </div>
             </div>
             <div class="v2-perm-help-box hidden" id="v2-mic-unblock-help">
               <i class="fa-solid fa-circle-exclamation text-amber-400"></i>
-              <span><strong>Microphone is blocked:</strong> Tap the Lock (🔒) icon in your browser URL bar &gt; Site settings &gt; Set Microphone to "Allow".</span>
+              <span data-i18n-html="settings.mic_blocked_help"><strong>Microphone is blocked:</strong> Tap the Lock (🔒) icon in your browser URL bar &gt; Site settings &gt; Set Microphone to "Allow".</span>
             </div>
           </div>
 
@@ -1769,8 +1812,8 @@
           <div class="v2-settings-group">
             <div class="v2-settings-switch-row">
               <div class="v2-switch-meta">
-                <span class="v2-switch-label"><i class="fa-solid fa-bell text-yellow-400"></i> Notifications</span>
-                <span class="v2-switch-sub" id="v2-push-status-desc">Alert me when someone connects or sends a message</span>
+                <span class="v2-switch-label"><i class="fa-solid fa-bell text-yellow-400"></i> <span data-i18n="settings.notifications">Notifications</span></span>
+                <span class="v2-switch-sub" id="v2-push-status-desc" data-i18n="settings.notifications_desc">Alert me when someone connects or sends a message</span>
               </div>
               <label class="v2-toggle-switch">
                 <input type="checkbox" id="v2-toggle-push-notif" onchange="togglePushNotifications(this)" />
@@ -1783,11 +1826,11 @@
           <div class="v2-settings-group">
             <div class="v2-action-card-row">
               <div class="v2-switch-meta">
-                <span class="v2-switch-label"><i class="fa-solid fa-mobile-screen-button text-sky-400"></i> Install #GANG</span>
-                <span class="v2-switch-sub">Add #GANG to your phone home screen for 1-tap fast access</span>
+                <span class="v2-switch-label"><i class="fa-solid fa-mobile-screen-button text-sky-400"></i> <span data-i18n="settings.install_gang">Install #GANG</span></span>
+                <span class="v2-switch-sub" data-i18n="settings.install_gang_desc">Add #GANG to your phone home screen for 1-tap fast access</span>
               </div>
               <button type="button" class="v2-settings-action-btn primary" id="v2-settings-btn-install" onclick="handlePwaInstallPrompt(event)">
-                <i class="fa-solid fa-download"></i> <span id="v2-settings-install-text">Install</span>
+                <i class="fa-solid fa-download"></i> <span id="v2-settings-install-text" data-i18n="settings.install_btn">Install</span>
               </button>
             </div>
           </div>
@@ -1795,30 +1838,30 @@
           <!-- Card 8: Share & Invite Friends -->
           <div class="v2-settings-group" id="v2-settings-share-section">
             <div class="v2-settings-group-title">
-              <i class="fa-solid fa-share-nodes text-emerald-400"></i> Share & Invite Friends
+              <i class="fa-solid fa-share-nodes text-emerald-400"></i> <span data-i18n="settings.share_title">Share &amp; Invite Friends</span>
             </div>
-            <p class="v2-settings-desc">Invite friends to HashGANG or start a secret private chat:</p>
+            <p class="v2-settings-desc" data-i18n="settings.share_desc">Invite friends to HashGANG or start a secret private chat:</p>
             <div class="v2-settings-share-strip">
-              <button type="button" class="v2-settings-share-pill wa" onclick="triggerDirectPlatformShare('whatsapp')" title="Share to WhatsApp">
+              <button type="button" class="v2-settings-share-pill wa" onclick="triggerDirectPlatformShare('whatsapp')" title="Share to WhatsApp" data-i18n-title="share.wa">
                 <i class="fa-brands fa-whatsapp"></i> WhatsApp
               </button>
-              <button type="button" class="v2-settings-share-pill tg" onclick="triggerDirectPlatformShare('telegram')" title="Share to Telegram">
+              <button type="button" class="v2-settings-share-pill tg" onclick="triggerDirectPlatformShare('telegram')" title="Share to Telegram" data-i18n-title="share.tg">
                 <i class="fa-brands fa-telegram"></i> Telegram
               </button>
-              <button type="button" class="v2-settings-share-pill ig" onclick="triggerDirectPlatformShare('instagram')" title="Share to Instagram">
+              <button type="button" class="v2-settings-share-pill ig" onclick="triggerDirectPlatformShare('instagram')" title="Share to Instagram" data-i18n-title="title.share_ig">
                 <i class="fa-brands fa-instagram"></i> Instagram
               </button>
-              <button type="button" class="v2-settings-share-pill sc" onclick="triggerDirectPlatformShare('snapchat')" title="Share to Snapchat">
+              <button type="button" class="v2-settings-share-pill sc" onclick="triggerDirectPlatformShare('snapchat')" title="Share to Snapchat" data-i18n-title="title.share_sc">
                 <i class="fa-brands fa-snapchat"></i> Snapchat
               </button>
-              <button type="button" class="v2-settings-share-pill tw" onclick="triggerDirectPlatformShare('twitter')" title="Share to X (Twitter)">
+              <button type="button" class="v2-settings-share-pill tw" onclick="triggerDirectPlatformShare('twitter')" title="Share to X (Twitter)" data-i18n-title="title.share_x">
                 <i class="fa-brands fa-x-twitter"></i> X
               </button>
-              <button type="button" class="v2-settings-share-pill copy" id="v2-settings-btn-copylink" onclick="copySettingsShareLink(this)" title="Copy Share Link">
-                <i class="fa-solid fa-copy"></i> <span>Copy Link</span>
+              <button type="button" class="v2-settings-share-pill copy" id="v2-settings-btn-copylink" onclick="copySettingsShareLink(this)" title="Copy Share Link" data-i18n-title="settings.copy_link">
+                <i class="fa-solid fa-copy"></i> <span data-i18n="settings.copy_link">Copy Link</span>
               </button>
-              <button type="button" class="v2-settings-share-pill secret" onclick="handleSettingsPrivateInvite()" title="Generate Secret Private Invite">
-                <i class="fa-solid fa-lock"></i> <span>Secret private invite</span>
+              <button type="button" class="v2-settings-share-pill secret" onclick="handleSettingsPrivateInvite()" title="Generate Secret Private Invite" data-i18n-title="settings.secret_invite">
+                <i class="fa-solid fa-lock"></i> <span data-i18n="settings.secret_invite">Secret private invite</span>
               </button>
             </div>
           </div>
@@ -1826,36 +1869,36 @@
           <!-- Card 9: Install App (Dedicated Card) -->
           <div class="v2-settings-group" id="v2-settings-install-app-card">
             <div class="v2-settings-group-title">
-              <i class="fa-solid fa-mobile-screen-button text-sky-400"></i> <span id="v2-settings-install-card-title">Install App</span>
+              <i class="fa-solid fa-mobile-screen-button text-sky-400"></i> <span id="v2-settings-install-card-title" data-i18n="settings.install_app_title">Install App</span>
             </div>
-            <p class="v2-settings-desc" id="v2-settings-install-desc" style="margin-bottom: 10px;">
+            <p class="v2-settings-desc" id="v2-settings-install-desc" style="margin-bottom: 10px;" data-i18n="settings.install_app_desc">
               Add this app directly to your home screen for instant 1-tap access.
             </p>
             <button type="button" class="v2-diag-btn update" id="v2-btn-settings-install-app" onclick="installCurrentGangPwa()" style="width:100%; justify-content:center; background:rgba(56,189,248,0.16); border-color:rgba(56,189,248,0.4); color:#38bdf8;">
-              <i class="fa-solid fa-download"></i> <span id="v2-settings-install-label">Install HashGANG App</span>
+              <i class="fa-solid fa-download"></i> <span id="v2-settings-install-label" data-i18n="settings.install_app_btn">Install HashGANG App</span>
             </button>
           </div>
 
           <!-- Card 10: App Version & Diagnostics -->
           <div class="v2-settings-group" id="v2-settings-app-info-card">
             <div class="v2-settings-group-title">
-              <i class="fa-solid fa-circle-info text-sky-400"></i> App Info &amp; Diagnostics
+              <i class="fa-solid fa-circle-info text-sky-400"></i> <span data-i18n="settings.app_info">App Info &amp; Diagnostics</span>
             </div>
             <div class="v2-app-info-row">
               <div class="v2-app-info-meta">
                 <span class="v2-app-version-badge" id="v2-settings-version-badge">#GANG Chat <strong id="v2-settings-version-num">v385</strong></span>
-                <span class="v2-app-status-indicator" id="v2-settings-app-status"><span class="v2-status-online-dot"></span> <span id="v2-settings-status-text">Connected</span></span>
+                <span class="v2-app-status-indicator" id="v2-settings-app-status"><span class="v2-status-online-dot"></span> <span id="v2-settings-status-text" data-i18n="settings.connected">Connected</span></span>
               </div>
               <div class="v2-app-diag-actions">
                 <button type="button" class="v2-diag-btn update" id="v2-btn-check-updates" onclick="checkForAppUpdates(true)">
-                  <i class="fa-solid fa-arrows-rotate"></i> <span>Check for Updates</span>
+                  <i class="fa-solid fa-arrows-rotate"></i> <span data-i18n="settings.check_updates">Check for Updates</span>
                 </button>
                 <button type="button" class="v2-diag-btn clear-cache" id="v2-btn-clear-cache" onclick="clearAssetsAndMediaCache()">
-                  <i class="fa-solid fa-broom"></i> <span>Clear Cache</span>
+                  <i class="fa-solid fa-broom"></i> <span data-i18n="settings.clear_cache">Clear Cache</span>
                 </button>
               </div>
             </div>
-            <p class="v2-settings-desc" style="margin-top: 10px; font-size: 0.76rem; color: #64748b;">
+            <p class="v2-settings-desc" style="margin-top: 10px; font-size: 0.76rem; color: #64748b;" data-i18n="settings.clear_cache_desc">
               Clearing cache reloads fresh app assets without affecting your saved favorites or notifications.
             </p>
           </div>
@@ -1863,20 +1906,20 @@
           <!-- Card 10: Legal, Safety & Trust Footer Links -->
           <div class="v2-settings-legal-footer">
             <div class="v2-settings-legal-links">
-              <a href="website.html" target="_blank" rel="noopener">Home</a>
+              <a href="website.html" target="_blank" rel="noopener" data-i18n="footer.home">Home</a>
               <span class="v2-legal-sep">•</span>
-              <a href="blog/index.html" target="_blank" rel="noopener">Blog</a>
+              <a href="blog/index.html" target="_blank" rel="noopener" data-i18n="footer.blog">Blog</a>
               <span class="v2-legal-sep">•</span>
-              <a href="terms-of-service.html" target="_blank" rel="noopener">Terms of Service</a>
+              <a href="terms-of-service.html" target="_blank" rel="noopener" data-i18n="footer.terms">Terms of Service</a>
               <span class="v2-legal-sep">•</span>
-              <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>
+              <a href="privacy-policy.html" target="_blank" rel="noopener" data-i18n="footer.privacy">Privacy Policy</a>
               <span class="v2-legal-sep">•</span>
-              <a href="contact.html" target="_blank" rel="noopener">Contact &amp; Grievance</a>
+              <a href="contact.html" target="_blank" rel="noopener" data-i18n="footer.contact">Contact &amp; Grievance</a>
               <span class="v2-legal-sep">•</span>
-              <a href="about.html" target="_blank" rel="noopener">About</a>
+              <a href="about.html" target="_blank" rel="noopener" data-i18n="footer.about">About</a>
             </div>
-            <p class="v2-settings-copyright">
-              &copy; 2026 HashGANG Enterprise. Indian IT Act 2000 Compliant.
+            <p class="v2-settings-copyright" data-i18n="footer.copyright">
+              © 2026 HashGANG. Indian IT Act 2000 Compliant.
             </p>
           </div>
         </div>
@@ -1886,30 +1929,30 @@
     <!-- Star Favorite PWA Install & Notifications Prompt Modal -->
     <div class="v2-star-install-overlay hidden" id="v2-star-install-modal">
       <div class="v2-star-install-container">
-        <button type="button" class="v2-star-modal-close" onclick="closeStarInstallModal()" title="Close">✕</button>
+        <button type="button" class="v2-star-modal-close" onclick="closeStarInstallModal()" title="Close" data-i18n-title="title.close">✕</button>
         <div class="v2-star-modal-ico">⭐</div>
-        <h3 class="v2-star-modal-title" id="v2-star-modal-title">Follow Friend!</h3>
-        <p class="v2-star-modal-desc" id="v2-star-modal-desc">Get an instant private alert the moment <strong id="v2-star-target-name">your friend</strong> comes back online!</p>
+        <h3 class="v2-star-modal-title" id="v2-star-modal-title" data-i18n="star.title">Follow Friend!</h3>
+        <p class="v2-star-modal-desc" id="v2-star-modal-desc" data-i18n-html="star.desc">Get an instant private alert the moment <strong id="v2-star-target-name">your friend</strong> comes back online!</p>
         <button type="button" class="v2-star-install-btn" id="v2-btn-install-and-notify" onclick="handleStarInstallAndNotify()">
-          <i class="fa-solid fa-download"></i> 📲 Install App & Get Notifications
+          <i class="fa-solid fa-download"></i> <span data-i18n="star.install_btn">📲 Install App &amp; Get Notifications</span>
         </button>
-        <p class="v2-star-loss-warning"><i class="fa-solid fa-shield-heart"></i> Note: Keeping notifications enabled preserves your following list.</p>
+        <p class="v2-star-loss-warning"><i class="fa-solid fa-shield-heart"></i> <span data-i18n="star.note">Note: Keeping notifications enabled preserves your following list.</span></p>
       </div>
     </div>
 
     <!-- Follow Re-Install Gate Modal (Shown when arriving from push alert in browser without PWA) -->
     <div class="v2-star-install-overlay hidden" id="v2-fav-reinstall-modal">
       <div class="v2-star-install-container">
-        <button type="button" class="v2-star-modal-close" onclick="dismissFavoriteReinstallGate(true)" title="Close">✕</button>
+        <button type="button" class="v2-star-modal-close" onclick="dismissFavoriteReinstallGate(true)" title="Close" data-i18n-title="title.close">✕</button>
         <div class="v2-star-modal-ico">🔔</div>
-        <h3 class="v2-star-modal-title">Keep Your Following Alerts Active!</h3>
-        <p class="v2-star-modal-desc">You arrived from an online alert! To keep your following list saved and continue receiving online notifications, please install the <strong>#GANG App</strong>.</p>
+        <h3 class="v2-star-modal-title" data-i18n="star.reinstall_title">Keep Your Following Alerts Active!</h3>
+        <p class="v2-star-modal-desc" data-i18n-html="star.reinstall_desc">You arrived from an online alert! To keep your following list saved and continue receiving online notifications, please install the <strong>#GANG App</strong>.</p>
         <button type="button" class="v2-star-install-btn" onclick="handleFavoriteReinstallAction()">
-          <i class="fa-solid fa-download"></i> 📲 Install App & Keep Following
+          <i class="fa-solid fa-download"></i> <span data-i18n="star.reinstall_btn">📲 Install App &amp; Keep Following</span>
         </button>
         <div style="margin-top: 14px; text-align: center;">
           <button type="button" onclick="dismissFavoriteReinstallGate(false)" style="background: none; border: none; color: #94a3b8; font-size: 0.8rem; cursor: pointer; text-decoration: underline;">
-            Don't install (Clear my following list)
+            <span data-i18n="star.dont_install">Don't install (Clear my following list)</span>
           </button>
         </div>
       </div>
@@ -1920,13 +1963,13 @@
       <div class="v2-peak-banner-content">
         <div class="v2-peak-banner-icon">🔔</div>
         <div class="v2-peak-banner-text">
-          <strong>Enable Notifications</strong>
-          <span>Get notified when someone matches or sends you a message.</span>
+          <strong data-i18n="notif.title">Enable Notifications</strong>
+          <span data-i18n="notif.desc">Get notified when someone matches or sends you a message.</span>
         </div>
       </div>
       <div class="v2-peak-banner-actions">
-        <button type="button" class="v2-peak-btn-later" onclick="dismissPeakNotificationPrompt()">Not Now</button>
-        <button type="button" class="v2-peak-btn-grant" onclick="acceptPeakNotificationPrompt()">Turn On</button>
+        <button type="button" class="v2-peak-btn-later" onclick="dismissPeakNotificationPrompt()" data-i18n="notif.later">Not Now</button>
+        <button type="button" class="v2-peak-btn-grant" onclick="acceptPeakNotificationPrompt()" data-i18n="notif.turn_on">Turn On</button>
       </div>
     </div>
 
@@ -1955,39 +1998,39 @@
                 </div>
                 <div style="display:flex; flex-direction:column; align-items:center; color:#a78bfa; font-size:1.05rem;">
                   <i class="fa-solid fa-arrow-right"></i>
-                  <span style="font-size:0.62rem; color:#c4b5fd; margin-top:2px;">Your App</span>
+                  <span style="font-size:0.62rem; color:#c4b5fd; margin-top:2px;" data-i18n="gangs.your_app">Your App</span>
                 </div>
                 <div style="display:flex; flex-direction:column; align-items:center; gap:5px; width:86px;">
                   <div style="width:48px; height:48px; border-radius:13px; background:linear-gradient(135deg, #f59e0b, #ec4899); display:flex; align-items:center; justify-content:center; font-size:1.45rem; border:2px solid rgba(255,255,255,0.28); box-shadow:0 4px 14px rgba(236,72,153,0.35);">🎓</div>
-                  <span style="font-size:0.72rem; color:#f8fafc; font-weight:700;">Classmates</span>
+                  <span style="font-size:0.72rem; color:#f8fafc; font-weight:700;" data-i18n="gangs.sample_classmates">Classmates</span>
                 </div>
               </div>
               <div style="text-align:center; margin-bottom:10px;">
-                <div style="font-size:0.86rem; font-weight:700; color:#f8fafc;">✨ Launch Your Own #GANG App</div>
-                <div style="font-size:0.73rem; color:#cbd5e1; margin-top:2px;">Custom name, logo &amp; installable App — share with friends.</div>
+                <div style="font-size:0.86rem; font-weight:700; color:#f8fafc;" data-i18n="gangs.promo_title">✨ Launch Your Own #GANG App</div>
+                <div style="font-size:0.73rem; color:#cbd5e1; margin-top:2px;" data-i18n="gangs.promo_desc">Custom name, logo &amp; installable App — share with friends.</div>
                 <div style="font-size:0.71rem; color:#fde68a; margin-top:5px; padding:5px 8px; border-radius:8px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.28);">
-                  🔒 Invite friends to your Private GANG to install &amp; chat — idle GANGs auto-delete!
+                  <span data-i18n="gangs.promo_warn">🔒 Invite friends to your Private GANG to install &amp; chat — idle GANGs auto-delete!</span>
                 </div>
               </div>
-              <button type="button" class="v2-gangs-create-btn" onclick="toggleCreateGangPane(true)" style="width:100%; padding:10px 14px; font-size:0.82rem;">
+              <button type="button" class="v2-gangs-create-btn" onclick="toggleCreateGangPane(true)" style="width:100%; padding:10px 14px; font-size:0.82rem;" data-i18n="gangs.create_btn">
                 + Create My #GANG App
               </button>
             </div>
             <div id="v2-gangs-lang-info-banner" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; padding:8px 11px; border-radius:10px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.28); font-size:0.74rem; color:#bae6fd;">
-              <span>🌐 Official #GANGs shown based on your profile languages</span>
-              <button type="button" class="v2-gang-mini-btn" style="flex-shrink:0; border-color:rgba(56,189,248,0.45); color:#7dd3fc;" onclick="openProfileLanguagePickerShortcut()">
+              <span data-i18n="gangs.lang_banner">🌐 Official #GANGs shown based on your profile languages</span>
+              <button type="button" class="v2-gang-mini-btn" style="flex-shrink:0; border-color:rgba(56,189,248,0.45); color:#7dd3fc;" onclick="openProfileLanguagePickerShortcut()" data-i18n="gangs.update_langs">
                 Update Languages
               </button>
             </div>
             <div id="v2-gangs-discover-list" class="v2-gangs-list">
-              <div class="v2-gangs-empty">Loading your #GANGs...</div>
+              <div class="v2-gangs-empty" data-i18n="gangs.loading">Loading your #GANGs...</div>
             </div>
           </div>
 
           <!-- View 2: Unified Create / Edit GANG Form -->
           <div id="v2-gangs-pane-create" class="hidden">
             <button type="button" class="v2-gang-mini-btn" onclick="toggleCreateGangPane(false)" style="margin-bottom:12px;">
-              <i class="fa-solid fa-arrow-left"></i> Back to #GANGs
+              <i class="fa-solid fa-arrow-left"></i> <span data-i18n="gangs.back">Back to #GANGs</span>
             </button>
             <div class="v2-gangs-create-box">
               <!-- Visual Home-Screen App Transformation Preview -->
@@ -1998,49 +2041,49 @@
                 </div>
                 <div style="display:flex; flex-direction:column; align-items:center; color:#a78bfa; font-size:1rem;">
                   <i class="fa-solid fa-arrow-right"></i>
-                  <span style="font-size:0.6rem; color:#c4b5fd; margin-top:2px;">Your App</span>
+                  <span style="font-size:0.6rem; color:#c4b5fd; margin-top:2px;" data-i18n="gangs.your_app">Your App</span>
                 </div>
                 <div style="display:flex; flex-direction:column; align-items:center; gap:5px; width:86px;">
                   <img id="v2-gang-visual-after-logo" src="logo-sm.webp" alt="Your GANG" style="width:48px; height:48px; border-radius:13px; object-fit:cover; border:2px solid rgba(167,139,250,0.6); box-shadow:0 4px 14px rgba(139,92,246,0.35);" />
-                  <span id="v2-gang-visual-after-name" dir="auto" style="font-size:0.72rem; color:#f8fafc; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:86px;">Your GANG</span>
+                  <span id="v2-gang-visual-after-name" dir="auto" style="font-size:0.72rem; color:#f8fafc; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:86px;" data-i18n="gangs.your_gang">Your GANG</span>
                 </div>
               </div>
 
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <label for="v2-gang-create-name" class="v2-gangs-label" id="v2-gang-form-title" style="margin-bottom:0; font-size:0.92rem;">Create Your Own GANG</label>
+                <label for="v2-gang-create-name" class="v2-gangs-label" id="v2-gang-form-title" style="margin-bottom:0; font-size:0.92rem;" data-i18n="gangs.create_title">Create Your Own GANG</label>
                 <span id="v2-gang-name-counter" style="font-size:0.72rem; color:#94a3b8;">0/25</span>
               </div>
-              <input type="text" id="v2-gang-create-name" dir="auto" class="v2-gangs-input" style="width:100%; box-sizing:border-box;" placeholder="e.g. Classmates, Night Owls..." maxlength="25" oninput="updateGangNameCounter(); clearGangFormError();" />
+              <input type="text" id="v2-gang-create-name" dir="auto" class="v2-gangs-input" style="width:100%; box-sizing:border-box;" placeholder="e.g. Classmates, Night Owls..." data-i18n-placeholder="gangs.name_placeholder" maxlength="25" oninput="updateGangNameCounter(); clearGangFormError();" />
 
               <!-- Optional GANG Logo Picker -->
               <div style="margin-top:12px;">
-                <label class="v2-gangs-label" style="margin-bottom:6px;">GANG Logo <span style="color:#94a3b8; font-weight:400;">(Optional • PNG/JPG/WebP under 150KB)</span></label>
+                <label class="v2-gangs-label" style="margin-bottom:6px;" data-i18n-html="gangs.logo_label">GANG Logo <span style="color:#94a3b8; font-weight:400;">(Optional • PNG/JPG/WebP under 150KB)</span></label>
                 <div style="display:flex; align-items:center; gap:10px;">
                   <img id="v2-gang-form-logo-preview" src="logo-sm.webp" alt="Logo Preview" style="width:44px; height:44px; border-radius:10px; object-fit:cover; border:1px solid rgba(255,255,255,0.14);" />
                   <button type="button" class="v2-gang-mini-btn" onclick="triggerFormLogoPicker()">
-                    <i class="fa-solid fa-image"></i> Choose Logo
+                    <i class="fa-solid fa-image"></i> <span data-i18n="gangs.choose_logo">Choose Logo</span>
                   </button>
-                  <button type="button" class="v2-gang-mini-btn hidden" id="v2-gang-form-logo-clear" onclick="clearFormLogoPicker()">
+                  <button type="button" class="v2-gang-mini-btn hidden" id="v2-gang-form-logo-clear" onclick="clearFormLogoPicker()" data-i18n="gangs.remove">
                     Remove
                   </button>
                 </div>
               </div>
 
               <div id="v2-gang-rules-box" style="margin-top:14px; padding:10px 12px; border-radius:10px; background:rgba(15,23,42,0.72); border:1px solid rgba(255,255,255,0.09); font-size:0.74rem; color:#cbd5e1; line-height:1.45;">
-                <strong style="color:#f8fafc; display:block; margin-bottom:5px;">📜 GANG Rules &amp; Terms</strong>
-                <div>🔒 <strong>Private GANG:</strong> Only people with your invite link can join.</div>
-                <div style="margin-top:4px;">⏳ <strong>Expiry:</strong> Deletes after 60m if idle (active chats keep extending it by 24h).</div>
-                <div style="margin-top:4px;">🖼️ <strong>Logo &amp; Legal:</strong> Logos need admin approval. No copyright/NSFW/illegal icons — uploader is 100% liable.</div>
-                <div style="margin-top:4px;">🛡️ <strong>Zero Tolerance:</strong> Phone leaks, links, abuse, or CSAM = instant freeze &amp; ban.</div>
+                <strong style="color:#f8fafc; display:block; margin-bottom:5px;" data-i18n="gangs.rules_title">📜 GANG Rules &amp; Terms</strong>
+                <div data-i18n-html="gangs.rule_private">🔒 <strong>Private GANG:</strong> Only people with your invite link can join.</div>
+                <div style="margin-top:4px;" data-i18n-html="gangs.rule_expiry">⏳ <strong>Expiry:</strong> Deletes after 60m if idle (active chats keep extending it by 24h).</div>
+                <div style="margin-top:4px;" data-i18n-html="gangs.rule_logo">🖼️ <strong>Logo &amp; Legal:</strong> Logos need admin approval. No copyright/NSFW/illegal icons — uploader is 100% liable.</div>
+                <div style="margin-top:4px;" data-i18n-html="gangs.rule_zero">🛡️ <strong>Zero Tolerance:</strong> Phone leaks, links, abuse, or CSAM = instant freeze &amp; ban.</div>
                 <label style="display:flex; align-items:center; gap:8px; margin-top:8px; color:#f8fafc; font-weight:600; cursor:pointer;">
                   <input type="checkbox" id="v2-gang-terms-agree" onchange="clearGangFormError()" style="width:16px; height:16px; accent-color:#8b5cf6;" />
-                  <span>I agree to the GANG Rules &amp; Terms</span>
+                  <span data-i18n="gangs.agree">I agree to the GANG Rules &amp; Terms</span>
                 </label>
               </div>
 
               <div id="v2-gang-form-error" class="hidden" style="margin-top:10px; padding:8px 10px; border-radius:8px; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; font-size:0.78rem;"></div>
 
-              <button type="button" class="v2-gangs-create-btn" id="v2-gang-create-submit-btn" onclick="submitCreateOrUpdateGang()" style="width:100%; margin-top:14px; padding:12px;">
+              <button type="button" class="v2-gangs-create-btn" id="v2-gang-create-submit-btn" onclick="submitCreateOrUpdateGang()" style="width:100%; margin-top:14px; padding:12px;" data-i18n="gangs.submit">
                 Create GANG
               </button>
             </div>
@@ -2049,7 +2092,7 @@
         </div>
 
         <!-- Floating Action Button (+ Icon Only) -->
-        <button type="button" class="v2-gangs-fab-btn" id="v2-gangs-fab-btn" onclick="toggleCreateGangPane(true)" title="Create New GANG" aria-label="Create New GANG">
+        <button type="button" class="v2-gangs-fab-btn" id="v2-gangs-fab-btn" onclick="toggleCreateGangPane(true)" title="Create New GANG" data-i18n-title="title.create_gang" aria-label="Create New GANG">
           <i class="fa-solid fa-plus"></i>
         </button>
       </div>
@@ -2059,11 +2102,11 @@
     <div class="v2-modal-overlay hidden" id="v2-gang-busy-modal" onclick="if(event.target===this) closeGangBusyModal()">
       <div class="v2-modal-card" style="max-width:380px; padding:20px; text-align:center;">
         <div style="font-size:2rem; margin-bottom:8px;">⏳</div>
-        <h3 style="margin:0 0 8px; color:#f8fafc;">GANG is Busy Right Now</h3>
-        <p id="v2-gang-busy-msg" style="font-size:0.86rem; color:#cbd5e1; margin-bottom:16px;">This GANG is currently at full capacity. Please try again in a moment or join HashGANG Public Lounge.</p>
+        <h3 style="margin:0 0 8px; color:#f8fafc;" data-i18n="gangs.busy_title">GANG is Busy Right Now</h3>
+        <p id="v2-gang-busy-msg" style="font-size:0.86rem; color:#cbd5e1; margin-bottom:16px;" data-i18n="gangs.busy_desc">This GANG is currently at full capacity. Please try again in a moment or join HashGANG Public Lounge.</p>
         <div style="display:flex; gap:10px; justify-content:center;">
-          <button type="button" class="v2-gang-mini-btn" onclick="retryBusyGangJoin()" style="padding:9px 16px;">🔄 Retry</button>
-          <button type="button" class="v2-gang-join-btn" onclick="closeGangBusyModal(); switchToPublicLounge();" style="padding:9px 16px;">🌍 Join HashGANG</button>
+          <button type="button" class="v2-gang-mini-btn" onclick="retryBusyGangJoin()" style="padding:9px 16px;" data-i18n="gangs.retry">🔄 Retry</button>
+          <button type="button" class="v2-gang-join-btn" onclick="closeGangBusyModal(); switchToPublicLounge();" style="padding:9px 16px;" data-i18n="gangs.join_global">🌍 Join HashGANG</button>
         </div>
       </div>
     </div>
@@ -2072,33 +2115,33 @@
     <div class="v2-modal-overlay hidden" id="v2-group-poll-modal" onclick="if(event.target===this) closeGroupPollModal()">
       <div class="v2-modal-card" style="max-width:420px; width:92%; max-height:88dvh; overflow-y:auto; padding:18px; text-align:left; box-sizing:border-box;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
-          <h3 style="margin:0; font-size:1.02rem; color:#f8fafc; white-space:nowrap;">📊 Poll</h3>
+          <h3 style="margin:0; font-size:1.02rem; color:#f8fafc; white-space:nowrap;" data-i18n="poll.title">📊 Poll</h3>
           <div style="display:flex; align-items:center; gap:8px;">
-            <button type="button" id="v2-poll-repost-old-btn" onclick="openOldPollsFromCreateModal()" style="padding:5px 10px; border-radius:999px; border:1px solid rgba(167,139,250,0.45); background:rgba(139,92,246,0.18); color:#ddd6fe; font-size:0.72rem; font-weight:700; cursor:pointer; white-space:nowrap;">🔁 Repost Old</button>
+            <button type="button" id="v2-poll-repost-old-btn" onclick="openOldPollsFromCreateModal()" style="padding:5px 10px; border-radius:999px; border:1px solid rgba(167,139,250,0.45); background:rgba(139,92,246,0.18); color:#ddd6fe; font-size:0.72rem; font-weight:700; cursor:pointer; white-space:nowrap;" data-i18n="poll.repost_old">🔁 Repost Old</button>
             <button type="button" class="v2-close-btn" onclick="closeGroupPollModal()" aria-label="Close">&times;</button>
           </div>
         </div>
 
         <div id="v2-poll-pending-box" class="hidden" style="background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); border-radius:12px; padding:14px;">
-          <div style="font-size:0.82rem; font-weight:700; color:#fcd34d; margin-bottom:6px;">⏳ Pending Admin Review</div>
+          <div style="font-size:0.82rem; font-weight:700; color:#fcd34d; margin-bottom:6px;" data-i18n="poll.pending_title">⏳ Pending Admin Review</div>
           <div id="v2-poll-pending-question" style="font-size:0.92rem; color:#f8fafc; font-weight:600; margin-bottom:6px;"></div>
           <div id="v2-poll-pending-options" style="font-size:0.8rem; color:#cbd5e1; margin-bottom:12px;"></div>
-          <p style="font-size:0.75rem; color:#94a3b8; margin:0 0 10px;">You can only have 1 pending poll request at a time. Delete it if you want to create a new one.</p>
-          <button type="button" id="v2-btn-delete-pending-poll" onclick="deleteMyPendingPoll()" style="width:100%; padding:9px; border-radius:10px; border:1px solid rgba(248,113,113,0.45); background:rgba(239,68,68,0.16); color:#fca5a5; font-weight:700; cursor:pointer;">🗑️ Delete Pending Poll</button>
+          <p style="font-size:0.75rem; color:#94a3b8; margin:0 0 10px;" data-i18n="poll.pending_note">You can only have 1 pending poll request at a time. Delete it if you want to create a new one.</p>
+          <button type="button" id="v2-btn-delete-pending-poll" onclick="deleteMyPendingPoll()" style="width:100%; padding:9px; border-radius:10px; border:1px solid rgba(248,113,113,0.45); background:rgba(239,68,68,0.16); color:#fca5a5; font-weight:700; cursor:pointer;" data-i18n="poll.delete_pending">🗑️ Delete Pending Poll</button>
         </div>
 
         <div id="v2-poll-create-form">
           <p id="v2-poll-mode-note" style="font-size:0.76rem; color:#94a3b8; margin:0 0 10px;"></p>
-          <label style="display:block; font-size:0.78rem; color:#cbd5e1; font-weight:600; margin-bottom:4px;">Question (5–120 chars)</label>
-          <textarea id="v2-poll-question-input" rows="1" maxlength="120" placeholder="e.g. Which team wins tonight?" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px';" style="width:100%; box-sizing:border-box; padding:9px 11px; border-radius:10px; border:1px solid rgba(148,163,184,0.3); background:rgba(15,23,42,0.8); color:#fff; font-size:0.88rem; margin-bottom:10px; resize:none; overflow-y:hidden; min-height:38px; line-height:1.4; font-family:inherit;"></textarea>
+          <label style="display:block; font-size:0.78rem; color:#cbd5e1; font-weight:600; margin-bottom:4px;" data-i18n="poll.question_lbl">Question (5–120 chars)</label>
+          <textarea id="v2-poll-question-input" rows="1" maxlength="120" placeholder="e.g. Which team wins tonight?" data-i18n-placeholder="poll.question_placeholder" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px';" style="width:100%; box-sizing:border-box; padding:9px 11px; border-radius:10px; border:1px solid rgba(148,163,184,0.3); background:rgba(15,23,42,0.8); color:#fff; font-size:0.88rem; margin-bottom:10px; resize:none; overflow-y:hidden; min-height:38px; line-height:1.4; font-family:inherit;"></textarea>
 
-          <label style="display:block; font-size:0.78rem; color:#cbd5e1; font-weight:600; margin-bottom:6px;">Options (2–5) &amp; Pick Your Vote (Required)</label>
+          <label style="display:block; font-size:0.78rem; color:#cbd5e1; font-weight:600; margin-bottom:6px;" data-i18n="poll.options_lbl">Options (2–5) &amp; Pick Your Vote (Required)</label>
           <div id="v2-poll-options-list" style="display:flex; flex-direction:column; gap:7px; margin-bottom:8px;"></div>
-          <button type="button" id="v2-poll-add-opt-btn" onclick="addGroupPollOptionRow()" style="width:100%; padding:7px 10px; border-radius:9px; border:1px dashed rgba(56,189,248,0.45); background:rgba(14,165,233,0.08); color:#7dd3fc; font-size:0.78rem; font-weight:600; cursor:pointer; margin-bottom:10px;">+ Add Option</button>
+          <button type="button" id="v2-poll-add-opt-btn" onclick="addGroupPollOptionRow()" style="width:100%; padding:7px 10px; border-radius:9px; border:1px dashed rgba(56,189,248,0.45); background:rgba(14,165,233,0.08); color:#7dd3fc; font-size:0.78rem; font-weight:600; cursor:pointer; margin-bottom:10px;" data-i18n="poll.add_option">+ Add Option</button>
 
           <div id="v2-poll-error-msg" class="hidden" style="font-size:0.78rem; color:#fca5a5; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); border-radius:8px; padding:7px 10px; margin-bottom:10px;"></div>
 
-          <button type="button" id="v2-poll-submit-btn" onclick="submitGroupPollForm()" style="width:100%; padding:10px; border-radius:10px; border:none; background:linear-gradient(135deg,#0ea5e9,#6366f1); color:#fff; font-weight:700; font-size:0.9rem; cursor:pointer;">Submit Poll &amp; Cast Vote</button>
+          <button type="button" id="v2-poll-submit-btn" onclick="submitGroupPollForm()" style="width:100%; padding:10px; border-radius:10px; border:none; background:linear-gradient(135deg,#0ea5e9,#6366f1); color:#fff; font-weight:700; font-size:0.9rem; cursor:pointer;" data-i18n="poll.submit">Submit Poll &amp; Cast Vote</button>
         </div>
       </div>
     </div>
@@ -2108,9 +2151,10 @@
     <script src="ad_mediation_config.js?v=351" defer></script>
     <script src="socket.io.min.js?v=301"></script>
     <script src="bad_words_config.js?v=386" defer></script>
-    <script src="ludo_game.js?v=495" defer></script>
-    <script src="app.js?v=495" defer></script>
-    <script src="gangs_ui.js?v=495" defer></script>
+    <script src="i18n.js?v=496" defer></script>
+    <script src="ludo_game.js?v=496" defer></script>
+    <script src="app.js?v=496" defer></script>
+    <script src="gangs_ui.js?v=496" defer></script>
 </body>
 
 </html>

@@ -353,3 +353,25 @@ Across 46 sessions and ~52,000 trajectory steps, Omegle evolved through six majo
    * **Public & Official Regional `#GANGs`**: User submits poll (1 pending request per user, user can delete pending, pre-filtered for phone/link/profanity) ➔ Admin approves/rejects ➔ Web Push + In-App toast notification + Crown points bonus.
    * **Private `#GANGs`**: Auto-approved (with phone/link/profanity pre-filter + reportable).
 
+---
+
+## 13. Full 31-Language App Localization & RTL Architecture (`v496`)
+
+* **Client i18n Engine (`i18n.js` + `locales/*.json`)**:
+  * Supports **31 App UI languages** (`en` baseline + 30 JSON packs in `locales/`: `ar`, `bn`, `de`, `el`, `es`, `fa`, `fr`, `hi`, `id`, `it`, `ja`, `kn`, `ko`, `ml`, `mr`, `ms`, `nl`, `pl`, `pt`, `ru`, `sw`, `ta`, `te`, `th`, `tl`, `tr`, `uk`, `ur`, `vi`, `zh`), auto-detecting `navigator.languages` by default (`hashgang_app_lang` in `localStorage`) with Settings selector (`reloadIfIdle: true`).
+  * **Canonical Locale Schema**: All 30 `locales/*.json` files share an identical **954-line** key structure & order (`855` regular keys + `95` `__exact` lookup keys at bottom for `window.translateUiText(raw)`), with zero HTML entity leaks (`&amp;`/`&gt;`) and verified `{{var}}` placeholders.
+* **RTL (`dir="rtl"`) Support (`ar`, `ur`, `fa`) in `style.css`**:
+  * `html[dir="rtl"]` mirrors `.v2-group-msg-row.self` / `.other` bubbles, `.v2-msg-external-actions`, `.v2-msg-meta-row` (`has-avatar-badge`), send button paper-plane SVG, `#GANGs` promo transformation arrows, and right-aligns safety notice / VIP perks lists without horizontal overflow.
+* **Backend & Push Localization**:
+  * `omegleMatchmaker.js` emits `i18nKey` + `i18nParams` alongside fallback English `message` on `nickname_error` and `group_message_error`; `strangerChatPushService.js` localizes Web Push payloads by recipient app language.
+  * `strangerChatController.js` (`getGangManifest`) guards `hasApprovedLogo` before reading `gang.logoData` on `localhost` origins so expired/missing GANGs cleanly return the default `HashGANG Chat` manifest.
+* **3-Tier Multilingual Safety & Legal Defense (`omegleMatchmaker.js` + `app.js`)**:
+  * **Tier 1 (Zero-Tolerance CSAM)**: Multilingual `CSAM_MINOR_SAFETY_PATTERNS` across all 20 languages.
+  * **Tier 2 (Phone-Leak Defense)**: All Unicode native decimal digits (`٠-٩`, `۰-۹`, `०-९`, `০-৯`, `౦-౯`, `௦-೯`, `０-９`, etc.) normalized to ASCII `0-9`, plus sequence-guarded (`>= 6` tokens) 20-language number words & CJK digit runs.
+  * **Tier 3 (Explicit Masking)**: `maskExplicitKeywords` masks severe explicit terms across all major scripts using Unicode boundaries (`(?<![\p{L}\p{N}])`).
+* **34 Spoken Languages, 33 Official Regional `#GANGs` & Smart Auto-Routing**:
+  * `PROFILE_LANGUAGE_OPTIONS` / `ALLOWED_PROFILE_LANGUAGES` expanded to **34** alphabetically sorted languages with live search inputs in `Languages Spoken` & `Create GANG` modals.
+  * `OFFICIAL_REGIONAL_GANGS` expanded to **33** rooms (including `Dutch`, `Filipino`, `Greek`, `Malay`, `Persian`, `Polish`, `Swahili`, `Thai`, `Ukrainian`, `Vietnamese`).
+  * `join_group_chat` auto-populates browser language into `profile.languages` and smartly auto-joins single-language countries / non-English browser-language users (while keeping `IN` `en-IN` and `localhost` on Global `group_room_1`), showing a `📍 Joined <Name> • [Switch to Global]` escape-hatch pill.
+
+

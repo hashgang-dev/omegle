@@ -39,6 +39,8 @@ If servers are down, start them:
   - Phase 10: WebPush admin broadcast endpoints, VAPID key retrieval, MongoDB subscription lifecycle, 5-slot PWA install card shift engine & anti-duplication debounce.
   - Phase 11: Multiplayer Ludo board game (2P/3P/4P, 6 core bonus roll scenarios, double/triple 6 rules, token cuts, victory events, P2P audio mesh).
   - Phase 12: High-concurrency Socket.IO load ramp-up, dynamic 25-cap room sharding, event loop lag monitoring (<100ms), and latency percentiles.
+  - Phase 13–15: Custom `#GANGs`, official regional `#GANGs` & 2-stage invite cascade, 365-day group audit, and Community Polls.
+  - Phase 16: Full 20-language `locales/*.json` canonical schema/placeholder/entity parity, Arabic RTL UI (`dir="rtl"`, zero overflow/entity leaks), Chinese UI (`zh`), and `getGangManifest` null-gang fallback.
 - **Execution Commands**:
   - Full E2E & 50-Socket Load Test:
     ```bash

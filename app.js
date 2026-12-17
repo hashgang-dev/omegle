@@ -143,7 +143,7 @@ function renderLoungeSkeletonLoader() {
       <div class="v2-feed-skeleton-wrap" id="v2-lounge-skeleton">
         <div class="v2-skeleton-pill">
           <i class="fa-solid fa-spinner"></i>
-          <span>Connecting to Live Lounge...</span>
+          <span>${window.t ? window.t("chat.connecting_lounge", "Connecting to Live Lounge...") : "Connecting to Live Lounge..."}</span>
         </div>
         <div class="v2-skeleton-row other">
           <div class="v2-skeleton-bubble w-large">
@@ -282,6 +282,9 @@ function v2ShowToast(msg) {
   const toastText = document.getElementById("v2-toast-text");
   if (!toast || !toastText) return;
 
+  if (typeof window.translateUiText === "function" && typeof msg === "string") {
+    msg = window.translateUiText(msg);
+  }
   toastText.textContent = msg;
   toast.classList.remove("hidden");
 
@@ -322,9 +325,9 @@ function showGroupScrollBottomBtn() {
   if (!btn) return;
   if (label) {
     if (unreadGroupMsgCount > 1) {
-      label.textContent = `${unreadGroupMsgCount} New messages`;
+      label.textContent = window.t ? window.t("chat.new_messages_n", "{{n}} New messages", { n: unreadGroupMsgCount }) : `${unreadGroupMsgCount} New messages`;
     } else {
-      label.textContent = "New message";
+      label.textContent = window.t ? window.t("chat.new_message", "New message") : "New message";
     }
   }
   btn.classList.remove("hidden");
@@ -353,7 +356,7 @@ function initGroupFeedScrollListener() {
       const btn = document.getElementById("v2-group-scroll-bottom-btn");
       const label = document.getElementById("v2-group-scroll-bottom-label");
       if (btn && label) {
-        label.textContent = "Latest messages";
+        label.textContent = window.t ? window.t("chat.latest_messages", "Latest messages") : "Latest messages";
         btn.classList.remove("hidden");
       }
     }
@@ -531,7 +534,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v495";
+const APP_CLIENT_VERSION = "v496";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -552,10 +555,11 @@ var PROFILE_MOOD_OPTIONS = [
   { key: "quiet", label: "😶 Quiet Listener" }
 ];
 var PROFILE_LANGUAGE_OPTIONS = [
-  "English", "Telugu", "Hindi", "Tamil", "Kannada", "Malayalam",
-  "Marathi", "Punjabi", "Gujarati", "Odia", "Bengali", "Urdu",
-  "Spanish", "Arabic", "French", "German", "Portuguese", "Russian",
-  "Japanese", "Korean", "Chinese", "Indonesian", "Turkish", "Italian"
+  "Arabic", "Bengali", "Chinese", "Dutch", "English", "Filipino", "French",
+  "German", "Greek", "Gujarati", "Hindi", "Indonesian", "Italian", "Japanese",
+  "Kannada", "Korean", "Malay", "Malayalam", "Marathi", "Odia", "Persian",
+  "Polish", "Portuguese", "Punjabi", "Russian", "Spanish", "Swahili", "Tamil",
+  "Telugu", "Thai", "Turkish", "Ukrainian", "Urdu", "Vietnamese"
 ];
 var PROFILE_INTEREST_OPTIONS = [
   "🎬 Movies", "🎮 Gaming", "🏏 Cricket", "🎵 Music", "💻 Tech",
@@ -605,6 +609,23 @@ var CROWN_TIER_META = {
   diamond: { label: "Diamond VIP (1,200+ pts)", color: "#38bdf8" },
   purple: { label: "Royal Legend (2,500+ pts)", color: "#c084fc" }
 };
+function translateProfileMoodLabel(moodKeyOrLabel) {
+  if (!moodKeyOrLabel) return "";
+  const raw = String(moodKeyOrLabel).trim();
+  const byKey = PROFILE_MOOD_OPTIONS.find(m => m.key === raw || m.label === raw);
+  if (byKey) {
+    return window.t ? window.t("profile.mood_" + byKey.key, byKey.label) : byKey.label;
+  }
+  return window.translateUiText ? window.translateUiText(raw) : raw;
+}
+function translateProfileInterestLabel(rawInterest) {
+  if (!rawInterest) return "";
+  const idx = PROFILE_INTEREST_OPTIONS.indexOf(String(rawInterest).trim());
+  if (idx !== -1) {
+    return window.t ? window.t("profile.interest_" + idx, rawInterest) : rawInterest;
+  }
+  return rawInterest;
+}
 var ALL_PROFILE_AVATAR_EMOJIS = PROFILE_AVATAR_CATEGORIES.flatMap(c => c.emojis);
 var DEFAULT_USER_PROFILE = {
   avatarEmoji: null,
@@ -622,7 +643,7 @@ window.clientSessionDeployId = null;
 // ============================================================================
 // Auto Greeting WebP Stickers & Helpers (100% Gender-Neutral, Hello Only, HD Quality)
 // ============================================================================
-const GREETING_REGEX = /^(hi+|hello+|hai+|hey+)\s*(!*|\.*)$/i;
+const GREETING_REGEX = /^(hi+|hello+|hai+|hey+|你好|您好|నమస్కారం|నమస్తే|नमस्ते|नमस्कार|مرحبا|مرحباً|أهلا|hola|olá|bonjour|hallo|ciao|merhaba|привет|こんにちは|안녕|halo|নমস্কার|ನಮಸ್ಕಾರ|നമസ്കാരം|வணக்கம்)\s*(!*|\.*)$/i;
 
 const GREETING_STICKERS_POOL = [
   "https://media1.giphy.com/media/w1OBpBd7kJqHrJnJ13/200.webp", // Official 3D Emoji Waving Hand 👋
@@ -1034,12 +1055,12 @@ function triggerUserJoinNotification(nickname) {
     joinPill.className = "v2-group-join-pill";
     const isSelf = Boolean(currentNickname && nickname === currentNickname);
     if (isSelf) {
-      joinPill.innerHTML = `<span>👋 You joined the group</span>`;
+      joinPill.innerHTML = `<span>👋 ${window.t ? window.t("chat.you_joined_group", "You joined the group") : "You joined the group"}</span>`;
     } else {
       joinPill.innerHTML = `
-        <span>👋 <strong>${cleanNick}</strong> joined the group</span>
+        <span>👋 ${window.t ? window.t("chat.user_joined_group", "<strong>{{name}}</strong> joined the group", { name: cleanNick }) : `<strong>${cleanNick}</strong> joined the group`}</span>
         <button type="button" class="v2-join-greet-btn" onclick="handleGreetNewUser(this, '${encodeURIComponent(nickname || "Stranger")}')">
-          <span class="v2-wave-hand">👋</span> Say Hi
+          <span class="v2-wave-hand">👋</span> ${window.t ? window.t("chat.say_hi", "Say Hi") : "Say Hi"}
         </button>
       `;
     }
@@ -1080,16 +1101,16 @@ function triggerFavoriteOnlineNotification(targetNick, meta = null) {
     favPill.className = "v2-group-fav-online-pill";
     if (isSameRoom) {
       favPill.innerHTML = `
-        <span>🟢 <strong>${cleanNick}</strong> (Following) is online!</span>
+        <span>🟢 ${window.t ? window.t("follow.online_pill", "<strong>{{name}}</strong> (Following) is online!", { name: cleanNick }) : `<strong>${cleanNick}</strong> (Following) is online!`}</span>
         <button type="button" class="v2-fav-greet-btn" onclick="handleGreetNewUser(this, '${encodeURIComponent(targetNick || "Friend")}')">
-          <span class="v2-wave-hand">👋</span> Say Hi
+          <span class="v2-wave-hand">👋</span> ${window.t ? window.t("chat.say_hi", "Say Hi") : "Say Hi"}
         </button>
       `;
     } else {
       favPill.innerHTML = `
-        <span>🟢 <strong>${cleanNick}</strong> (Following) is online in <strong>${targetRoomLabel}</strong>!</span>
+        <span>🟢 ${window.t ? window.t("follow.online_in_gang", "<strong>{{name}}</strong> (Following) is online in <strong>{{gang}}</strong>!", { name: cleanNick, gang: targetRoomLabel }) : `<strong>${cleanNick}</strong> (Following) is online in <strong>${targetRoomLabel}</strong>!`}</span>
         <button type="button" class="v2-fav-greet-btn" onclick="handleJoinFavoriteRoom('${encodeURIComponent(targetGangCode || "")}')">
-          🚪 Join GANG
+          🚪 ${window.t ? window.t("follow.join_gang", "Join GANG") : "Join GANG"}
         </button>
       `;
     }
@@ -1113,6 +1134,9 @@ function showDockHint(message, type = "warn", duration = 4000) {
   if (!el) return;
   if (dockHintTimeout) clearTimeout(dockHintTimeout);
 
+  if (typeof window.translateUiText === "function" && typeof message === "string") {
+    message = window.translateUiText(message);
+  }
   el.textContent = message;
   el.className = `v2-dock-hint ${type}`;
   el.classList.remove("hidden");
@@ -1239,8 +1263,8 @@ function renderSharedAudioMedia(mediaType, dataUrl, isViewOnce = true, isSender 
   currentStageAudioMedia = { mediaType, dataUrl, isViewOnce: true, isSender };
 
   const label = isSender
-    ? (mediaType === 'image' ? 'Photo sent' : 'Video sent')
-    : (mediaType === 'image' ? 'Photo received' : 'Video received');
+    ? (mediaType === 'image' ? (window.t ? window.t("media.photo_sent", "Photo sent") : "Photo sent") : (window.t ? window.t("media.video_sent", "Video sent") : "Video sent"))
+    : (mediaType === 'image' ? (window.t ? window.t("media.photo_received", "Photo received") : "Photo received") : (window.t ? window.t("media.video_received", "Video received") : "Video received"));
   const iconHtml = `<span class="v2-view-once-badge-icon">1</span>`;
   content.innerHTML = `
     <div class="v2-stage-media-privacy-card" id="v2-audio-stage-card">
@@ -1248,10 +1272,10 @@ function renderSharedAudioMedia(mediaType, dataUrl, isViewOnce = true, isSender 
       <div class="v2-stage-media-label">${label}</div>
       ${!isSender ? `
       <button type="button" class="v2-stage-reveal-btn" onclick="revealAudioStageMedia()">
-        <i class="fa-solid fa-eye"></i> View ${mediaType === 'image' ? 'Photo' : 'Video'}
+        <i class="fa-solid fa-eye"></i> ${mediaType === 'image' ? (window.t ? window.t("media.view_photo", "View Photo") : "View Photo") : (window.t ? window.t("media.view_video", "View Video") : "View Video")}
       </button>
       ` : `
-      <div style="font-size:0.75rem; color:#94a3b8; margin-top:4px;"><i class="fa-solid fa-shield-halved text-emerald-400"></i> View Once Protected</div>
+      <div style="font-size:0.75rem; color:#94a3b8; margin-top:4px;"><i class="fa-solid fa-shield-halved text-emerald-400"></i> ${window.t ? window.t("media.view_once_protected", "View Once Protected") : "View Once Protected"}</div>
       `}
     </div>
   `;
@@ -1272,7 +1296,7 @@ function revealAudioStageMedia(paramMediaType, paramDataUrl, paramIsViewOnce) {
       content.innerHTML = `
         <div class="v2-stage-media-privacy-card">
           <div class="v2-stage-media-icon"><span class="v2-view-once-badge-icon">1</span></div>
-          <div class="v2-stage-media-label"><i class="fa-solid fa-circle-check text-emerald-400"></i> Opened</div>
+          <div class="v2-stage-media-label"><i class="fa-solid fa-circle-check text-emerald-400"></i> ${window.t ? window.t("media.opened", "Opened") : "Opened"}</div>
         </div>
       `;
       setTimeout(dismissV2AudioSharedMedia, 2200);
@@ -1287,8 +1311,8 @@ function hideAudioStageMedia() {
   if (!stage || !content) return;
   const { mediaType, isViewOnce, isSender } = currentStageAudioMedia;
   const label = isSender
-    ? (mediaType === 'image' ? 'Photo sent' : 'Video sent')
-    : (mediaType === 'image' ? 'Photo received' : 'Video received');
+    ? (mediaType === 'image' ? (window.t ? window.t("media.photo_sent", "Photo sent") : "Photo sent") : (window.t ? window.t("media.video_sent", "Video sent") : "Video sent"))
+    : (mediaType === 'image' ? (window.t ? window.t("media.photo_received", "Photo received") : "Photo received") : (window.t ? window.t("media.video_received", "Video received") : "Video received"));
   const iconHtml = isViewOnce
     ? `<span class="v2-view-once-badge-icon">1</span>`
     : `<i class="${mediaType === 'image' ? 'fa-solid fa-image' : 'fa-solid fa-video'}"></i>`;
@@ -1297,7 +1321,7 @@ function hideAudioStageMedia() {
       <div class="v2-stage-media-icon">${iconHtml}</div>
       <div class="v2-stage-media-label">${label}</div>
       <button type="button" class="v2-stage-reveal-btn" onclick="revealAudioStageMedia()">
-        <i class="fa-solid fa-eye"></i> Tap to View
+        <i class="fa-solid fa-eye"></i> ${window.t ? window.t("chat.tap_to_view", "Tap to View") : "Tap to View"}
       </button>
     </div>
   `;
@@ -1324,8 +1348,8 @@ function renderSharedVideoMedia(mediaType, dataUrl, isViewOnce = false, isSender
   currentStageVideoMedia = { mediaType, dataUrl, isViewOnce: true, isSender };
 
   const label = isSender
-    ? (mediaType === 'image' ? 'Photo sent' : 'Video sent')
-    : (mediaType === 'image' ? 'Photo received' : 'Video received');
+    ? (mediaType === 'image' ? (window.t ? window.t("media.photo_sent", "Photo sent") : "Photo sent") : (window.t ? window.t("media.video_sent", "Video sent") : "Video sent"))
+    : (mediaType === 'image' ? (window.t ? window.t("media.photo_received", "Photo received") : "Photo received") : (window.t ? window.t("media.video_received", "Video received") : "Video received"));
   const iconHtml = `<span class="v2-view-once-badge-icon">1</span>`;
   content.innerHTML = `
     <div class="v2-stage-media-privacy-card" id="v2-video-stage-card">
@@ -1333,10 +1357,10 @@ function renderSharedVideoMedia(mediaType, dataUrl, isViewOnce = false, isSender
       <div class="v2-stage-media-label">${label}</div>
       ${!isSender ? `
       <button type="button" class="v2-stage-reveal-btn" onclick="revealVideoStageMedia()">
-        <i class="fa-solid fa-eye"></i> View ${mediaType === 'image' ? 'Photo' : 'Video'}
+        <i class="fa-solid fa-eye"></i> ${mediaType === 'image' ? (window.t ? window.t("media.view_photo", "View Photo") : "View Photo") : (window.t ? window.t("media.view_video", "View Video") : "View Video")}
       </button>
       ` : `
-      <div style="font-size:0.75rem; color:#94a3b8; margin-top:4px;"><i class="fa-solid fa-shield-halved text-emerald-400"></i> View Once Protected</div>
+      <div style="font-size:0.75rem; color:#94a3b8; margin-top:4px;"><i class="fa-solid fa-shield-halved text-emerald-400"></i> ${window.t ? window.t("media.view_once_protected", "View Once Protected") : "View Once Protected"}</div>
       `}
     </div>
   `;
@@ -1358,7 +1382,7 @@ function revealVideoStageMedia(paramMediaType, paramDataUrl, paramIsViewOnce) {
       content.innerHTML = `
         <div class="v2-stage-media-privacy-card">
           <div class="v2-stage-media-icon"><span class="v2-view-once-badge-icon">1</span></div>
-          <div class="v2-stage-media-label"><i class="fa-solid fa-circle-check text-emerald-400"></i> Opened</div>
+          <div class="v2-stage-media-label"><i class="fa-solid fa-circle-check text-emerald-400"></i> ${window.t ? window.t("media.opened", "Opened") : "Opened"}</div>
         </div>
       `;
       setTimeout(dismissV2VideoSharedMedia, 2200);
@@ -1374,8 +1398,8 @@ function hideVideoStageMedia() {
   if (!stage || !content) return;
   const { mediaType, isViewOnce, isSender } = currentStageVideoMedia;
   const label = isSender
-    ? (mediaType === 'image' ? 'Photo sent' : 'Video sent')
-    : (mediaType === 'image' ? 'Photo received' : 'Video received');
+    ? (mediaType === 'image' ? (window.t ? window.t("media.photo_sent", "Photo sent") : "Photo sent") : (window.t ? window.t("media.video_sent", "Video sent") : "Video sent"))
+    : (mediaType === 'image' ? (window.t ? window.t("media.photo_received", "Photo received") : "Photo received") : (window.t ? window.t("media.video_received", "Video received") : "Video received"));
   const iconHtml = isViewOnce
     ? `<span class="v2-view-once-badge-icon">1</span>`
     : `<i class="${mediaType === 'image' ? 'fa-solid fa-image' : 'fa-solid fa-video'}"></i>`;
@@ -1384,7 +1408,7 @@ function hideVideoStageMedia() {
       <div class="v2-stage-media-icon">${iconHtml}</div>
       <div class="v2-stage-media-label">${label}</div>
       <button type="button" class="v2-stage-reveal-btn" onclick="revealVideoStageMedia()">
-        <i class="fa-solid fa-eye"></i> Tap to View
+        <i class="fa-solid fa-eye"></i> ${window.t ? window.t("chat.tap_to_view", "Tap to View") : "Tap to View"}
       </button>
     </div>
   `;
@@ -1405,9 +1429,9 @@ function setAudioDisconnectedUI(isDisconnected) {
     if (pulse) pulse.classList.add("disconnected");
     if (icon) icon.className = "fa-solid fa-user-slash text-rose-400";
     if (eq) eq.classList.add("stopped");
-    if (label) label.innerHTML = `<span class="text-rose-400 font-bold">🔴 Voice Stranger Disconnected</span>
+    if (label) label.innerHTML = `<span class="text-rose-400 font-bold">🔴 ${window.t ? window.t("call.voice_disc", "Voice Stranger Disconnected") : "Voice Stranger Disconnected"}</span>
       <div style="margin-top: 12px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
-        <button class="v2-btn-disc-back-group" onclick="v2ReturnToGroupChat(false)" style="padding: 7px 14px; font-size: 0.85rem; border-radius: 8px; background: rgba(153, 17, 238, 0.4); border: 1px solid #c084fc; color: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"><i class="fa-solid fa-comments"></i> Back to Group</button>
+        <button class="v2-btn-disc-back-group" onclick="v2ReturnToGroupChat(false)" style="padding: 7px 14px; font-size: 0.85rem; border-radius: 8px; background: rgba(153, 17, 238, 0.4); border: 1px solid #c084fc; color: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"><i class="fa-solid fa-comments"></i> ${window.t ? window.t("share.back_to_group", "Back to Group") : "Back to Group"}</button>
       </div>`;
   } else {
     dismissV2AudioSharedMedia();
@@ -1415,7 +1439,7 @@ function setAudioDisconnectedUI(isDisconnected) {
     if (pulse) pulse.classList.remove("disconnected");
     if (icon) icon.className = "fa-solid fa-user-astronaut";
     if (eq) eq.classList.remove("stopped");
-    if (label) label.innerHTML = `<span class="text-emerald-400 font-bold">🟢 Voice Stranger Connected</span>`;
+    if (label) label.innerHTML = `<span class="text-emerald-400 font-bold">🟢 ${window.t ? window.t("call.voice_conn", "Voice Stranger Connected") : "Voice Stranger Connected"}</span>`;
   }
 }
 
@@ -1453,9 +1477,9 @@ function handleStrangerDisconnected(force = false) {
   cleanupPeerConnection(false);
   playAudioChime("disconnect");
   triggerHapticPulse(200);
-  updateStatus("disconnected", "🔴 Stranger Disconnected");
+  updateStatus("disconnected", "🔴 " + (window.t ? window.t("call.stranger_disc_short", "Stranger Disconnected") : "Stranger Disconnected"));
   if (currentChatMode === "text") {
-    appendSystemCard("disconnect", "🔴 Stranger has disconnected.", true);
+    appendSystemCard("disconnect", "🔴 " + (window.t ? window.t("call.stranger_has_disc", "Stranger has disconnected.") : "Stranger has disconnected."), true);
     const chatInputRow = document.getElementById("v2-chat-input-row");
     const discBar = document.getElementById("v2-chat-disconnected-bar");
     if (chatInputRow) chatInputRow.style.display = "none";
@@ -1463,7 +1487,7 @@ function handleStrangerDisconnected(force = false) {
     const peerDot = document.getElementById("v2-chat-peer-dot");
     const peerStatus = document.getElementById("v2-chat-peer-status-text");
     if (peerDot) peerDot.classList.add("disc");
-    if (peerStatus) peerStatus.textContent = "🔴 Disconnected";
+    if (peerStatus) peerStatus.textContent = "🔴 " + (window.t ? window.t("call.disc_short", "Disconnected") : "Disconnected");
   } else if (currentChatMode === "audio") {
     setAudioDisconnectedUI(true);
   } else if (currentChatMode === "video") {
@@ -1539,13 +1563,13 @@ function updatePwaInstallStateUI() {
   const installText = document.getElementById("v2-settings-install-text");
   const installBtn = document.getElementById("v2-settings-btn-install");
   if (isPwaInstalled()) {
-    if (installText) installText.textContent = "Installed";
+    if (installText) installText.textContent = window.t ? window.t("settings.installed_btn", "Installed") : "Installed";
     if (installBtn) {
       installBtn.classList.remove("primary");
       installBtn.style.opacity = "0.75";
     }
   } else {
-    if (installText) installText.textContent = "Install";
+    if (installText) installText.textContent = window.t ? window.t("settings.install_btn", "Install") : "Install";
   }
 }
 
@@ -1576,7 +1600,7 @@ function handlePwaInstallPrompt(e) {
     if (isIOS) {
       v2ShowToast("📲 On iPhone Safari: Tap Share (📤) > 'Add to Home Screen'");
     } else {
-      v2ShowToast("📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'");
+      v2ShowToast(window.t ? window.t("install.tap_menu", "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'") : "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'");
     }
   }
 }
@@ -1681,7 +1705,7 @@ function initSocketConnection() {
         const peerDot = document.getElementById("v2-chat-peer-dot");
         const peerStatus = document.getElementById("v2-chat-peer-status-text");
         if (peerDot) peerDot.classList.remove("disc");
-        if (peerStatus) peerStatus.textContent = "Private Chat";
+        if (peerStatus) peerStatus.textContent = window.t ? window.t("call.private_chat", "Private Chat") : "Private Chat";
         return;
       }
 
@@ -1704,12 +1728,12 @@ function initSocketConnection() {
             console.log(`🤝 [v2 Personal Invite] Auto-joining private invite room on connect: ${codeToJoin}`);
             window.pendingV2InviteCode = null;
             window.isJoiningPrivateInvite = true;
-            v2ShowToast(`🤝 Connecting to private ${currentChatMode.toUpperCase()} chat...`);
+            v2ShowToast(window.t ? window.t("call.connecting_private", "🤝 Connecting to private {{mode}} chat...", { mode: currentChatMode.toUpperCase() }) : `🤝 Connecting to private ${currentChatMode.toUpperCase()} chat...`);
             socket.emit("join_invite_room", { inviteCode: codeToJoin, mode: currentChatMode, clientVersion: "v2", nickname: currentNickname });
             return;
           }
         }
-        updateStatus("idle", "In Group Chat");
+        updateStatus("idle", window.t ? window.t("call.in_group_chat", "In Group Chat") : "In Group Chat");
         joinGroupChatOnConnect();
       }
     });
@@ -1723,7 +1747,7 @@ function initSocketConnection() {
         const peerDot = document.getElementById("v2-chat-peer-dot");
         const peerStatus = document.getElementById("v2-chat-peer-status-text");
         if (peerDot) peerDot.classList.add("disc");
-        if (peerStatus) peerStatus.textContent = "🟡 Reconnecting...";
+        if (peerStatus) peerStatus.textContent = `🟡 ${window.t ? window.t("settings.reconnecting", "Reconnecting...") : "Reconnecting..."}`;
 
         clearTimeout(clientGraceDisconnectTimeout);
         // If client fails to reconnect within 22 seconds (matching server 20s grace + 2s tolerance):
@@ -1734,7 +1758,7 @@ function initSocketConnection() {
           }
         }, 22000);
       } else {
-        updateStatus("idle", "Connecting...");
+        updateStatus("idle", window.t ? window.t("call.connecting", "Connecting...") : "Connecting...");
       }
     });
 
@@ -1744,7 +1768,7 @@ function initSocketConnection() {
       const peerDot = document.getElementById("v2-chat-peer-dot");
       const peerStatus = document.getElementById("v2-chat-peer-status-text");
       if (peerDot) peerDot.classList.remove("disc");
-      if (peerStatus) peerStatus.textContent = "Private Chat";
+      if (peerStatus) peerStatus.textContent = window.t ? window.t("call.private_chat", "Private Chat") : "Private Chat";
     });
 
     socket.on("peer_reconnecting", (data) => {
@@ -1752,7 +1776,7 @@ function initSocketConnection() {
       const peerDot = document.getElementById("v2-chat-peer-dot");
       const peerStatus = document.getElementById("v2-chat-peer-status-text");
       if (peerDot) peerDot.classList.add("disc");
-      if (peerStatus) peerStatus.textContent = "🟡 Reconnecting...";
+      if (peerStatus) peerStatus.textContent = `🟡 ${window.t ? window.t("settings.reconnecting", "Reconnecting...") : "Reconnecting..."}`;
     });
 
     socket.on("peer_reconnected", (data) => {
@@ -1764,7 +1788,7 @@ function initSocketConnection() {
       const peerDot = document.getElementById("v2-chat-peer-dot");
       const peerStatus = document.getElementById("v2-chat-peer-status-text");
       if (peerDot) peerDot.classList.remove("disc");
-      if (peerStatus) peerStatus.textContent = "Private Chat";
+      if (peerStatus) peerStatus.textContent = window.t ? window.t("call.private_chat", "Private Chat") : "Private Chat";
     });
 
     socket.on("chat_message_error", (data) => {
@@ -1921,8 +1945,8 @@ function initSocketConnection() {
         window.is1v1CallInitiator = is1v1CallInitiator;
 
         appendSystemCard("connect", isFromGroup 
-          ? `🟢 Connected in Private ${currentChatMode.toUpperCase()} with ${escapeHtml(partnerName)}! Say Hi 👋`
-          : "🟢 Connected with stranger! Say Hi 👋"
+          ? `🟢 ${window.t ? window.t("call.connected_private", "Connected in Private {{mode}} with {{name}}! Say Hi 👋", { mode: window.t("invite.mode_" + currentChatMode, currentChatMode.toUpperCase()), name: escapeHtml(partnerName) }) : `Connected in Private ${currentChatMode.toUpperCase()} with ${escapeHtml(partnerName)}! Say Hi 👋`}`
+          : ("🟢 " + (window.t ? window.t("call.connected_stranger", "Connected with stranger! Say Hi 👋") : "Connected with stranger! Say Hi 👋"))
         );
         appendSafetyWarningCard();
         updateToolbarForMode("active");
@@ -2073,11 +2097,11 @@ function initSocketConnection() {
         promptDiv.innerHTML = `
           <div class="v2-upgrade-prompt-icon"><i class="fa-solid fa-${upgradeMode === 'video' ? 'video' : 'microphone'}"></i></div>
           <div class="v2-upgrade-prompt-text">
-            <strong>${inviterName}</strong> invited you to switch to a <strong>${upgradeMode.toUpperCase()} Call</strong>!
+            ${window.t ? window.t("call.invited_you_switch", "<strong>{{name}}</strong> invited you to switch to a <strong>{{mode}} Call</strong>!", { name: inviterName, mode: upgradeMode.toUpperCase() }) : `<strong>${inviterName}</strong> invited you to switch to a <strong>${upgradeMode.toUpperCase()} Call</strong>!`}
           </div>
           <div class="v2-upgrade-prompt-btns">
-            <button class="v2-btn-accept-upgrade" onclick="respondInCallModeUpgrade('${upgradeMode}', true, this)">Accept ${upgradeMode === 'video' ? 'Video' : 'Voice'}</button>
-            <button class="v2-btn-decline-upgrade" onclick="respondInCallModeUpgrade('${upgradeMode}', false, this)">Decline</button>
+            <button class="v2-btn-accept-upgrade" onclick="respondInCallModeUpgrade('${upgradeMode}', true, this)">${upgradeMode === 'video' ? (window.t ? window.t("call.accept_video", "Accept Video") : "Accept Video") : (window.t ? window.t("call.accept_voice", "Accept Voice") : "Accept Voice")}</button>
+            <button class="v2-btn-decline-upgrade" onclick="respondInCallModeUpgrade('${upgradeMode}', false, this)">${window.t ? window.t("call.decline", "Decline") : "Decline"}</button>
           </div>
         `;
         if (el.chatMessages) {
@@ -2101,8 +2125,9 @@ function initSocketConnection() {
           v2ShowToast(`🎉 Stranger accepted! Switching to ${upgradeMode.toUpperCase()} Call...`);
           executeInCallModeUpgrade(upgradeMode, true);
         } else {
-          v2ShowToast("Stranger preferred to continue in Text Chat.");
-          appendSystemCard("connect", "Stranger preferred to continue in Text Chat.");
+          const stayMsg = window.t ? window.t("call.preferred_text", "Stranger preferred to continue in Text Chat.") : "Stranger preferred to continue in Text Chat.";
+          v2ShowToast(stayMsg);
+          appendSystemCard("connect", stayMsg);
         }
         return;
       }
@@ -2150,20 +2175,20 @@ function initSocketConnection() {
 
     socket.on("custom_gang_created", (data) => {
       const btn = document.getElementById("v2-gang-create-submit-btn");
-      if (btn) { btn.disabled = false; btn.textContent = "Create GANG"; }
+      if (btn) { btn.disabled = false; btn.textContent = window.t ? window.t("gangs.submit", "Create GANG") : "Create GANG"; }
       if (!data || !data.gangCode) return;
       const nameInput = document.getElementById("v2-gang-create-name");
       if (nameInput) nameInput.value = "";
-      v2ShowToast(`🔥 GANG "${data.name}" created!`, 3200);
+      v2ShowToast(window.t ? window.t("gangs.created_toast", '🔥 GANG "{{name}}" created!', { name: data.name }) : `🔥 GANG "${data.name}" created!`, 3200);
       closeV2GangsModal();
       joinCustomGangByCode(data.gangCode);
     });
 
     socket.on("custom_gang_updated", (data) => {
       const btn = document.getElementById("v2-gang-create-submit-btn");
-      if (btn) { btn.disabled = false; btn.textContent = "Save Changes"; }
+      if (btn) { btn.disabled = false; btn.textContent = window.t ? window.t("gangs.save_changes", "Save Changes") : "Save Changes"; }
       if (!data || !data.gangCode) return;
-      v2ShowToast(`✅ GANG "${data.name}" updated!`, 3000);
+      v2ShowToast(window.t ? window.t("gangs.updated_toast", '✅ GANG "{{name}}" updated!', { name: data.name }) : `✅ GANG "${data.name}" updated!`, 3000);
       if (typeof toggleCreateGangPane === "function") toggleCreateGangPane(false);
       if (typeof refreshMyAndJoinedGangs === "function") refreshMyAndJoinedGangs();
     });
@@ -2176,9 +2201,9 @@ function initSocketConnection() {
       const btn = document.getElementById("v2-gang-create-submit-btn");
       if (btn) {
         btn.disabled = false;
-        btn.textContent = window._editingGangCode ? "Save Changes" : "Create GANG";
+        btn.textContent = window._editingGangCode ? (window.t ? window.t("gangs.save_changes", "Save Changes") : "Save Changes") : (window.t ? window.t("gangs.submit", "Create GANG") : "Create GANG");
       }
-      const msg = (data && data.message) || "GANG action failed.";
+      const msg = (data && data.i18nKey && window.t) ? window.t(data.i18nKey, data.message || "GANG action failed.", data.i18nParams) : ((window.translateUiText && data && data.message) ? window.translateUiText(data.message) : ((data && data.message) || "GANG action failed."));
       if (typeof showGangFormError === "function" && !document.getElementById("v2-gangs-pane-create")?.classList.contains("hidden")) {
         showGangFormError(msg);
       } else {
@@ -2211,9 +2236,9 @@ function initSocketConnection() {
         window.currentGangMeta.gangName = data.name;
         updateActiveGangBannerUI(window.currentGangMeta);
         const welcomeH4 = document.querySelector("#v2-feed-welcome-card h4");
-        if (welcomeH4) welcomeH4.textContent = `👋 Welcome to ${data.name} ✨`;
+        if (welcomeH4) welcomeH4.textContent = `👋 ${window.t ? window.t("gangs.welcome_to", "Welcome to {{name}}", { name: data.name }) : `Welcome to ${data.name}`} ✨`;
       }
-      v2ShowToast(`✏️ GANG renamed to "${data.name}"!`, 3000);
+      v2ShowToast(window.t ? window.t("gangs.renamed_toast", '✏️ GANG renamed to "{{name}}"!', { name: data.name }) : `✏️ GANG renamed to "${data.name}"!`, 3000);
       if (socket && socket.connected && typeof refreshMyAndJoinedGangs === "function") {
         refreshMyAndJoinedGangs();
       }
@@ -2262,12 +2287,12 @@ function initSocketConnection() {
       updateActiveGangBannerUI(data);
 
       if (data.requestedRoomFull) {
-        v2ShowToast(`ℹ️ Group #${window.pendingV2RequestedRoom || 1} is at full capacity (25/25). Joined Group #${activeGroupRoomNumber}!`, 4500);
+        v2ShowToast(window.t ? window.t("chat.room_full_toast", "ℹ️ Group #{{full}} is at full capacity (25/25). Joined Group #{{joined}}!", { full: window.pendingV2RequestedRoom || 1, joined: activeGroupRoomNumber }) : `ℹ️ Group #${window.pendingV2RequestedRoom || 1} is at full capacity (25/25). Joined Group #${activeGroupRoomNumber}!`, 4500);
       }
       window.pendingV2RequestedRoom = null;
 
       const badge = document.getElementById("v2-group-room-badge");
-      if (badge) badge.innerHTML = `<i class="fa-solid fa-comments"></i> Group #${data.roomNumber || 1}`;
+      if (badge) badge.innerHTML = `<i class="fa-solid fa-comments"></i> ${window.t ? window.t("chat.group_n", "Group #{{n}}", { n: data.roomNumber || 1 }) : `Group #${data.roomNumber || 1}`}`;
 
       const counter = document.getElementById("v2-group-online-count");
       if (counter) counter.textContent = data.memberCount || 1;
@@ -2478,11 +2503,11 @@ function initSocketConnection() {
         if (pendingSrc === "modal") {
           closeNicknameModal();
         } else if (pendingSrc === "settings") {
-          showDockHint(`✨ Account Name saved as: ${currentNickname}`, "info", 3000);
+          showDockHint(window.t ? window.t("nick.saved_as", "✨ Account Name saved as: {{name}}", { name: currentNickname }) : `✨ Account Name saved as: ${currentNickname}`, "info", 3000);
           closeV2SettingsModal();
         }
         if (data.autoAdjusted) {
-          v2ShowToast(`ℹ️ "${data.originalNickname || 'Name'}" was taken, so your name was set to "${data.nickname}".`);
+          v2ShowToast(window.t ? window.t("nick.taken_adjusted", 'ℹ️ "{{orig}}" was taken, so your name was set to "{{name}}".', { orig: data.originalNickname || "Name", name: data.nickname }) : `ℹ️ "${data.originalNickname || 'Name'}" was taken, so your name was set to "${data.nickname}".`);
         }
       }
     });
@@ -2498,10 +2523,11 @@ function initSocketConnection() {
         if (typeof updateNicknameDisplay === "function") updateNicknameDisplay(currentNickname);
       }
       if (data && data.message) {
+        const nickErrMsg = (data.i18nKey && window.t) ? window.t(data.i18nKey, data.message, data.i18nParams) : data.message;
         if (pendingSrc === "modal") {
-          setNickInlineError("v2-nick-inline-error", "v2-input-new-nick", data.message);
+          setNickInlineError("v2-nick-inline-error", "v2-input-new-nick", nickErrMsg);
         } else if (pendingSrc === "settings") {
-          setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", data.message);
+          setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", nickErrMsg);
         }
         v2ShowToast(data.message);
       }
@@ -2740,7 +2766,8 @@ function initSocketConnection() {
         if (typeof startActiveInviteCooldown === "function") {
           startActiveInviteCooldown(invite.inviteId, invite.createdAt || Date.now(), invite.mode);
         }
-        v2ShowToast(`🚀 Private ${invite.mode.toUpperCase()} Invite live in group!`);
+        const modeUpper = window.t ? window.t("invite.mode_" + invite.mode, invite.mode.toUpperCase()) : invite.mode.toUpperCase();
+        v2ShowToast(window.t ? window.t("invite.live_toast", "🚀 Private {{mode}} Invite live in group!", { mode: modeUpper }) : `🚀 Private ${invite.mode.toUpperCase()} Invite live in group!`);
       }
       const feed = document.getElementById("v2-group-messages-feed");
       if (feed) {
@@ -2763,11 +2790,11 @@ function initSocketConnection() {
       if (card) {
         card.className = "v2-feed-call-card taken";
         const statusEl = document.getElementById(`status-${data.inviteId}`);
-        const taker = data.takerName ? escapeHtml(data.takerName) : "Group Member";
-        if (statusEl) statusEl.textContent = `🔒 Joined by ${taker}`;
+        const taker = data.takerName ? escapeHtml(data.takerName) : (window.t ? window.t("invite.group_member", "Group Member") : "Group Member");
+        if (statusEl) statusEl.textContent = `🔒 ${window.t ? window.t("invite.joined_by", "Joined by {{name}}", { name: taker }) : `Joined by ${taker}`}`;
         const btn = card.querySelector(".v2-btn-join-call-action");
         if (btn) {
-          btn.outerHTML = `<div class="v2-btn-join-call-action" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.5); cursor: default;"><i class="fa-solid fa-check"></i> Connected in Private Call</div>`;
+          btn.outerHTML = `<div class="v2-btn-join-call-action" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.5); cursor: default;"><i class="fa-solid fa-check"></i> ${window.t ? window.t("invite.connected_private", "Connected in Private Call") : "Connected in Private Call"}</div>`;
         }
       }
       if (typeof isMyRecentInviteId === "function" && isMyRecentInviteId(data.inviteId)) {
@@ -2800,9 +2827,9 @@ function initSocketConnection() {
             clearActiveInviteCooldown();
           }
           card.className = "v2-feed-call-card expired";
-          if (statusEl) statusEl.textContent = "⚪ Expired";
+          if (statusEl) statusEl.textContent = `⚪ ${window.t ? window.t("invite.expired_short", "Expired") : "Expired"}`;
           if (btn) {
-            btn.outerHTML = `<div class="v2-btn-join-call-action" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.4); cursor: default;"><i class="fa-solid fa-clock-rotate-left"></i> Invite Expired</div>`;
+            btn.outerHTML = `<div class="v2-btn-join-call-action" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.4); cursor: default;"><i class="fa-solid fa-clock-rotate-left"></i> ${window.t ? window.t("invite.expired_title", "Invite Expired") : "Invite Expired"}</div>`;
           }
           // Retain for 10s for the sender, then smoothly fade out & remove from DOM
           if (!card.hasAttribute("data-removal-scheduled")) {
@@ -2868,14 +2895,15 @@ function initSocketConnection() {
         card.classList.add("expired");
         const actionArea = card.querySelector(".v2-ludo-card-action-area");
         if (actionArea) {
-          actionArea.innerHTML = `<div class="v2-btn-join-ludo-action disabled"><i class="fa-solid fa-clock"></i> Expired: No players joined</div>`;
+          actionArea.innerHTML = `<div class="v2-btn-join-ludo-action disabled"><i class="fa-solid fa-clock"></i> ${window.t ? window.t("ludo.expired_no_players", "Expired: No players joined") : "Expired: No players joined"}</div>`;
         }
       }
     });
 
     socket.on("ludo_turn_missed", (data) => {
       if (typeof v2ShowToast === "function") {
-        v2ShowToast(`⚠️ ${data.nickname || data.color} missed their turn! (Strike ${data.missedTurns}/${data.maxMisses})`);
+        const who = data.nickname || data.color;
+        v2ShowToast(window.t ? window.t("ludo.turn_missed", "⚠️ {{name}} missed their turn! (Strike {{n}}/{{max}})", { name: who, n: data.missedTurns, max: data.maxMisses }) : `⚠️ ${who} missed their turn! (Strike ${data.missedTurns}/${data.maxMisses})`);
       }
     });
 
@@ -2921,8 +2949,9 @@ function initSocketConnection() {
       const isCommunity = Boolean(data?.isCommunityMute);
       startGroupLockCountdown(sec, true, isCommunity);
       if (data?.message) {
-        showDockHint(data.message, "warn", 6000);
-        v2ShowToast(data.message);
+        const muteMsg = (data.i18nKey && window.t) ? window.t(data.i18nKey, data.message, data.i18nParams) : data.message;
+        showDockHint(muteMsg, "warn", 6000);
+        v2ShowToast(muteMsg);
       }
     });
 
@@ -2934,7 +2963,7 @@ function initSocketConnection() {
         if (bubble) {
           const reply = bubble.querySelector(".v2-bubble-reply-quote");
           const replyHtml = reply ? reply.outerHTML : "";
-          bubble.innerHTML = `${replyHtml}<span class="v2-msg-hidden-notice"><i class="fa-solid fa-eye-slash"></i> Message removed by community reports</span>`;
+          bubble.innerHTML = `${replyHtml}<span class="v2-msg-hidden-notice"><i class="fa-solid fa-eye-slash"></i> ${window.t ? window.t("chat.msg_removed_reports", "Message removed by community reports") : "Message removed by community reports"}</span>`;
           bubble.style.opacity = "0.7";
         }
       }
@@ -2945,7 +2974,7 @@ function initSocketConnection() {
       const btn = document.getElementById(`group-report-btn-${data.messageId}`);
       if (btn) {
         btn.classList.add("reported");
-        btn.title = "Reported";
+        btn.title = window.t ? window.t("chat.reported", "Reported") : "Reported";
       }
     });
 
@@ -3009,7 +3038,7 @@ function initSocketConnection() {
     });
 
     socket.on("group_poll_error", (data) => {
-      const errMsg = (data && data.message) || "Failed to submit poll.";
+      const errMsg = (data && data.i18nKey && window.t) ? window.t(data.i18nKey, data.message || "Failed to submit poll.", data.i18nParams) : ((window.translateUiText && data && data.message) ? window.translateUiText(data.message) : ((data && data.message) || "Failed to submit poll."));
       const errEl = document.getElementById("v2-poll-error-msg");
       if (errEl && !document.getElementById("v2-group-poll-modal")?.classList.contains("hidden")) {
         errEl.textContent = errMsg;
@@ -3028,9 +3057,10 @@ function initSocketConnection() {
       if (!data) return;
       window._myPendingPoll = null;
       if (data.status === "approved") {
-        v2ShowToast(`🎉 Your poll "${data.question}" was approved! +${data.bonusPts || 15} Crown pts`, 5000);
+        v2ShowToast(window.t ? window.t("poll.approved_toast", '🎉 Your poll "{{q}}" was approved! +{{pts}} Crown pts', { q: data.question, pts: data.bonusPts || 15 }) : `🎉 Your poll "${data.question}" was approved! +${data.bonusPts || 15} Crown pts`, 5000);
       } else if (data.status === "rejected") {
-        v2ShowToast(`⚠️ Poll declined: ${data.rejectReason || "Did not meet guidelines"}`, 5000);
+        const reason = data.rejectReason || (window.t ? window.t("poll.rejected_default", "Did not meet guidelines") : "Did not meet guidelines");
+        v2ShowToast(window.t ? window.t("poll.rejected_toast", "⚠️ Poll declined: {{reason}}", { reason }) : `⚠️ Poll declined: ${reason}`, 5000);
       }
     });
 
@@ -3039,9 +3069,9 @@ function initSocketConnection() {
       const btn = document.getElementById(`group-poll-report-btn-${data.pollId}`);
       if (btn) {
         btn.classList.add("reported");
-        btn.title = "Reported";
+        btn.title = window.t ? window.t("chat.reported", "Reported") : "Reported";
       }
-      v2ShowToast(data.autoRemoved ? "🛡️ Poll removed after community reports." : "🚩 Poll reported for review.", 3500);
+      v2ShowToast(data.autoRemoved ? (window.t ? window.t("poll.auto_removed_toast", "🛡️ Poll removed after community reports.") : "🛡️ Poll removed after community reports.") : (window.t ? window.t("poll.reported_toast", "🚩 Poll reported for review.") : "🚩 Poll reported for review."), 3500);
     });
   } catch (err) {
     console.error("Socket.io initialization error:", err);
@@ -3085,11 +3115,11 @@ function startGroupLockCountdown(initialSec, isHardMute = false, isCommunityMute
   const updatePlaceholder = () => {
     if (!input) return;
     if (groupIsCommunityMute) {
-      input.placeholder = `🔇 Restricted by community (${formatRemainingLockTime(remaining)})...`;
+      input.placeholder = window.t ? window.t("chat.restricted_community", "🔇 Restricted by community ({{time}})...", { time: formatRemainingLockTime(remaining) }) : `🔇 Restricted by community (${formatRemainingLockTime(remaining)})...`;
     } else if (isHardMute) {
-      input.placeholder = `🔇 Muted for spamming (${formatRemainingLockTime(remaining)})...`;
+      input.placeholder = window.t ? window.t("chat.muted_spam", "🔇 Muted for spamming ({{time}})...", { time: formatRemainingLockTime(remaining) }) : `🔇 Muted for spamming (${formatRemainingLockTime(remaining)})...`;
     } else {
-      input.placeholder = `⏳ Please wait for reply (${remaining}s)...`;
+      input.placeholder = window.t ? window.t("chat.wait_reply", "⏳ Please wait for reply ({{sec}}s)...", { sec: remaining }) : `⏳ Please wait for reply (${remaining}s)...`;
     }
   };
 
@@ -3333,17 +3363,17 @@ function appendSafetyWarningCard() {
   card.innerHTML = `
     <div class="v2-safety-header">
       <div class="v2-safety-badge">
-        <i class="fa-solid fa-shield-halved text-amber-400"></i> Safety Notice
+        <i class="fa-solid fa-shield-halved text-amber-400"></i> ${window.t ? window.t("safety.title", "Safety Notice") : "Safety Notice"}
       </div>
     </div>
     <div class="v2-safety-body">
       <div class="v2-safety-notice-line">
         <span class="v2-safety-bullet">•</span>
-        <span><strong>Do Not Trust:</strong> Phone numbers and social media IDs shared by strangers may be fake.</span>
+        <span>${window.t ? window.t("safety.line1", "<strong>Do Not Trust:</strong> Phone numbers and social media IDs shared by strangers may be fake.") : "<strong>Do Not Trust:</strong> Phone numbers and social media IDs shared by strangers may be fake."}</span>
       </div>
       <div class="v2-safety-notice-line">
         <span class="v2-safety-bullet">•</span>
-        <span><strong>Stay Safe:</strong> Calling or messaging them can pull you into scams or police/legal trouble.</span>
+        <span>${window.t ? window.t("safety.line2", "<strong>Stay Safe:</strong> Calling or messaging them can pull you into scams or police/legal trouble.") : "<strong>Stay Safe:</strong> Calling or messaging them can pull you into scams or police/legal trouble."}</span>
       </div>
     </div>
   `;
@@ -3502,7 +3532,7 @@ function prefetchV2AdsterraAd() {
     iframe.style.overflow = "hidden";
     iframe.style.background = "transparent";
     iframe.scrolling = "no";
-    iframe.title = "Sponsored Ad";
+    iframe.title = window.t ? window.t("ad.sponsored_ad", "Sponsored Ad") : "Sponsored Ad";
 
     buffer.appendChild(iframe);
 
@@ -3720,9 +3750,9 @@ function updateSearchingTimerDisplay() {
   const timeBadge = `<span class="v2-search-timer-pill"><i class="fa-solid fa-clock"></i> ${searchingElapsedSeconds}s</span>`;
 
   if (!isEngaged) {
-    searchSub.innerHTML = `Matching you with random online users worldwide ${timeBadge}`;
+    searchSub.innerHTML = `${window.t ? window.t("search.matching_worldwide", "Matching you with random online users worldwide") : "Matching you with random online users worldwide"} ${timeBadge}`;
   } else {
-    searchSub.innerHTML = `Everyone is busy chatting. Searching for a real stranger... Please wait or invite friends! ${timeBadge}`;
+    searchSub.innerHTML = `${window.t ? window.t("search.everyone_busy", "Everyone is busy chatting. Searching for a real stranger... Please wait or invite friends!") : "Everyone is busy chatting. Searching for a real stranger... Please wait or invite friends!"} ${timeBadge}`;
   }
 }
 
@@ -3738,7 +3768,7 @@ function v2ShowEngagedOverlay() {
   }
 
   if (searchTitle) {
-    searchTitle.innerHTML = '⚡ 100% Humans • Zero AI Bots';
+    searchTitle.innerHTML = window.t ? window.t("search.humans_only", "⚡ 100% Humans • Zero AI Bots") : "⚡ 100% Humans • Zero AI Bots";
     searchTitle.classList.remove("hidden");
   }
 
@@ -3747,9 +3777,9 @@ function v2ShowEngagedOverlay() {
   if (box) {
     if (switchBtn) {
       if (currentChatMode === "text" || currentChatMode === "audio") {
-        switchBtn.innerHTML = '<i class="fa-solid fa-video"></i> Switch to Video Mode 📹';
+        switchBtn.innerHTML = `<i class="fa-solid fa-video"></i> ${window.t ? window.t("search.switch_video", "Switch to Video Mode 📹") : "Switch to Video Mode 📹"}`;
       } else {
-        switchBtn.innerHTML = '<i class="fa-solid fa-comments"></i> Switch to Text Mode 💬';
+        switchBtn.innerHTML = `<i class="fa-solid fa-comments"></i> ${window.t ? window.t("search.switch_text", "Switch to Text Mode 💬") : "Switch to Text Mode 💬"}`;
       }
     }
     box.classList.remove("hidden");
@@ -3765,9 +3795,9 @@ function v2HideEngagedOverlay() {
   if (box) {
     if (switchBtn) {
       if (currentChatMode === "text" || currentChatMode === "audio") {
-        switchBtn.innerHTML = '<i class="fa-solid fa-video"></i> Switch to Video Mode 📹';
+        switchBtn.innerHTML = `<i class="fa-solid fa-video"></i> ${window.t ? window.t("search.switch_video", "Switch to Video Mode 📹") : "Switch to Video Mode 📹"}`;
       } else {
-        switchBtn.innerHTML = '<i class="fa-solid fa-comments"></i> Switch to Text Mode 💬';
+        switchBtn.innerHTML = `<i class="fa-solid fa-comments"></i> ${window.t ? window.t("search.switch_text", "Switch to Text Mode 💬") : "Switch to Text Mode 💬"}`;
       }
     }
     box.classList.remove("hidden");
@@ -3779,7 +3809,7 @@ function v2HideEngagedOverlay() {
   }
 
   if (searchTitle) {
-    searchTitle.innerHTML = '✨ Finding a Stranger...';
+    searchTitle.innerHTML = window.t ? window.t("search.finding_stranger", "✨ Finding a Stranger...") : "✨ Finding a Stranger...";
     searchTitle.classList.remove("hidden");
   }
 
@@ -3831,13 +3861,13 @@ async function v2HandleStartOrNext() {
       if (searchAdContainer) searchAdContainer.classList.add("hidden");
 
       // Change bottom action button from "Stop Searching" to "Select Mode"
-      if (btnStopSearchLabel) btnStopSearchLabel.textContent = "Select Mode";
+      if (btnStopSearchLabel) btnStopSearchLabel.textContent = window.t ? window.t("search.select_mode", "Select Mode") : "Select Mode";
       if (btnStopSearchIcon) btnStopSearchIcon.className = "fa-solid fa-arrow-left text-purple-400";
 
       // Show "Switch to Text Mode" button (Text mode requires no permissions)
       if (engagedBox) engagedBox.classList.remove("hidden");
       if (btnEngagedSwitch) {
-        btnEngagedSwitch.innerHTML = `<i class="fa-solid fa-comments text-cyan-400"></i> Switch to Text Mode 💬`;
+        btnEngagedSwitch.innerHTML = `<i class="fa-solid fa-comments text-cyan-400"></i> ${window.t ? window.t("search.switch_text", "Switch to Text Mode 💬") : "Switch to Text Mode 💬"}`;
         btnEngagedSwitch.onclick = () => v2SelectModeAndStart("text");
       }
 
@@ -3862,13 +3892,13 @@ async function v2HandleStartOrNext() {
   if (radarSpinner) radarSpinner.classList.remove("hidden");
   if (searchAdContainer) searchAdContainer.classList.remove("hidden");
 
-  if (btnStopSearchLabel) btnStopSearchLabel.textContent = "Stop Searching";
+  if (btnStopSearchLabel) btnStopSearchLabel.textContent = window.t ? window.t("search.stop_searching", "Stop Searching") : "Stop Searching";
   if (btnStopSearchIcon) btnStopSearchIcon.className = "fa-solid fa-stop text-rose-400";
 
   if (btnEngagedSwitch) {
     const nextMode = (currentChatMode === "text" || currentChatMode === "audio") ? "video" : "text";
     const modeIcon = nextMode === "video" ? '<i class="fa-solid fa-video"></i>' : '<i class="fa-solid fa-comments"></i>';
-    btnEngagedSwitch.innerHTML = `${modeIcon} Switch to ${nextMode.toUpperCase()} Mode`;
+    btnEngagedSwitch.innerHTML = `${modeIcon} ${nextMode === "video" ? (window.t ? window.t("search.switch_video_plain", "Switch to VIDEO Mode") : "Switch to VIDEO Mode") : (window.t ? window.t("search.switch_text_plain", "Switch to TEXT Mode") : "Switch to TEXT Mode")}`;
     btnEngagedSwitch.onclick = v2SwitchModeAndSearch;
   }
 
@@ -3880,10 +3910,10 @@ async function v2HandleStartOrNext() {
   // Render Searching Ad (Adsterra 3s Countdown or Fast Internal Ad)
   renderSearchingAd();
 
-  updateStatus("searching", `Searching for ${currentChatMode.toUpperCase()} Stranger...`);
+  updateStatus("searching", window.t ? window.t("search.searching_mode", "Searching for {{mode}} Stranger...", { mode: currentChatMode.toUpperCase() }) : `Searching for ${currentChatMode.toUpperCase()} Stranger...`);
   updateToolbarForMode("searching");
 
-  if (el.btnNextLabel) el.btnNextLabel.textContent = "Next Stranger";
+  if (el.btnNextLabel) el.btnNextLabel.textContent = window.t ? window.t("search.next_stranger", "Next Stranger") : "Next Stranger";
 
   // Set 12s timeout to display No Strangers Engaged Card if queue is quiet
   searchTimeoutTimer = setTimeout(() => {
@@ -3934,8 +3964,8 @@ function v2StopCall() {
   if (el.audioVisualizer) el.audioVisualizer.classList.add("hidden");
   if (el.videoTraceWatermark) el.videoTraceWatermark.classList.add("hidden");
   if (el.audioTraceWatermark) el.audioTraceWatermark.classList.add("hidden");
-  if (el.btnNextLabel) el.btnNextLabel.textContent = "Start Chat";
-  updateStatus("idle", "In Group Chat");
+  if (el.btnNextLabel) el.btnNextLabel.textContent = window.t ? window.t("search.start_chat", "Start Chat") : "Start Chat";
+  updateStatus("idle", window.t ? window.t("call.in_group_chat", "In Group Chat") : "In Group Chat");
   updateToolbarForMode("idle");
   ensureInputFieldsVisibility();
   if (socket && socket.connected) {
@@ -4704,11 +4734,11 @@ async function triggerVoiceSelfTest() {
 
   isVoiceTesting = true;
   if (testBtn) testBtn.classList.add("testing-record");
-  if (testLabel) testLabel.textContent = "Speaking... (Click to stop)";
+  if (testLabel) testLabel.textContent = window.t ? window.t("voice.speaking_click", "Speaking... (Click to stop)") : "Speaking... (Click to stop)";
   if (testIcon) testIcon.className = "fa-solid fa-microphone text-rose-400";
 
   if (setTestBtn) setTestBtn.classList.add("testing-record");
-  if (setTestLabel) setTestLabel.textContent = "Speaking... (Tap to stop)";
+  if (setTestLabel) setTestLabel.textContent = window.t ? window.t("voice.speaking_tap", "Speaking... (Tap to stop)") : "Speaking... (Tap to stop)";
   if (setTestIcon) setTestIcon.className = "fa-solid fa-microphone text-rose-400";
 
   const chunks = [];
@@ -4724,14 +4754,14 @@ async function triggerVoiceSelfTest() {
         testBtn.classList.remove("testing-record");
         testBtn.classList.add("testing-play");
       }
-      if (testLabel) testLabel.textContent = "Listening...";
+      if (testLabel) testLabel.textContent = window.t ? window.t("voice.listening", "Listening...") : "Listening...";
       if (testIcon) testIcon.className = "fa-solid fa-volume-high text-emerald-400";
 
       if (setTestBtn) {
         setTestBtn.classList.remove("testing-record");
         setTestBtn.classList.add("testing-play");
       }
-      if (setTestLabel) setTestLabel.textContent = "Listening...";
+      if (setTestLabel) setTestLabel.textContent = window.t ? window.t("voice.listening", "Listening...") : "Listening...";
       if (setTestIcon) setTestIcon.className = "fa-solid fa-volume-high text-emerald-400";
 
       const blob = new Blob(chunks, { type: "audio/webm" });
@@ -4776,13 +4806,13 @@ async function triggerVoiceSelfTest() {
     if (testBtn) {
       testBtn.classList.remove("testing-record", "testing-play");
     }
-    if (testLabel) testLabel.textContent = "Test";
+    if (testLabel) testLabel.textContent = window.t ? window.t("voice.test_short", "Test") : "Test";
     if (testIcon) testIcon.className = "fa-solid fa-headphones";
 
     if (setTestBtn) {
       setTestBtn.classList.remove("testing-record", "testing-play");
     }
-    if (setTestLabel) setTestLabel.textContent = "Test Voice";
+    if (setTestLabel) setTestLabel.textContent = window.t ? window.t("voice.test_voice", "Test Voice") : "Test Voice";
     if (setTestIcon) setTestIcon.className = "fa-solid fa-headphones";
   }
 }
@@ -4934,7 +4964,7 @@ function initiateV2ChatReply(msgId, sender) {
   const previewLabel = document.getElementById("v2-reply-preview-label");
   const previewText = document.getElementById("v2-reply-preview-text");
 
-  if (previewLabel) previewLabel.textContent = `Replying to ${sender}`;
+  if (previewLabel) previewLabel.textContent = window.t ? window.t("chat.replying_to_user", "Replying to {{name}}", { name: sender }) : `Replying to ${sender}`;
   if (previewText) previewText.textContent = `"${snippet}"`;
   if (previewBox) previewBox.classList.remove("hidden");
 
@@ -4956,10 +4986,10 @@ function toggleV2ReadMore(btn) {
 
   if (isExpanded) {
     container.dataset.expanded = "false";
-    container.innerHTML = `${escapeHtml(truncText)}... <span class="v2-read-more-btn" onclick="toggleV2ReadMore(this)">Read More</span>`;
+    container.innerHTML = `${escapeHtml(truncText)}... <span class="v2-read-more-btn" onclick="toggleV2ReadMore(this)">${window.t ? window.t("chat.read_more", "Read More") : "Read More"}</span>`;
   } else {
     container.dataset.expanded = "true";
-    container.innerHTML = `${escapeHtml(fullText)} <span class="v2-read-more-btn" onclick="toggleV2ReadMore(this)">Read Less</span>`;
+    container.innerHTML = `${escapeHtml(fullText)} <span class="v2-read-more-btn" onclick="toggleV2ReadMore(this)">${window.t ? window.t("chat.read_less", "Read Less") : "Read Less"}</span>`;
   }
 }
 
@@ -5046,7 +5076,7 @@ function applyV2MessageReaction(msgId, emoji, senderType) {
   if (msgElem && msgElem.classList.contains("user")) {
     btn.style.pointerEvents = "none";
     btn.style.cursor = "default";
-    btn.title = `Stranger reacted ${emoji}`;
+    btn.title = window.t ? window.t("chat.stranger_reacted", "Stranger reacted {{emoji}}", { emoji }) : `Stranger reacted ${emoji}`;
   }
 }
 
@@ -5321,9 +5351,9 @@ function openV2Lightbox(mediaType, dataUrl, isViewOnce = false, onClosed = null)
   // Header Title & Forensic Badge
   if (titleEl) {
     if (isViewOnce) {
-      titleEl.innerHTML = `<span class="v2-view-once-badge-icon">1</span> <span>${mediaType === 'video' ? 'Video' : 'Photo'}</span> <span class="v2-forensic-pill"><i class="fa-solid fa-shield"></i> Trace</span>`;
+      titleEl.innerHTML = `<span class="v2-view-once-badge-icon">1</span> <span>${mediaType === 'video' ? (window.t ? window.t("media.video_lbl", "Video") : "Video") : (window.t ? window.t("media.photo_lbl", "Photo") : "Photo")}</span> <span class="v2-forensic-pill"><i class="fa-solid fa-shield"></i> ${window.t ? window.t("media.trace_lbl", "Trace") : "Trace"}</span>`;
     } else {
-      titleEl.innerHTML = `<i class="fa-solid fa-${mediaType === 'video' ? 'video' : 'image'} text-purple-400"></i> <span>Media Preview</span>`;
+      titleEl.innerHTML = `<i class="fa-solid fa-${mediaType === 'video' ? 'video' : 'image'} text-purple-400"></i> <span>${window.t ? window.t("media.preview_title", "Media Preview") : "Media Preview"}</span>`;
     }
   }
 
@@ -5389,9 +5419,9 @@ function openV2Lightbox(mediaType, dataUrl, isViewOnce = false, onClosed = null)
       if (countdownText) countdownText.textContent = "10s";
       if (countdownCircle) countdownCircle.style.strokeDashoffset = "0";
       if (holdOverlay) holdOverlay.classList.remove("hidden");
-      if (holdTitle) holdTitle.textContent = "Touch & Hold to View";
-      if (holdSub) holdSub.textContent = "Hold down to view • Lifting finger destroys it";
-      if (holdBadgeText) holdBadgeText.textContent = "View Once (10s)";
+      if (holdTitle) holdTitle.textContent = window.t ? window.t("media.touch_hold_view", "Touch & Hold to View") : "Touch & Hold to View";
+      if (holdSub) holdSub.textContent = window.t ? window.t("media.hold_view_sub", "Hold down to view • Lifting finger destroys it") : "Hold down to view • Lifting finger destroys it";
+      if (holdBadgeText) holdBadgeText.textContent = window.t ? window.t("media.view_once_10s", "View Once (10s)") : "View Once (10s)";
       canvas.style.filter = "blur(22px)";
 
       if (lightboxCountdownInterval) {
@@ -5427,7 +5457,7 @@ function openV2Lightbox(mediaType, dataUrl, isViewOnce = false, onClosed = null)
         if (hiddenVideo.duration && !isNaN(hiddenVideo.duration) && hiddenVideo.duration > 0) {
           const durSec = Math.ceil(hiddenVideo.duration);
           if (countdownText) countdownText.textContent = `${durSec}s`;
-          if (holdBadgeText) holdBadgeText.textContent = `View Once (${durSec}s)`;
+          if (holdBadgeText) holdBadgeText.textContent = window.t ? window.t("media.view_once_ns", "View Once ({{s}}s)", { s: durSec }) : `View Once (${durSec}s)`;
         }
 
         // Draw preview frame onto canvas with watermark
@@ -5454,9 +5484,9 @@ function openV2Lightbox(mediaType, dataUrl, isViewOnce = false, onClosed = null)
         if (countdownText) countdownText.textContent = "...";
         if (countdownCircle) countdownCircle.style.strokeDashoffset = "0";
         if (holdOverlay) holdOverlay.classList.remove("hidden");
-        if (holdTitle) holdTitle.textContent = "Touch & Hold to Play";
-        if (holdSub) holdSub.textContent = "Hold down to play • Lifting finger destroys it";
-        if (holdBadgeText) holdBadgeText.textContent = "View Once (Video)";
+        if (holdTitle) holdTitle.textContent = window.t ? window.t("media.touch_hold_play", "Touch & Hold to Play") : "Touch & Hold to Play";
+        if (holdSub) holdSub.textContent = window.t ? window.t("media.hold_play_sub", "Hold down to play • Lifting finger destroys it") : "Hold down to play • Lifting finger destroys it";
+        if (holdBadgeText) holdBadgeText.textContent = window.t ? window.t("media.view_once_video", "View Once (Video)") : "View Once (Video)";
         canvas.style.filter = "blur(22px)";
       } else {
         if (countdownBadge) countdownBadge.classList.add("hidden");
@@ -6066,8 +6096,8 @@ function appendChatMessage(sender, text, type, replyTo = null, msgId = null) {
     const cleanSnippet = decodeHtmlEntities(replyTo.snippet || "");
     const safeSnippet = escapeHtml(cleanSnippet);
     const safeMsgId = escapeHtml(String(replyTo.msgId || ""));
-    const replyBadgeHtml = isReplyToMe ? `<div class="v2-reply-to-me-badge"><i class="fa-solid fa-reply"></i> Replied to You</div>` : "";
-    replyHtml = `${replyBadgeHtml}<div class="v2-quoted-bubble" onclick="handleQuotedReplyClick(this)" data-target-id="${safeMsgId}" data-reply-nick="${safeAuthor}" data-reply-snippet="${safeSnippet}" title="Click to view original message"><span class="v2-quoted-author">${safeAuthor}</span><span class="v2-quoted-text">${safeSnippet}</span></div>`;
+    const replyBadgeHtml = isReplyToMe ? `<div class="v2-reply-to-me-badge"><i class="fa-solid fa-reply"></i> ${window.t ? window.t("chat.replied_to_you", "Replied to You") : "Replied to You"}</div>` : "";
+    replyHtml = `${replyBadgeHtml}<div class="v2-quoted-bubble" onclick="handleQuotedReplyClick(this)" data-target-id="${safeMsgId}" data-reply-nick="${safeAuthor}" data-reply-snippet="${safeSnippet}" title="${window.t ? window.t("chat.view_original", "Click to view original message") : "Click to view original message"}"><span class="v2-quoted-author">${safeAuthor === "You" ? (window.t ? window.t("game.you_lbl", "You") : "You") : (safeAuthor === "Stranger" ? (window.t ? window.t("call.stranger", "Stranger") : "Stranger") : safeAuthor)}</span><span class="v2-quoted-text">${safeSnippet}</span></div>`;
   }
 
   let textHtml = "";
@@ -6080,16 +6110,16 @@ function appendChatMessage(sender, text, type, replyTo = null, msgId = null) {
     if (truncatedText.length > 320) {
       truncatedText = truncatedText.substring(0, 320);
     }
-    textHtml = `<span class="v2-msg-text-content" dir="auto" data-expanded="false" data-full-text="${escapeHtml(text)}" data-trunc-text="${escapeHtml(truncatedText)}">${escapeHtml(truncatedText)}... <span class="v2-read-more-btn" onclick="toggleV2ReadMore(this)">Read More</span></span>`;
+    textHtml = `<span class="v2-msg-text-content" dir="auto" data-expanded="false" data-full-text="${escapeHtml(text)}" data-trunc-text="${escapeHtml(truncatedText)}">${escapeHtml(truncatedText)}... <span class="v2-read-more-btn" onclick="toggleV2ReadMore(this)">${window.t ? window.t("chat.read_more", "Read More") : "Read More"}</span></span>`;
   } else {
     textHtml = `<span class="v2-msg-text-content" dir="auto">${escapeHtml(text)}</span>`;
   }
 
   let actionsHtml = "";
   if (type === "user") {
-    actionsHtml = `<div class="v2-msg-external-actions"><button class="v2-ext-act-btn hidden" id="react-btn-${msgId}" title="Reaction" style="pointer-events: none; cursor: default;">😊</button><button class="v2-ext-act-btn" title="Reply" onclick="initiateV2ChatReply('${msgId}', 'You')">↩️</button></div>`;
+    actionsHtml = `<div class="v2-msg-external-actions"><button class="v2-ext-act-btn hidden" id="react-btn-${msgId}" title="${window.t ? window.t("chat.reaction", "Reaction") : "Reaction"}" style="pointer-events: none; cursor: default;">😊</button><button class="v2-ext-act-btn" title="${window.t ? window.t("chat.reply", "Reply") : "Reply"}" onclick="initiateV2ChatReply('${msgId}', 'You')">↩️</button></div>`;
   } else {
-    actionsHtml = `<div class="v2-msg-external-actions"><button class="v2-ext-act-btn" title="Reply" onclick="initiateV2ChatReply('${msgId}', 'Stranger')">↩️</button><button class="v2-ext-act-btn" id="react-btn-${msgId}" title="React" onclick="toggleV2ReactionPicker('${msgId}', event)">😊</button></div>`;
+    actionsHtml = `<div class="v2-msg-external-actions"><button class="v2-ext-act-btn" title="${window.t ? window.t("chat.reply", "Reply") : "Reply"}" onclick="initiateV2ChatReply('${msgId}', 'Stranger')">↩️</button><button class="v2-ext-act-btn" id="react-btn-${msgId}" title="${window.t ? window.t("chat.react", "React") : "React"}" onclick="toggleV2ReactionPicker('${msgId}', event)">😊</button></div>`;
   }
 
   const isNearBottom = el.chatMessages ? ((el.chatMessages.scrollHeight - el.chatMessages.scrollTop - el.chatMessages.clientHeight) <= 120) : true;
@@ -6160,8 +6190,8 @@ function appendMediaMessage(sender, mediaType, dataUrl, type, replyTo = null, ms
     const cleanSnippet = decodeHtmlEntities(replyTo.snippet || "");
     const safeSnippet = escapeHtml(cleanSnippet);
     const safeMsgId = escapeHtml(String(replyTo.msgId || ""));
-    const replyBadgeHtml = isReplyToMe ? `<div class="v2-reply-to-me-badge"><i class="fa-solid fa-reply"></i> Replied to You</div>` : "";
-    replyHtml = `${replyBadgeHtml}<div class="v2-quoted-bubble" onclick="handleQuotedReplyClick(this)" data-target-id="${safeMsgId}" data-reply-nick="${safeAuthor}" data-reply-snippet="${safeSnippet}" title="Click to view original message"><span class="v2-quoted-author">${safeAuthor}</span><span class="v2-quoted-text">${safeSnippet}</span></div>`;
+    const replyBadgeHtml = isReplyToMe ? `<div class="v2-reply-to-me-badge"><i class="fa-solid fa-reply"></i> ${window.t ? window.t("chat.replied_to_you", "Replied to You") : "Replied to You"}</div>` : "";
+    replyHtml = `${replyBadgeHtml}<div class="v2-quoted-bubble" onclick="handleQuotedReplyClick(this)" data-target-id="${safeMsgId}" data-reply-nick="${safeAuthor}" data-reply-snippet="${safeSnippet}" title="${window.t ? window.t("chat.view_original", "Click to view original message") : "Click to view original message"}"><span class="v2-quoted-author">${safeAuthor === "You" ? (window.t ? window.t("game.you_lbl", "You") : "You") : (safeAuthor === "Stranger" ? (window.t ? window.t("call.stranger", "Stranger") : "Stranger") : safeAuthor)}</span><span class="v2-quoted-text">${safeSnippet}</span></div>`;
   }
 
   let mediaHtml = "";
@@ -6180,8 +6210,8 @@ function appendMediaMessage(sender, mediaType, dataUrl, type, replyTo = null, ms
       const isUser = (type === "user");
       const iconClass = isSticker ? "fa-solid fa-note-sticky" : "fa-solid fa-film";
       const label = isSticker
-        ? (isUser ? "Sticker sent" : "Sticker received")
-        : (isUser ? "GIF sent" : "GIF received");
+        ? (isUser ? (window.t ? window.t("media.sticker_sent", "Sticker sent") : "Sticker sent") : (window.t ? window.t("media.sticker_received", "Sticker received") : "Sticker received"))
+        : (isUser ? (window.t ? window.t("media.gif_sent", "GIF sent") : "GIF sent") : (window.t ? window.t("media.gif_received", "GIF received") : "GIF received"));
       mediaHtml = `
         <div class="v2-media-privacy-card" id="privacy-card-${msgId}">
           <div class="v2-media-privacy-header">
@@ -6189,7 +6219,7 @@ function appendMediaMessage(sender, mediaType, dataUrl, type, replyTo = null, ms
             <span>${label}</span>
           </div>
           <button type="button" class="v2-media-reveal-btn" onclick="revealMediaCard('${msgId}')">
-            <i class="fa-solid fa-eye"></i> Tap to View
+            <i class="fa-solid fa-eye"></i> ${window.t ? window.t("chat.tap_to_view", "Tap to View") : "Tap to View"}
           </button>
         </div>
       `;
@@ -6199,7 +6229,7 @@ function appendMediaMessage(sender, mediaType, dataUrl, type, replyTo = null, ms
       <div class="v2-media-privacy-card">
         <div class="v2-media-privacy-header">
           <span class="v2-view-once-badge-icon">1</span>
-          <span>${mediaType === 'image' ? 'Photo sent' : 'Video sent'}</span>
+          <span>${mediaType === 'image' ? (window.t ? window.t("media.photo_sent", "Photo sent") : "Photo sent") : (window.t ? window.t("media.video_sent", "Video sent") : "Video sent")}</span>
         </div>
       </div>
     `;
@@ -6210,10 +6240,10 @@ function appendMediaMessage(sender, mediaType, dataUrl, type, replyTo = null, ms
       <div class="v2-media-privacy-card" id="privacy-card-${msgId}">
         <div class="v2-media-privacy-header">
           <span class="v2-view-once-badge-icon">1</span>
-          <span>${mediaType === 'image' ? 'Photo received' : 'Video received'}</span>
+          <span>${mediaType === 'image' ? (window.t ? window.t("media.photo_received", "Photo received") : "Photo received") : (window.t ? window.t("media.video_received", "Video received") : "Video received")}</span>
         </div>
         <button type="button" class="v2-media-reveal-btn" onclick="revealMediaCard('${msgId}')">
-          <i class="fa-solid fa-eye"></i> View ${mediaType === 'image' ? 'Photo' : 'Video'}
+          <i class="fa-solid fa-eye"></i> ${mediaType === 'image' ? (window.t ? window.t("media.view_photo", "View Photo") : "View Photo") : (window.t ? window.t("media.view_video", "View Video") : "View Video")}
         </button>
       </div>
     `;
@@ -6225,7 +6255,7 @@ function appendMediaMessage(sender, mediaType, dataUrl, type, replyTo = null, ms
     waveBackHtml = `
       <div class="v2-wave-back-wrap">
         <button type="button" class="v2-wave-back-btn" onclick="handlePrivateWaveBack('${msgId}')">
-          <span class="v2-wave-hand">👋</span> Wave Back
+          <span class="v2-wave-hand">👋</span> ${window.t ? window.t("chat.wave_back", "Wave Back") : "Wave Back"}
         </button>
       </div>
     `;
@@ -6233,9 +6263,9 @@ function appendMediaMessage(sender, mediaType, dataUrl, type, replyTo = null, ms
 
   let actionsHtml = "";
   if (type === "user") {
-    actionsHtml = `<div class="v2-msg-external-actions"><button class="v2-ext-act-btn hidden" id="react-btn-${msgId}" title="Reaction" style="pointer-events: none; cursor: default;">😊</button><button class="v2-ext-act-btn" title="Reply" onclick="initiateV2ChatReply('${msgId}', 'You')">↩️</button></div>`;
+    actionsHtml = `<div class="v2-msg-external-actions"><button class="v2-ext-act-btn hidden" id="react-btn-${msgId}" title="${window.t ? window.t("chat.reaction", "Reaction") : "Reaction"}" style="pointer-events: none; cursor: default;">😊</button><button class="v2-ext-act-btn" title="${window.t ? window.t("chat.reply", "Reply") : "Reply"}" onclick="initiateV2ChatReply('${msgId}', 'You')">↩️</button></div>`;
   } else {
-    actionsHtml = `<div class="v2-msg-external-actions"><button class="v2-ext-act-btn" title="Reply" onclick="initiateV2ChatReply('${msgId}', 'Stranger')">↩️</button><button class="v2-ext-act-btn" id="react-btn-${msgId}" title="React" onclick="toggleV2ReactionPicker('${msgId}', event)">😊</button></div>`;
+    actionsHtml = `<div class="v2-msg-external-actions"><button class="v2-ext-act-btn" title="${window.t ? window.t("chat.reply", "Reply") : "Reply"}" onclick="initiateV2ChatReply('${msgId}', 'Stranger')">↩️</button><button class="v2-ext-act-btn" id="react-btn-${msgId}" title="${window.t ? window.t("chat.react", "React") : "React"}" onclick="toggleV2ReactionPicker('${msgId}', event)">😊</button></div>`;
   }
 
   msgDiv.innerHTML = `${replyHtml}${mediaHtml}${waveBackHtml}${actionsHtml}`;
@@ -6283,7 +6313,7 @@ function revealMediaCard(msgId) {
       delete v2PendingChatMedia[msgId];
       if (card) {
         card.className = "v2-media-privacy-card opened";
-        card.innerHTML = `<span class="v2-view-once-badge-icon">1</span> <span><i class="fa-solid fa-check"></i> Opened</span>`;
+        card.innerHTML = `<span class="v2-view-once-badge-icon">1</span> <span><i class="fa-solid fa-check"></i> ${window.t ? window.t("media.opened", "Opened") : "Opened"}</span>`;
       }
     });
   } else {
@@ -6494,14 +6524,18 @@ function openV2ShareModal(context = "invite", selectedMode = null) {
   const protipBox = document.getElementById("v2-timeout-protip-box");
 
   if (activeModalOrigin === "direct_1v1") {
-    const modeLabel = (mode === "video") ? "Video Call" : (mode === "audio") ? "Audio Call" : "Text Chat";
-    if (badgeEl) badgeEl.innerHTML = '<i class="fa-solid fa-lock text-purple-400"></i> Private Link';
+    const modeLabel = (mode === "video")
+      ? (window.t ? window.t("drawer.video_call", "Video Call") : "Video Call")
+      : (mode === "audio")
+      ? (window.t ? window.t("drawer.audio_call", "Audio Call") : "Audio Call")
+      : (window.t ? window.t("drawer.text_chat", "Text Chat") : "Text Chat");
+    if (badgeEl) badgeEl.innerHTML = `<i class="fa-solid fa-lock text-purple-400"></i> ${window.t ? window.t("share.private_link_badge", "Private Link") : "Private Link"}`;
     if (headingEl) {
       headingEl.className = "v2-timeout-status-badge invite-mode";
-      headingEl.innerHTML = `🔒 Private ${modeLabel} Link`;
+      headingEl.innerHTML = `🔒 ${window.t ? window.t("share.private_mode_link", "Private {{mode}} Link", { mode: modeLabel }) : `Private ${modeLabel} Link`}`;
     }
-    if (subtextEl) subtextEl.innerHTML = `Share this private link with anyone. They click to connect directly with you in private ${modeLabel.toLowerCase()} (No phone number or login needed).`;
-    if (retryBtnText) retryBtnText.textContent = "Back to Group";
+    if (subtextEl) subtextEl.innerHTML = window.t ? window.t("share.private_link_desc", "Share this private link with anyone. They click to connect directly with you in private {{mode}} (No phone number or login needed).", { mode: modeLabel.toLowerCase() }) : `Share this private link with anyone. They click to connect directly with you in private ${modeLabel.toLowerCase()} (No phone number or login needed).`;
+    if (retryBtnText) retryBtnText.textContent = window.t ? window.t("share.back_to_group", "Back to Group") : "Back to Group";
     if (retryBtnIcon) retryBtnIcon.className = "fa-solid fa-arrow-left";
 
     // Show mode selector & direct link input
@@ -6521,22 +6555,23 @@ function openV2ShareModal(context = "invite", selectedMode = null) {
     if (protipBox) protipBox.classList.remove("hidden");
 
     if (activeModalOrigin === "viral_card") {
-      if (badgeEl) badgeEl.innerHTML = '<i class="fa-solid fa-user-group text-emerald-400"></i> Group #' + (activeGroupRoomNumber || 1) + ' Invite';
+      const rNum = activeGroupRoomNumber || 1;
+      if (badgeEl) badgeEl.innerHTML = `<i class="fa-solid fa-user-group text-emerald-400"></i> ${window.t ? window.t("share.group_invite_badge", "Group #{{n}} Invite", { n: rNum }) : `Group #${rNum} Invite`}`;
       if (headingEl) {
         headingEl.className = "v2-timeout-status-badge invite-mode";
-        headingEl.innerHTML = '👥 Bring Friends into Group #' + (activeGroupRoomNumber || 1) + '!';
+        headingEl.innerHTML = `👥 ${window.t ? window.t("share.bring_friends", "Bring Friends into Group #{{n}}!", { n: rNum }) : `Bring Friends into Group #${rNum}!`}`;
       }
-      if (subtextEl) subtextEl.innerHTML = 'Share the link on WhatsApp! Friends join this room anonymously with secret random nicknames.';
-      if (retryBtnText) retryBtnText.textContent = "Back to Chat";
+      if (subtextEl) subtextEl.innerHTML = window.t ? window.t("share.bring_friends_sub", "Share the link on WhatsApp! Friends join this room anonymously with secret random nicknames.") : "Share the link on WhatsApp! Friends join this room anonymously with secret random nicknames.";
+      if (retryBtnText) retryBtnText.textContent = window.t ? window.t("share.back_to_chat", "Back to Chat") : "Back to Chat";
       if (retryBtnIcon) retryBtnIcon.className = "fa-solid fa-arrow-left";
     } else {
-      if (badgeEl) badgeEl.innerHTML = '<i class="fa-solid fa-paper-plane text-purple-400"></i> Instant Direct Connect';
+      if (badgeEl) badgeEl.innerHTML = `<i class="fa-solid fa-paper-plane text-purple-400"></i> ${window.t ? window.t("share.instant_connect", "Instant Direct Connect") : "Instant Direct Connect"}`;
       if (headingEl) {
         headingEl.className = "v2-timeout-status-badge invite-mode";
-        headingEl.innerHTML = '🚀 Invite Friends to HashGANG!';
+        headingEl.innerHTML = `🚀 ${window.t ? window.t("share.invite_friends_title", "Invite Friends to HashGANG!") : "Invite Friends to HashGANG!"}`;
       }
-      if (subtextEl) subtextEl.innerHTML = 'Share your personal room link below to jump directly into a private chat or match instantly with active online users!';
-      if (retryBtnText) retryBtnText.textContent = "Back to Search";
+      if (subtextEl) subtextEl.innerHTML = window.t ? window.t("share.invite_friends_sub", "Share your personal room link below to jump directly into a private chat or match instantly with active online users!") : "Share your personal room link below to jump directly into a private chat or match instantly with active online users!";
+      if (retryBtnText) retryBtnText.textContent = window.t ? window.t("share.back_to_search", "Back to Search") : "Back to Search";
       if (retryBtnIcon) retryBtnIcon.className = "fa-solid fa-magnifying-glass";
     }
   }
@@ -6562,17 +6597,21 @@ function switchShare1v1Mode(newMode) {
   const headingEl = document.getElementById("v2-timeout-status-heading");
   const subtextEl = document.getElementById("v2-timeout-subtext-para");
   const linkInput = document.getElementById("v2-share-link-input");
-  const modeLabel = (newMode === "video") ? "Video Call" : (newMode === "audio") ? "Audio Call" : "Text Chat";
+  const modeLabel = (newMode === "video")
+    ? (window.t ? window.t("drawer.video_call", "Video Call") : "Video Call")
+    : (newMode === "audio")
+    ? (window.t ? window.t("drawer.audio_call", "Audio Call") : "Audio Call")
+    : (window.t ? window.t("drawer.text_chat", "Text Chat") : "Text Chat");
 
-  if (headingEl) headingEl.innerHTML = `🔒 Private ${modeLabel} Link`;
-  if (subtextEl) subtextEl.innerHTML = `Share this private link with anyone. They click to connect directly with you in private ${modeLabel.toLowerCase()} (No phone number or login needed).`;
+  if (headingEl) headingEl.innerHTML = `🔒 ${window.t ? window.t("share.private_mode_link", "Private {{mode}} Link", { mode: modeLabel }) : `Private ${modeLabel} Link`}`;
+  if (subtextEl) subtextEl.innerHTML = window.t ? window.t("share.private_link_desc", "Share this private link with anyone. They click to connect directly with you in private {{mode}} (No phone number or login needed).", { mode: modeLabel.toLowerCase() }) : `Share this private link with anyone. They click to connect directly with you in private ${modeLabel.toLowerCase()} (No phone number or login needed).`;
   if (linkInput) linkInput.value = currentV2InviteUrl;
 
   if (socket && socket.connected && currentV2InviteCode) {
     socket.emit("create_invite_room", { inviteCode: currentV2InviteCode, mode: newMode, clientVersion: "v2" });
   }
 
-  v2ShowToast(`Switched to ${modeLabel} link!`);
+  v2ShowToast(window.t ? window.t("share.switched_link", "Switched to {{mode}} link!", { mode: modeLabel }) : `Switched to ${modeLabel} link!`);
 }
 
 function updateShareModePillUI(mode) {
@@ -6795,19 +6834,19 @@ function syncAudioMuteUI() {
     if (isMuted) {
       btnMute.classList.add("muted");
       btnMute.innerHTML = `<i class="fa-solid fa-microphone-slash text-rose-400"></i>`;
-      btnMute.title = "Unmute Mic";
+      btnMute.title = window.t ? window.t("call.unmute_mic", "Unmute Mic") : "Unmute Mic";
     } else {
       btnMute.classList.remove("muted");
       btnMute.innerHTML = `<i class="fa-solid fa-microphone"></i>`;
-      btnMute.title = "Mute Mic";
+      btnMute.title = window.t ? window.t("call.mute_mic", "Mute Mic") : "Mute Mic";
     }
   }
 
   const avatarLabel = document.getElementById("v2-audio-label");
   if (avatarLabel && currentChatMode === "audio") {
     avatarLabel.innerHTML = isMuted 
-      ? `<span class="text-rose-400">🔇 Microphone Muted</span>`
-      : `<span class="text-emerald-400">🟢 Voice Stranger Connected</span>`;
+      ? `<span class="text-rose-400">🔇 ${window.t ? window.t("call.mic_muted", "Microphone Muted") : "Microphone Muted"}</span>`
+      : `<span class="text-emerald-400">🟢 ${window.t ? window.t("call.voice_conn", "Voice Stranger Connected") : "Voice Stranger Connected"}</span>`;
   }
 }
 
@@ -6821,11 +6860,11 @@ function syncVideoCamUI() {
     if (isOff) {
       btnCam.classList.add("off");
       btnCam.innerHTML = `<i class="fa-solid fa-video-slash text-rose-400"></i>`;
-      btnCam.title = "Turn On Camera";
+      btnCam.title = window.t ? window.t("call.turn_on_cam", "Turn On Camera") : "Turn On Camera";
     } else {
       btnCam.classList.remove("off");
       btnCam.innerHTML = `<i class="fa-solid fa-video"></i>`;
-      btnCam.title = "Turn Off Camera";
+      btnCam.title = window.t ? window.t("call.turn_off_cam", "Turn Off Camera") : "Turn Off Camera";
     }
   }
 }
@@ -6936,7 +6975,7 @@ function v2ReportAndBlockStranger() {
     return;
   }
 
-  const confirmReport = confirm(`🚩 Report this stranger for inappropriate behavior / nudity?\n\nSession Trace Code: ${traceCode}\nThey will be immediately blocked and reported.`);
+  const confirmReport = confirm(window.t ? window.t("call.confirm_report", "🚩 Report this stranger for inappropriate behavior / nudity?\n\nSession Trace Code: {{code}}\nThey will be immediately blocked and reported.", { code: traceCode }) : `🚩 Report this stranger for inappropriate behavior / nudity?\n\nSession Trace Code: ${traceCode}\nThey will be immediately blocked and reported.`);
   if (!confirmReport) return;
 
   if (targetId) {
@@ -6977,7 +7016,7 @@ window.v2ReportAndBlockStranger = v2ReportAndBlockStranger;
 function updateOnlineUsersDisplay(count) {
   const badge = document.getElementById("v2-online-count-text") || document.getElementById("online-users-count");
   if (badge && typeof count === "number") {
-    badge.textContent = `${count.toLocaleString()} Online Users`;
+    badge.textContent = window.t ? window.t("chat.online_users_n", "{{n}} Online Users", { n: count.toLocaleString() }) : `${count.toLocaleString()} Online Users`;
   }
 }
 window.updateOnlineUsersDisplay = updateOnlineUsersDisplay;
@@ -7199,6 +7238,36 @@ function confirmAgeAndEnter() {
 }
 
 function generateCoolNickname() {
+  const langPools = {
+    zh: ["XiaoLong", "MeiMei", "BaiHu", "QingLong", "XingXing", "YunHai", "FengWu", "MingYue", "TianKong", "LanHua"],
+    ar: ["Zayd", "Noor", "Tariq", "Layla", "Kareem", "Amira", "Sami", "Faris", "Rami", "Yasmin"],
+    es: ["Mateo", "Luna", "Diego", "Sofia", "Carlos", "Valeria", "Lucas", "Camila", "Leo", "Elena"],
+    pt: ["Gabriel", "Bia", "Lucas", "Clara", "Rafael", "Sofia", "Pedro", "Julia", "Thiago", "Lia"],
+    ja: ["Haru", "Sora", "Ren", "Yuki", "Kaito", "Hana", "Riku", "Aoi", "Kenji", "Sakura"],
+    ko: ["Minho", "Jisoo", "Harin", "Taeyang", "Nari", "Jiwon", "Hyun", "Sora", "Seojun", "Yuna"],
+    id: ["Raka", "Sari", "Bima", "Putri", "Bagas", "Nadia", "Dika", "Tari", "Andi", "Citra"],
+    ru: ["Ivan", "Katya", "Dmitry", "Anya", "Maxim", "Dasha", "Nikita", "Alina", "Sasha", "Misha"],
+    fr: ["Theo", "Chloe", "Lucas", "Emma", "Hugo", "Lea", "Jules", "Manon", "Louis", "Camille"],
+    de: ["Lukas", "Mia", "Jonas", "Hannah", "Felix", "Lea", "Moritz", "Clara", "Ben", "Emilia"],
+    tr: ["Emre", "Elif", "Can", "Zeynep", "Kaan", "Defne", "Mert", "Selin", "Arda", "Ece"],
+    it: ["Marco", "Giulia", "Luca", "Chiara", "Matteo", "Sofia", "Andrea", "Elena", "Leo", "Sara"],
+    ur: ["Zain", "Hina", "Bilal", "Anum", "Hamza", "Sana", "Umar", "Maha", "Saad", "Zoya"],
+    hi: ["Aarav", "Ananya", "Kabir", "Meera", "Rohan", "Diya", "Vikram", "Tara", "Arjun", "Kavya"],
+    te: ["Nani", "Keerthi", "Vijay", "Siri", "Karthik", "Divya", "Sai", "Anu", "Chaitu", "Lakshmi"],
+    ta: ["Kavin", "Nila", "Surya", "Yazhini", "Aravind", "Janani", "Vikram", "Priya", "Dhanush", "Meena"],
+    kn: ["Darshan", "Spoorthi", "Yash", "Sahana", "Rakshith", "Ananya", "Pranav", "Kavya", "Chetan", "Deepa"],
+    ml: ["Nivin", "Aiswarya", "Dulquer", "Meera", "Arjun", "Anjali", "Pranav", "Nayana", "Karthik", "Revathy"],
+    bn: ["Ayan", "Riya", "Soumya", "Tania", "Arko", "Puja", "Subho", "Ankita", "Ritam", "Mousumi"],
+    mr: ["Omkar", "Sayali", "Sanket", "Prajakta", "Rohan", "Aditi", "Siddharth", "Mugdha", "Tejas", "Gauri"]
+  };
+  const appLang = typeof window.getAppLanguage === "function" ? window.getAppLanguage() : "en";
+  if (appLang && appLang !== "en" && Array.isArray(langPools[appLang])) {
+    const pool = langPools[appLang];
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    const num = Math.floor(10 + Math.random() * 90);
+    return `${picked.slice(0, 12)}_${num}`;
+  }
+
   const maleCharacters = [
     "Batman", "SpiderMan", "IronMan", "Deadpool", "Wolverine",
     "Thor", "Hanuman", "Baahubali", "Bheem", "Vikram",
@@ -7293,11 +7362,23 @@ function joinGroupChatOnConnect() {
 
   console.log("💬 [Group Chat] Emitting join_group_chat with nickname:", currentNickname);
   ensureInputFieldsVisibility();
-  const payload = { nickname: currentNickname, anonUserId: getOrCreateAnonUserId() };
+  const payload = {
+    nickname: currentNickname,
+    anonUserId: getOrCreateAnonUserId(),
+    browserLangs: Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : (navigator.language ? [navigator.language] : []),
+    appLang: typeof window.getAppLanguage === "function" ? window.getAppLanguage() : "en",
+  };
   if (window.currentGangCode) {
     payload.gangCode = window.currentGangCode;
-  } else if (window.pendingV2RequestedRoom) {
-    payload.requestedRoomNumber = window.pendingV2RequestedRoom;
+  } else {
+    try {
+      if (localStorage.getItem("hg_explicit_global_choice") === "1") {
+        payload.explicitGlobal = true;
+      }
+    } catch (e) {}
+    if (window.pendingV2RequestedRoom) {
+      payload.requestedRoomNumber = window.pendingV2RequestedRoom;
+    }
   }
   socket.emit("join_group_chat", payload);
 }
@@ -7348,12 +7429,12 @@ function updateNickModalCooldownUI() {
     if (saveBtn) {
       saveBtn.disabled = true;
       saveBtn.classList.add("disabled");
-      saveBtn.title = `Cooldown active (${timeFormatted})`;
+      saveBtn.title = window.t ? window.t("nick.cooldown_active", "Cooldown active ({{time}})", { time: timeFormatted }) : `Cooldown active (${timeFormatted})`;
     }
   } else {
     if (hintEl) {
       hintEl.className = "v2-nick-cooldown-hint";
-      hintEl.innerHTML = `<i class="fa-solid fa-clock"></i> <span>Can be changed once every 12 hours</span>`;
+      hintEl.innerHTML = `<i class="fa-solid fa-clock"></i> <span>${window.t ? window.t("nick.cooldown", "Can be changed once every 12 hours") : "Can be changed once every 12 hours"}</span>`;
     }
     if (input) {
       input.disabled = false;
@@ -7362,7 +7443,7 @@ function updateNickModalCooldownUI() {
     if (saveBtn) {
       saveBtn.disabled = false;
       saveBtn.classList.remove("disabled");
-      saveBtn.title = "Save Name";
+      saveBtn.title = window.t ? window.t("nick.save_name", "Save Name") : "Save Name";
     }
     if (nickCooldownInterval) {
       clearInterval(nickCooldownInterval);
@@ -7477,7 +7558,7 @@ function saveNewNickname() {
   const clean = raw.replace(/\s+/g, "_");
   const nickRegex = /^[a-zA-Z][a-zA-Z0-9]*(?:_[a-zA-Z0-9]+)*$/;
   if (!nickRegex.test(clean) || clean.length > 15) {
-    setNickInlineError("v2-nick-inline-error", "v2-input-new-nick", "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.");
+    setNickInlineError("v2-nick-inline-error", "v2-input-new-nick", window.t ? window.t("nick.invalid_format", "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.") : "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.");
     return;
   }
   const digitCount = (clean.match(/\d/g) || []).length;
@@ -7494,7 +7575,7 @@ function saveNewNickname() {
     return;
   }
   if (isRestrictedNickname(clean)) {
-    setNickInlineError("v2-nick-inline-error", "v2-input-new-nick", "⚠️ That nickname is reserved or restricted. Please choose another!");
+    setNickInlineError("v2-nick-inline-error", "v2-input-new-nick", window.t ? window.t("nick.reserved_err", "⚠️ That nickname is reserved or restricted. Please choose another!") : "⚠️ That nickname is reserved or restricted. Please choose another!");
     return;
   }
   clearNickInlineError("v2-nick-inline-error");
@@ -7525,9 +7606,9 @@ function updateNicknameDisplay(name) {
   if (editBtn) {
     const remainingMs = getNicknameCooldownRemainingMs();
     if (remainingMs > 0) {
-      editBtn.title = `Name change available in ${formatNicknameCooldown(remainingMs)}`;
+      editBtn.title = window.t ? window.t("nick.available_in_title", "Name change available in {{time}}", { time: formatNicknameCooldown(remainingMs) }) : `Name change available in ${formatNicknameCooldown(remainingMs)}`;
     } else {
-      editBtn.title = "Tap to Change Your Name";
+      editBtn.title = window.t ? window.t("nick.tap_to_change", "Tap to Change Your Name") : "Tap to Change Your Name";
     }
   }
 }
@@ -7774,11 +7855,12 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
     const safeReplyFull = escapeHtml(maskSocialKeywords(maskPhoneNumbers(cleanReplyFullRaw)));
     const replyColor = (displayReplyNick === "You" || displayReplyNick === currentNickname) ? "#38bdf8" : getUserAccentColor(displayReplyNick);
     const safeParentId = escapeHtml(String(msg.replyTo.id || ""));
-    const replyBadgeHtml = isReplyToMe ? `<div class="v2-reply-to-me-badge"><i class="fa-solid fa-reply"></i> Replied to You</div>` : "";
+    const safeReplyNickDisplay = displayReplyNick === "You" ? (window.t ? window.t("game.you_lbl", "You") : "You") : (displayReplyNick === "Stranger" ? (window.t ? window.t("call.stranger", "Stranger") : "Stranger") : safeReplyNick);
+    const replyBadgeHtml = isReplyToMe ? `<div class="v2-reply-to-me-badge"><i class="fa-solid fa-reply"></i> ${window.t ? window.t("chat.replied_to_you", "Replied to You") : "Replied to You"}</div>` : "";
     replyHtml = `
       ${replyBadgeHtml}
-      <div class="v2-bubble-reply-quote" style="border-left-color: ${replyColor};" onclick="handleQuotedReplyClick(this)" data-target-id="${safeParentId}" data-reply-nick="${safeReplyNick}" data-reply-snippet="${safeReplyText}" data-reply-full="${safeReplyFull}" title="Click to view original message">
-        <strong style="color: ${replyColor};">${safeReplyNick}</strong>: ${safeReplyText}
+      <div class="v2-bubble-reply-quote" style="border-left-color: ${replyColor};" onclick="handleQuotedReplyClick(this)" data-target-id="${safeParentId}" data-reply-nick="${safeReplyNick}" data-reply-snippet="${safeReplyText}" data-reply-full="${safeReplyFull}" title="${window.t ? window.t("chat.view_original", "Click to view original message") : "Click to view original message"}">
+        <strong style="color: ${replyColor};">${safeReplyNickDisplay}</strong>: ${safeReplyText}
       </div>
     `;
   }
@@ -7803,29 +7885,29 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
   if (isSelf) {
     actionsHtml = `
       <div class="v2-msg-external-actions">
-        <button class="v2-ext-act-btn hidden" id="group-react-btn-${msg.id}" title="Reaction" style="pointer-events: none; cursor: default;">😊</button>
-        <button class="v2-ext-act-btn" title="Reply" data-reply-id="${msg.id}" data-reply-nick="${encodeURIComponent(senderNickRaw)}" data-reply-snippet="${encodeURIComponent(rawSnippet)}" onclick="handleGroupReplyBtn(this)">↩️</button>
+        <button class="v2-ext-act-btn hidden" id="group-react-btn-${msg.id}" title="${window.t ? window.t("chat.reaction", "Reaction") : "Reaction"}" style="pointer-events: none; cursor: default;">😊</button>
+        <button class="v2-ext-act-btn" title="${window.t ? window.t("chat.reply", "Reply") : "Reply"}" data-reply-id="${msg.id}" data-reply-nick="${encodeURIComponent(senderNickRaw)}" data-reply-snippet="${encodeURIComponent(rawSnippet)}" onclick="handleGroupReplyBtn(this)">↩️</button>
       </div>
     `;
   } else {
     // Positive actions on bottom right
     actionsHtml = `
       <div class="v2-msg-external-actions">
-        <button class="v2-ext-act-btn" title="Reply" data-reply-id="${msg.id}" data-reply-nick="${encodeURIComponent(senderNickRaw)}" data-reply-snippet="${encodeURIComponent(rawSnippet)}" onclick="handleGroupReplyBtn(this)">↩️</button>
-        <button class="v2-ext-act-btn" id="group-react-btn-${msg.id}" title="React" onclick="toggleGroupReactionPicker('${msg.id}', event)">😊</button>
+        <button class="v2-ext-act-btn" title="${window.t ? window.t("chat.reply", "Reply") : "Reply"}" data-reply-id="${msg.id}" data-reply-nick="${encodeURIComponent(senderNickRaw)}" data-reply-snippet="${encodeURIComponent(rawSnippet)}" onclick="handleGroupReplyBtn(this)">↩️</button>
+        <button class="v2-ext-act-btn" id="group-react-btn-${msg.id}" title="${window.t ? window.t("chat.react", "React") : "React"}" onclick="toggleGroupReactionPicker('${msg.id}', event)">😊</button>
       </div>
     `;
     // Negative moderation action on bottom left
     if (isPoll) {
       reportActionHtml = `
         <div class="v2-msg-report-action">
-          <button class="v2-ext-act-btn report" id="group-poll-report-btn-${escapeHtml(msg.pollId)}" title="Report Poll" onclick="reportGroupPoll('${escapeHtml(msg.pollId)}')">🚩</button>
+          <button class="v2-ext-act-btn report" id="group-poll-report-btn-${escapeHtml(msg.pollId)}" title="${window.t ? window.t("chat.report_poll", "Report Poll") : "Report Poll"}" onclick="reportGroupPoll('${escapeHtml(msg.pollId)}')">🚩</button>
         </div>
       `;
     } else {
       reportActionHtml = `
         <div class="v2-msg-report-action">
-          <button class="v2-ext-act-btn report" id="group-report-btn-${msg.id}" title="Report Message" data-report-id="${msg.id}" data-report-nick="${encodeURIComponent(senderNickRaw)}" data-report-snippet="${encodeURIComponent(rawSnippet)}" onclick="handleGroupReportBtn(this)">🚩</button>
+          <button class="v2-ext-act-btn report" id="group-report-btn-${msg.id}" title="${window.t ? window.t("chat.report_message", "Report Message") : "Report Message"}" data-report-id="${msg.id}" data-report-nick="${encodeURIComponent(senderNickRaw)}" data-report-snippet="${encodeURIComponent(rawSnippet)}" onclick="handleGroupReportBtn(this)">🚩</button>
         </div>
       `;
     }
@@ -7840,7 +7922,7 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
             data-target-device-hash="${escapeHtml(targetDeviceHash)}" 
             data-target-nick="${escapeHtml(senderNickRaw)}" 
             onclick="handleStarBtnClick(event, this)" 
-            title="${isFavorited ? 'Following (Click to unfollow)' : 'Follow for online alerts'}">
+            title="${isFavorited ? (window.t ? window.t("follow.following_title", "Following (Click to unfollow)") : "Following (Click to unfollow)") : (window.t ? window.t("follow.follow_title", "Follow for online alerts") : "Follow for online alerts")}">
       <i class="fa-solid ${isFavorited ? 'fa-user-minus' : 'fa-user-plus'}"></i>
     </button>
   ` : "";
@@ -7860,7 +7942,7 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
     <button type="button" class="v2-msg-profile-btn ${resolvedEmoji ? 'is-emoji' : ''} ${tierCls}"
             style="--avatar-accent: ${avatarAccent};"
             onclick="openUserProfileCard('${escapeHtml(targetUid)}', '${encodeURIComponent(senderNickRaw)}', event)"
-            title="View Profile Card">
+            title="${window.t ? window.t("profile.view_card", "View Profile Card") : "View Profile Card"}">
       <span class="v2-avatar-initial">${avatarDisplay}</span>${crownHtml}
     </button>
   ` : "";
@@ -7868,7 +7950,7 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
     ? `<div class="v2-msg-mood-tag v2-msg-flag-chip">${escapeHtml(msg.senderCountryFlag)}</div>`
     : "";
   const moodChipHtml = (!canGroup && msg.senderMood)
-    ? `<div class="v2-msg-mood-tag">${escapeHtml(msg.senderMood)}</div>`
+    ? `<div class="v2-msg-mood-tag">${escapeHtml(translateProfileMoodLabel(msg.senderMood))}</div>`
     : "";
   const hasMoodTag = Boolean(flagHtml || moodChipHtml);
   const moodTagHtml = hasMoodTag
@@ -7876,8 +7958,8 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
     : "";
 
   const senderLabel = canGroup ? "" : (isSelf
-    ? `<div class="v2-msg-author-block self ${hasMoodTag ? 'has-mood' : ''}"><span class="v2-msg-sender-wrap"><span class="v2-msg-sender-name self ${tierCls} ${vipNameCls}"><span class="v2-you-pill">You</span> ${senderNick}${vipSupHtml}</span>${profileBtnHtml}</span></div>`
-    : `<div class="v2-msg-author-block ${hasMoodTag ? 'has-mood' : ''}"><span class="v2-msg-sender-wrap">${profileBtnHtml}<span class="v2-msg-sender-name clickable-tag ${tierCls} ${vipNameCls}" style="color: ${senderColor};" onclick="tagUserInGroupInput('${encodeURIComponent(senderNickRaw)}')" title="Click to mention @${senderNick}">${senderNick}${vipSupHtml}</span>${starIconHtml}</span></div>`);
+    ? `<div class="v2-msg-author-block self ${hasMoodTag ? 'has-mood' : ''}"><span class="v2-msg-sender-wrap"><span class="v2-msg-sender-name self ${tierCls} ${vipNameCls}"><span class="v2-you-pill">${window.t ? window.t("game.you_lbl", "You") : "You"}</span> ${senderNick}${vipSupHtml}</span>${profileBtnHtml}</span></div>`
+    : `<div class="v2-msg-author-block ${hasMoodTag ? 'has-mood' : ''}"><span class="v2-msg-sender-wrap">${profileBtnHtml}<span class="v2-msg-sender-name clickable-tag ${tierCls} ${vipNameCls}" style="color: ${senderColor};" onclick="tagUserInGroupInput('${encodeURIComponent(senderNickRaw)}')" title="${window.t ? window.t("chat.click_mention", "Click to mention @{{name}}", { name: senderNick }) : `Click to mention @${senderNick}`}">${senderNick}${vipSupHtml}</span>${starIconHtml}</span></div>`);
 
   const isMsgHidden = Boolean(
     msg.isRemoved ||
@@ -7886,7 +7968,7 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
 
   let bubbleContentHtml;
   if (isMsgHidden) {
-    bubbleContentHtml = `<span class="v2-msg-hidden-notice"><i class="fa-solid fa-eye-slash"></i> Message removed by community reports</span>`;
+    bubbleContentHtml = `<span class="v2-msg-hidden-notice"><i class="fa-solid fa-eye-slash"></i> ${window.t ? window.t("chat.msg_removed_reports", "Message removed by community reports") : "Message removed by community reports"}</span>`;
   } else if (isPoll) {
     row.classList.add("v2-poll-card-row");
     row.setAttribute("data-poll-id", msg.pollId || "");
@@ -7896,25 +7978,25 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
     bubbleContentHtml = `
       <div class="v2-game-challenge-bubble">
         <div class="v2-challenge-header">
-          <span class="v2-challenge-badge"><i class="fa-solid fa-trophy"></i> CHALLENGE</span>
-          <span class="v2-challenge-game">🎈 Pop Color Balloon</span>
+          <span class="v2-challenge-badge"><i class="fa-solid fa-trophy"></i> ${window.t ? window.t("balloon.challenge", "CHALLENGE") : "CHALLENGE"}</span>
+          <span class="v2-challenge-game">🎈 ${window.t ? window.t("drawer.balloon_title", "Pop Color Balloon") : "Pop Color Balloon"}</span>
         </div>
         <div class="v2-challenge-stats">
           <div class="v2-challenge-stat-item">
-            <span class="v2-stat-lbl">SCORE TO BEAT</span>
+            <span class="v2-stat-lbl">${window.t ? window.t("balloon.score_to_beat", "SCORE TO BEAT") : "SCORE TO BEAT"}</span>
             <span class="v2-stat-val score">${challengeInfo.score}</span>
           </div>
           <div class="v2-challenge-stat-sep"></div>
           <div class="v2-challenge-stat-item">
-            <span class="v2-stat-lbl">REACHED</span>
-            <span class="v2-stat-val level">Lvl ${challengeInfo.level}</span>
+            <span class="v2-stat-lbl">${window.t ? window.t("balloon.reached", "REACHED") : "REACHED"}</span>
+            <span class="v2-stat-val level">${window.t ? window.t("balloon.lvl", "Lvl {{n}}", { n: challengeInfo.level }) : ("Lvl " + challengeInfo.level)}</span>
           </div>
         </div>
         <p class="v2-challenge-caption">
-          ${isSelf ? "I set this score! Think anyone here can beat it? ⚡" : `Can you beat ${senderNick}'s high score of <strong>${challengeInfo.score} pts</strong>?`}
+          ${isSelf ? (window.t ? window.t("balloon.self_caption", "I set this score! Think anyone here can beat it? ⚡") : "I set this score! Think anyone here can beat it? ⚡") : (window.t ? window.t("balloon.peer_caption", "Can you beat {{name}}'s high score of <strong>{{score}} pts</strong>?", { name: senderNick, score: challengeInfo.score }) : `Can you beat ${senderNick}'s high score of <strong>${challengeInfo.score} pts</strong>?`)}
         </p>
         <button class="v2-btn-challenge-play ${isSelf ? 'self-beat' : ''}" onclick="launchBalloonGameWithTarget(${challengeInfo.score}, '${senderNick}')">
-          <i class="fa-solid fa-bolt"></i> ${isSelf ? 'Beat My Score' : `Beat ${senderNick}'s Score (${challengeInfo.score})`}
+          <i class="fa-solid fa-bolt"></i> ${isSelf ? (window.t ? window.t("balloon.beat_mine", "Beat My Score") : "Beat My Score") : (window.t ? window.t("balloon.beat_peer", "Beat {{name}}'s Score ({{score}})", { name: senderNick, score: challengeInfo.score }) : `Beat ${senderNick}'s Score (${challengeInfo.score})`)}
         </button>
       </div>
     `;
@@ -7929,7 +8011,7 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
         waveBackHtml = `
           <div class="v2-wave-back-wrap">
             <button type="button" class="v2-wave-back-btn" onclick="handleQuickWaveBack('${msg.id}', '${encodeURIComponent(senderNickRaw)}', '${encodeURIComponent(msg.text || "Hi")}')">
-              <span class="v2-wave-hand">👋</span> Wave Back
+              <span class="v2-wave-hand">👋</span> ${window.t ? window.t("chat.wave_back", "Wave Back") : "Wave Back"}
             </button>
           </div>
         `;
@@ -7950,8 +8032,8 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
       };
       const iconClass = isSticker ? "fa-solid fa-note-sticky" : "fa-solid fa-film";
       const label = isSticker
-        ? (isSelf ? "Sticker sent" : "Sticker received")
-        : (isSelf ? "GIF sent" : "GIF received");
+        ? (isSelf ? (window.t ? window.t("media.sticker_sent", "Sticker sent") : "Sticker sent") : (window.t ? window.t("media.sticker_received", "Sticker received") : "Sticker received"))
+        : (isSelf ? (window.t ? window.t("media.gif_sent", "GIF sent") : "GIF sent") : (window.t ? window.t("media.gif_received", "GIF received") : "GIF received"));
       bubbleContentHtml = `
         <div class="v2-media-privacy-card" id="privacy-card-${msg.id}">
           <div class="v2-media-privacy-header">
@@ -7959,18 +8041,19 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
             <span>${label}</span>
           </div>
           <button type="button" class="v2-media-reveal-btn" onclick="revealMediaCard('${msg.id}')">
-            <i class="fa-solid fa-eye"></i> Tap to View
+            <i class="fa-solid fa-eye"></i> ${window.t ? window.t("chat.tap_to_view", "Tap to View") : "Tap to View"}
           </button>
         </div>
       `;
     }
   } else {
     const formattedText = formatGroupMentions(cleanText, currentNickname);
-    const mentionBadgeHtml = isMentioned ? `<div class="v2-mention-badge"><i class="fa-solid fa-at"></i> Mentioned You</div>` : "";
+    const displayText = msg.isAutoGreet ? escapeHtml(window.t ? window.t("chat.auto_hi", "Hi 👋") : "Hi 👋") : formattedText;
+    const mentionBadgeHtml = isMentioned ? `<div class="v2-mention-badge"><i class="fa-solid fa-at"></i> ${window.t ? window.t("chat.mentioned_you", "Mentioned You") : "Mentioned You"}</div>` : "";
     const autoGreetWaveHtml = (msg.isAutoGreet && !isSelf)
-      ? `<div class="v2-wave-back-wrap"><button type="button" class="v2-wave-back-btn" onclick="handleQuickWaveBack('${msg.id}', '${encodeURIComponent(senderNickRaw)}', '${encodeURIComponent(msg.text || "Hi 👋")}')"><span class="v2-wave-hand">👋</span> Wave Back</button></div>`
+      ? `<div class="v2-wave-back-wrap"><button type="button" class="v2-wave-back-btn" onclick="handleQuickWaveBack('${msg.id}', '${encodeURIComponent(senderNickRaw)}', '${encodeURIComponent(msg.text || "Hi 👋")}')"><span class="v2-wave-hand">👋</span> ${window.t ? window.t("chat.wave_back", "Wave Back") : "Wave Back"}</button></div>`
       : "";
-    bubbleContentHtml = `${mentionBadgeHtml}<span>${formattedText}</span>${autoGreetWaveHtml}`;
+    bubbleContentHtml = `${mentionBadgeHtml}<span>${displayText}</span>${autoGreetWaveHtml}`;
   }
 
   const bubbleLeftBorder = isSelf ? "" : (isSticker ? "" : `style="border-left: 3.5px solid ${senderColor};"`);
@@ -8058,8 +8141,8 @@ function renderGroupPollModalState() {
     const noteEl = document.getElementById("v2-poll-mode-note");
     if (noteEl) {
       noteEl.textContent = isPrivateGang
-        ? "⚡ Private #GANG: Posts immediately (limit: 1 poll every 30 mins)."
-        : "⏳ Public/Official #GANG: Goes live after Admin review (1 pending request max).";
+        ? (window.t ? window.t("poll.private_note", "⚡ Private #GANG: Posts immediately (limit: 1 poll every 30 mins).") : "⚡ Private #GANG: Posts immediately (limit: 1 poll every 30 mins).")
+        : (window.t ? window.t("poll.public_note", "⏳ Public/Official #GANG: Goes live after Admin review (1 pending request max).") : "⏳ Public/Official #GANG: Goes live after Admin review (1 pending request max).");
     }
   }
 }
@@ -8074,8 +8157,8 @@ function addGroupPollOptionRow(initialVal = "") {
   row.className = "v2-poll-opt-row";
   row.style.cssText = "display:flex; align-items:center; gap:6px;";
   row.innerHTML = `
-    <input type="radio" name="v2-poll-creator-vote" value="${idx}" ${idx === 0 ? "checked" : ""} title="Cast your mandatory vote for this option" style="accent-color:#38bdf8; cursor:pointer;" />
-    <input type="text" class="v2-poll-opt-input" maxlength="45" value="${escapeHtml(initialVal)}" placeholder="Option ${idx + 1}" style="flex:1; padding:8px 10px; border-radius:9px; border:1px solid rgba(148,163,184,0.3); background:rgba(15,23,42,0.8); color:#fff; font-size:0.84rem;" />
+    <input type="radio" name="v2-poll-creator-vote" value="${idx}" ${idx === 0 ? "checked" : ""} title="${window.t ? window.t("poll.mandatory_vote_title", "Cast your mandatory vote for this option") : "Cast your mandatory vote for this option"}" style="accent-color:#38bdf8; cursor:pointer;" />
+    <input type="text" class="v2-poll-opt-input" maxlength="45" value="${escapeHtml(initialVal)}" placeholder="${window.t ? window.t("poll.option_n", "Option {{n}}", { n: idx + 1 }) : `Option ${idx + 1}`}" style="flex:1; padding:8px 10px; border-radius:9px; border:1px solid rgba(148,163,184,0.3); background:rgba(15,23,42,0.8); color:#fff; font-size:0.84rem;" />
     ${idx >= 2 ? `<button type="button" onclick="removeGroupPollOptionRow(this)" style="padding:4px 8px; border-radius:8px; border:1px solid rgba(248,113,113,0.35); background:rgba(239,68,68,0.12); color:#fca5a5; cursor:pointer;">&times;</button>` : ""}
   `;
   list.appendChild(row);
@@ -8093,7 +8176,7 @@ function removeGroupPollOptionRow(btn) {
     const radio = r.querySelector('input[type="radio"]');
     const inp = r.querySelector(".v2-poll-opt-input");
     if (radio) radio.value = String(i);
-    if (inp) inp.placeholder = `Option ${i + 1}`;
+    if (inp) inp.placeholder = window.t ? window.t("poll.option_n", "Option {{n}}", { n: i + 1 }) : `Option ${i + 1}`;
   });
   if (!list.querySelector('input[type="radio"]:checked') && rows[0]) {
     const firstRadio = rows[0].querySelector('input[type="radio"]');
@@ -8138,19 +8221,19 @@ function submitGroupPollForm() {
   const creatorVoteIndex = checkedRadio ? parseInt(checkedRadio.value, 10) : -1;
 
   if (question.length < 5) {
-    if (errEl) { errEl.textContent = "Question must be at least 5 characters."; errEl.classList.remove("hidden"); }
+    if (errEl) { errEl.textContent = window.t ? window.t("poll.err_min_q", "Question must be at least 5 characters.") : "Question must be at least 5 characters."; errEl.classList.remove("hidden"); }
     return;
   }
   if (options.length < 2 || options.length > 5 || options.some((o) => !o)) {
-    if (errEl) { errEl.textContent = "Fill all 2–5 poll options."; errEl.classList.remove("hidden"); }
+    if (errEl) { errEl.textContent = window.t ? window.t("poll.err_fill_opts", "Fill all 2–5 poll options.") : "Fill all 2–5 poll options."; errEl.classList.remove("hidden"); }
     return;
   }
   if (Number.isNaN(creatorVoteIndex) || creatorVoteIndex < 0 || creatorVoteIndex >= options.length) {
-    if (errEl) { errEl.textContent = "Please select your own vote option."; errEl.classList.remove("hidden"); }
+    if (errEl) { errEl.textContent = window.t ? window.t("poll.err_select_vote", "Please select your own vote option.") : "Please select your own vote option."; errEl.classList.remove("hidden"); }
     return;
   }
   if (!socket || !socket.connected) {
-    v2ShowToast("⚠️ Disconnected. Reconnecting...");
+    v2ShowToast(window.t ? window.t("poll.err_disconnected", "⚠️ Disconnected. Reconnecting...") : "⚠️ Disconnected. Reconnecting...");
     return;
   }
   const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : (localStorage.getItem("hg_anon_uid") || "");
@@ -8432,7 +8515,7 @@ function syncInviteButtonsCooldown() {
     buttons.forEach((btn) => {
       btn.classList.add("invite-btn-in-cooldown");
       btn.setAttribute("data-cooldown-active", "true");
-      btn.setAttribute("title", `⏳ Please wait ${remaining}s before sending another invite`);
+      btn.setAttribute("title", window.t ? window.t("invite.cooldown_wait", "⏳ Please wait {{s}}s before sending another invite!", { s: remaining }) : `⏳ Please wait ${remaining}s before sending another invite`);
     });
 
     if (!inviteCooldownTimerId) {
@@ -8480,31 +8563,32 @@ function renderCallInviteCard(invite) {
 
   if (invite.status === "open") {
     statusClass = "open";
-    statusText = "🟢 Active Now";
+    statusText = "🟢 " + (window.t ? window.t("invite.active_now", "Active Now") : "Active Now");
     if (isSelf) {
       const initialRemaining = Math.max(1, Math.min(modeDurationSec, Math.ceil((modeDurationMs - (Date.now() - (invite.createdAt || Date.now()))) / 1000)));
       actionBtnHtml = `<div class="v2-btn-join-call-action" style="background: rgba(255,255,255,0.1); cursor: default;">
-        <i class="fa-solid fa-satellite-dish"></i> Your Open Invite (Waiting... <span id="v2-timer-${invite.inviteId}">${initialRemaining}s</span>)
+        <i class="fa-solid fa-satellite-dish"></i> ${window.t ? window.t("invite.your_open", "Your Open Invite (Waiting... {{s}})", { s: `<span id="v2-timer-${invite.inviteId}">${initialRemaining}s</span>` }) : `Your Open Invite (Waiting... <span id="v2-timer-${invite.inviteId}">${initialRemaining}s</span>)`}
       </div>`;
     } else {
+      const modeWord = window.t ? window.t("invite.mode_" + invite.mode, invite.mode.toUpperCase()) : invite.mode.toUpperCase();
       actionBtnHtml = `<button class="v2-btn-join-call-action" onclick="acceptCallInvite('${invite.inviteId}', '${invite.mode}')">
-        <i class="fa-solid fa-bolt"></i> Join Private ${invite.mode.toUpperCase()} Chat ⚡
+        <i class="fa-solid fa-bolt"></i> ${window.t ? window.t("invite.join_btn", "Join Private {{mode}} Chat ⚡", { mode: modeWord }) : `Join Private ${invite.mode.toUpperCase()} Chat ⚡`}
       </button>`;
     }
   } else if (invite.status === "accepted") {
     statusClass = "taken";
     const taker = invite.takerName ? escapeHtml(invite.takerName) : "Member";
-    statusText = `🔒 Joined by ${taker}`;
+    statusText = `🔒 ${window.t ? window.t("invite.joined_by", "Joined by {{name}}", { name: taker }) : ("Joined by " + taker)}`;
     actionBtnHtml = `<div class="v2-btn-join-call-action" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.5); cursor: default;">
-      <i class="fa-solid fa-check"></i> Connected in Private Call
+      <i class="fa-solid fa-check"></i> ${window.t ? window.t("invite.connected_private", "Connected in Private Call") : "Connected in Private Call"}
     </div>`;
   } else {
     // Expired status logic:
     if (isSelf) {
       statusClass = "expired";
-      statusText = "⚪ Expired";
+      statusText = "⚪ " + (window.t ? window.t("invite.expired", "Expired") : "Expired");
       actionBtnHtml = `<div class="v2-btn-join-call-action" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.4); cursor: default;">
-        <i class="fa-solid fa-clock-rotate-left"></i> Invite Expired
+        <i class="fa-solid fa-clock-rotate-left"></i> ${window.t ? window.t("invite.invite_expired", "Invite Expired") : "Invite Expired"}
       </div>`;
       // Sender: retain for 10s then fade out and remove
       setTimeout(() => {
@@ -8527,7 +8611,7 @@ function renderCallInviteCard(invite) {
   card.innerHTML = `
     <div class="v2-call-card-top">
       <span class="v2-card-mode-pill ${invite.mode}">
-        <i class="fa-solid fa-${modeIcon}"></i> Private ${invite.mode}
+        <i class="fa-solid fa-${modeIcon}"></i> ${window.t ? window.t("invite.private_mode", "Private {{mode}}", { mode: window.t("invite.mode_" + invite.mode, invite.mode) }) : ("Private " + invite.mode)}
       </span>
       ${sourceGangTag}
       <span class="v2-card-status-text" id="status-${invite.inviteId}">
@@ -8535,7 +8619,7 @@ function renderCallInviteCard(invite) {
       </span>
     </div>
     <div class="v2-call-card-desc">
-      <strong>${escapeHtml(invite.inviterName || "Member")}</strong> invited the group to a private ${invite.mode} chat!
+      ${window.t ? window.t("invite.invited_group", "<strong>{{name}}</strong> invited the group to a private {{mode}} chat!", { name: escapeHtml(invite.inviterName || "Member"), mode: window.t("invite.mode_" + invite.mode, invite.mode) }) : `<strong>${escapeHtml(invite.inviterName || "Member")}</strong> invited the group to a private ${invite.mode} chat!`}
     </div>
     ${actionBtnHtml}
   `;
@@ -8567,9 +8651,9 @@ function renderCallInviteCard(invite) {
         if (isSelf) {
           clearActiveInviteCooldown();
           cardEl.className = "v2-feed-call-card expired";
-          if (statusEl) statusEl.textContent = "⚪ Expired";
+          if (statusEl) statusEl.textContent = `⚪ ${window.t ? window.t("invite.expired_short", "Expired") : "Expired"}`;
           if (btn) {
-            btn.outerHTML = `<div class="v2-btn-join-call-action" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.4); cursor: default;"><i class="fa-solid fa-clock-rotate-left"></i> Invite Expired</div>`;
+            btn.outerHTML = `<div class="v2-btn-join-call-action" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.4); cursor: default;"><i class="fa-solid fa-clock-rotate-left"></i> ${window.t ? window.t("invite.expired_title", "Invite Expired") : "Invite Expired"}</div>`;
           }
           // Sender: retain for 10s then fade out and remove
           if (!cardEl.hasAttribute("data-removal-scheduled")) {
@@ -8598,10 +8682,12 @@ function renderLudoWinnerFeedCard(msg) {
 
   const winnerColor = msg.winner || "red";
   const winnerName = escapeHtml(msg.winnerName || "Champion");
-  const modeTitle = escapeHtml(msg.modeName || "Ludo");
+  const rawModeName = String(msg.modeName || "Ludo");
+  const modeMatch = rawModeName.match(/^(\d+)-Player Match$/i);
+  const modeTitle = escapeHtml(modeMatch ? (window.t ? window.t("ludo.n_player_match", rawModeName, { n: modeMatch[1] }) : rawModeName) : rawModeName);
   const reasonText = msg.reason === "forfeit"
-    ? "Victory by Opponent Forfeit!"
-    : "Conquered the Board & Reached All 4 Tokens Home!";
+    ? (window.t ? window.t("ludo.win_forfeit", "Victory by Opponent Forfeit!") : "Victory by Opponent Forfeit!")
+    : (window.t ? window.t("ludo.win_conquered", "Conquered the Board & Reached All 4 Tokens Home!") : "Conquered the Board & Reached All 4 Tokens Home!");
 
   const senderNickRaw = msg.winnerName || "Champion";
   const rawSnippet = `Won Ludo Match! (${msg.modeName || "Ludo"})`;
@@ -8619,8 +8705,8 @@ function renderLudoWinnerFeedCard(msg) {
 
   const actionsHtml = `
     <div class="v2-msg-external-actions">
-      <button class="v2-ext-act-btn" title="Reply" data-reply-id="${msg.id}" data-reply-nick="${encodeURIComponent(senderNickRaw)}" data-reply-snippet="${encodeURIComponent(rawSnippet)}" onclick="handleGroupReplyBtn(this)">↩️</button>
-      <button class="v2-ext-act-btn" id="group-react-btn-${msg.id}" title="React" onclick="toggleGroupReactionPicker('${msg.id}', event)">😊</button>
+      <button class="v2-ext-act-btn" title="${window.t ? window.t("chat.reply", "Reply") : "Reply"}" data-reply-id="${msg.id}" data-reply-nick="${encodeURIComponent(senderNickRaw)}" data-reply-snippet="${encodeURIComponent(rawSnippet)}" onclick="handleGroupReplyBtn(this)">↩️</button>
+      <button class="v2-ext-act-btn" id="group-react-btn-${msg.id}" title="${window.t ? window.t("chat.react", "React") : "React"}" onclick="toggleGroupReactionPicker('${msg.id}', event)">😊</button>
     </div>
   `;
 
@@ -8633,11 +8719,11 @@ function renderLudoWinnerFeedCard(msg) {
           </div>
           <div class="v2-ludo-winner-body">
             <div class="v2-ludo-winner-badge-strip">
-              <span class="v2-ludo-win-tag">LUDO CHAMPION</span>
+              <span class="v2-ludo-win-tag">${window.t ? window.t("ludo.champion_tag", "LUDO CHAMPION") : "LUDO CHAMPION"}</span>
               <span class="v2-ludo-win-mode">${modeTitle}</span>
             </div>
             <div class="v2-ludo-winner-headline">
-              <strong class="v2-winner-name-highlight ${winnerColor}">${winnerName}</strong> Won the Match!
+              ${window.t ? window.t("ludo.won_match", '<strong class="v2-winner-name-highlight {{color}}">{{name}}</strong> Won the Match!', { color: winnerColor, name: winnerName }) : `<strong class="v2-winner-name-highlight ${winnerColor}">${winnerName}</strong> Won the Match!`}
             </div>
             <div class="v2-ludo-winner-sub">
               ${reasonText}
@@ -8677,8 +8763,8 @@ function renderLudoInviteCard(invite) {
         return `
           <div class="v2-ludo-4p-slot ${col} ${isFilled ? 'filled' : 'open'}">
             <span class="v2-4p-pawn">${pawnIcons[idx]}</span>
-            <span class="v2-4p-nick">${isFilled ? escapeHtml(p.nickname || "Player") : "Open"}</span>
-            <span class="v2-4p-status">${isFilled ? (isPlayerHost ? "HOST" : "READY") : "+ JOIN"}</span>
+            <span class="v2-4p-nick">${isFilled ? escapeHtml(p.nickname || "Player") : (window.t ? window.t("ludo.slot_open", "Open") : "Open")}</span>
+            <span class="v2-4p-status">${isFilled ? (isPlayerHost ? (window.t ? window.t("ludo.slot_host", "HOST") : "HOST") : (window.t ? window.t("ludo.slot_ready", "READY") : "READY")) : (window.t ? window.t("ludo.slot_join", "+ JOIN") : "+ JOIN")}</span>
           </div>
         `;
       }).join("")}
@@ -8689,34 +8775,34 @@ function renderLudoInviteCard(invite) {
   let actionBtnHtml = "";
   if (statusClass === "completed") {
     actionBtnHtml = `<div class="v2-btn-join-ludo-action disabled">
-      <i class="fa-solid fa-trophy"></i> Match Completed (${joinedCount}/4 Players)
+      <i class="fa-solid fa-trophy"></i> ${window.t ? window.t("ludo.match_completed", "Match Completed ({{n}}/4 Players)", { n: joinedCount }) : `Match Completed (${joinedCount}/4 Players)`}
     </div>`;
   } else if (statusClass === "started" || statusClass === "taken") {
     actionBtnHtml = `<div class="v2-btn-join-ludo-action disabled">
-      <i class="fa-solid fa-gamepad"></i> Match in Progress (${joinedCount} Players)
+      <i class="fa-solid fa-gamepad"></i> ${window.t ? window.t("ludo.match_progress", "Match in Progress ({{n}} Players)", { n: joinedCount }) : `Match in Progress (${joinedCount} Players)`}
     </div>`;
   } else if (statusClass === "expired") {
     actionBtnHtml = `<div class="v2-btn-join-ludo-action disabled">
-      <i class="fa-solid fa-clock"></i> Expired: No players joined
+      <i class="fa-solid fa-clock"></i> ${window.t ? window.t("ludo.match_expired", "Expired: No players joined") : "Expired: No players joined"}
     </div>`;
   } else if (isHost) {
     if (joinedCount >= 2) {
       // Host has 2 or 3 players: can start match immediately or wait for 4
       actionBtnHtml = `<button class="v2-btn-join-ludo-action active host-start" onclick="startLudoGameNow('${invite.inviteId}')">
-        <i class="fa-solid fa-play"></i> START GAME NOW (${joinedCount}/4) 🚀
+        <i class="fa-solid fa-play"></i> ${window.t ? window.t("ludo.start_now", "START GAME NOW ({{n}}/4) 🚀", { n: joinedCount }) : `START GAME NOW (${joinedCount}/4) 🚀`}
       </button>`;
     } else {
       actionBtnHtml = `<button class="v2-btn-join-ludo-action waiting" disabled>
-        <i class="fa-solid fa-hourglass-half"></i> Waiting for Players to Join (1/4)...
+        <i class="fa-solid fa-hourglass-half"></i> ${window.t ? window.t("ludo.waiting_players", "Waiting for Players to Join (1/4)...") : "Waiting for Players to Join (1/4)..."}
       </button>`;
     }
   } else if (isJoined) {
     actionBtnHtml = `<button class="v2-btn-join-ludo-action waiting" disabled>
-      <i class="fa-solid fa-circle-check"></i> Joined! Waiting for Host to Start (${joinedCount}/4)...
+      <i class="fa-solid fa-circle-check"></i> ${window.t ? window.t("ludo.joined_waiting", "Joined! Waiting for Host to Start ({{n}}/4)...", { n: joinedCount }) : `Joined! Waiting for Host to Start (${joinedCount}/4)...`}
     </button>`;
   } else {
     actionBtnHtml = `<button class="v2-btn-join-ludo-action active" onclick="joinLudoChallenge('${invite.inviteId}')">
-      <i class="fa-solid fa-bolt"></i> JOIN GAME (${joinedCount}/4) 🎲
+      <i class="fa-solid fa-bolt"></i> ${window.t ? window.t("ludo.join_game", "JOIN GAME ({{n}}/4) 🎲", { n: joinedCount }) : `JOIN GAME (${joinedCount}/4) 🎲`}
     </button>`;
   }
 
@@ -8742,17 +8828,17 @@ function renderLudoInviteCard(invite) {
       <div class="v2-ludo-card-headings">
         <div class="v2-ludo-title-row">
           <span class="v2-ludo-mode-badge unified">
-            <i class="fa-solid fa-dice"></i> 2 - 4 PLAYERS
+            <i class="fa-solid fa-dice"></i> ${window.t ? window.t("ludo.players_tag", "2 - 4 PLAYERS") : "2 - 4 PLAYERS"}
           </span>
           <span class="v2-ludo-voice-pill">
-            <i class="fa-solid fa-microphone"></i> Live Voice
+            <i class="fa-solid fa-microphone"></i> ${window.t ? window.t("ludo.live_voice", "Live Voice") : "Live Voice"}
           </span>
           <span class="v2-ludo-expiry-badge ${secondsLeft > 0 ? '' : 'expired'}" id="ludo-timer-${invite.inviteId}">
             <i class="fa-solid fa-stopwatch"></i> ${secondsLeft}s
           </span>
         </div>
         <div class="v2-ludo-card-title">
-          Ludo Game
+          ${window.t ? window.t("ludo.title", "Ludo Game") : "Ludo Game"}
         </div>
       </div>
     </div>
@@ -8796,49 +8882,49 @@ function renderWelcomeKnowledgeCard(roomNumber = 1) {
     <div class="v2-welcome-top">
       <div class="v2-welcome-headings">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-          <h4>👋 Welcome to ${window.currentGangMeta && window.currentGangMeta.isCustomGang ? _gangEsc(window.currentGangMeta.gangName) : "HashGANG"} ✨</h4>
-          <span class="v2-welcome-cooldown-badge ${remaining > 0 ? '' : 'hidden'}" id="v2-welcome-cooldown-indicator">${remaining > 0 ? '<i class="fa-solid fa-hourglass-half"></i> Wait ' + remaining + 's' : ''}</span>
+          <h4>👋 ${window.t ? window.t("welcome.title", "Welcome to {{name}}", { name: window.currentGangMeta && window.currentGangMeta.isCustomGang ? _gangEsc(window.currentGangMeta.gangName) : "HashGANG" }) : ("Welcome to " + (window.currentGangMeta && window.currentGangMeta.isCustomGang ? _gangEsc(window.currentGangMeta.gangName) : "HashGANG"))} ✨</h4>
+          <span class="v2-welcome-cooldown-badge ${remaining > 0 ? '' : 'hidden'}" id="v2-welcome-cooldown-indicator">${remaining > 0 ? '<i class="fa-solid fa-hourglass-half"></i> ' + (window.t ? window.t("welcome.wait_s", "Wait {{n}}s", { n: remaining }) : ("Wait " + remaining + "s")) : ''}</span>
         </div>
         <div class="v2-welcome-motive-list">
           <div class="v2-motive-item">
             <span class="v2-motive-emoji">🫂</span>
-            <span>Pure Friendship, Genuine Conversations</span>
+            <span>${window.t ? window.t("welcome.motive1", "Pure Friendship, Genuine Conversations") : "Pure Friendship, Genuine Conversations"}</span>
           </div>
           <div class="v2-motive-item">
             <span class="v2-motive-emoji">🚫</span>
-            <span>No Dating, No Abuse, No Judgment, No Race</span>
+            <span>${window.t ? window.t("welcome.motive2", "No Dating, No Abuse, No Judgment, No Race") : "No Dating, No Abuse, No Judgment, No Race"}</span>
           </div>
           <div class="v2-motive-item">
             <span class="v2-motive-emoji">🎭</span>
-            <span>Be 100% Anonymous, 100% Respectful</span>
+            <span>${window.t ? window.t("welcome.motive3", "Be 100% Anonymous, 100% Respectful") : "Be 100% Anonymous, 100% Respectful"}</span>
           </div>
         </div>
       </div>
     </div>
     <div class="v2-welcome-modes-strip">
-      <button class="v2-welcome-mode-btn video" onclick="request1v1CallInvite('video')" title="Start Private Video Call">
-        <i class="fa-solid fa-video"></i> <span>Video Call</span>
+      <button class="v2-welcome-mode-btn video" onclick="request1v1CallInvite('video')" title="${window.t ? window.t("welcome.start_priv_video", "Start Private Video Call") : "Start Private Video Call"}">
+        <i class="fa-solid fa-video"></i> <span>${window.t ? window.t("drawer.video_call", "Video Call") : "Video Call"}</span>
       </button>
-      <button class="v2-welcome-mode-btn audio" onclick="request1v1CallInvite('audio')" title="Start Private Voice Call">
-        <i class="fa-solid fa-microphone"></i> <span>Voice Call</span>
+      <button class="v2-welcome-mode-btn audio" onclick="request1v1CallInvite('audio')" title="${window.t ? window.t("welcome.start_priv_audio", "Start Private Voice Call") : "Start Private Voice Call"}">
+        <i class="fa-solid fa-microphone"></i> <span>${window.t ? window.t("drawer.audio_call", "Voice Call") : "Voice Call"}</span>
       </button>
-      <button class="v2-welcome-mode-btn text" onclick="request1v1CallInvite('text')" title="Start Private Text Chat">
-        <i class="fa-solid fa-comment-dots"></i> <span>Text Chat</span>
+      <button class="v2-welcome-mode-btn text" onclick="request1v1CallInvite('text')" title="${window.t ? window.t("welcome.start_priv_text", "Start Private Text Chat") : "Start Private Text Chat"}">
+        <i class="fa-solid fa-comment-dots"></i> <span>${window.t ? window.t("drawer.text_chat", "Text Chat") : "Text Chat"}</span>
       </button>
     </div>
     ${!(window.currentGangMeta && window.currentGangMeta.isCustomGang) ? `
       <button type="button" onclick="openV2GangsModal()" style="margin-top:8px; width:100%; display:flex; align-items:center; justify-content:space-between; padding:9px 12px; border-radius:10px; background:linear-gradient(135deg, rgba(56,189,248,0.12), rgba(99,102,241,0.12)); border:1px solid rgba(56,189,248,0.28); color:#e0f2fe; font-size:0.78rem; font-weight:600; cursor:pointer;">
-        <span>🌐 Explore Local #GANGs</span>
+        <span>🌐 ${window.t ? window.t("welcome.explore_local", "Explore Local #GANGs") : "Explore Local #GANGs"}</span>
         <span style="font-size:0.72rem; color:#7dd3fc; font-weight:500;"><span id="v2-welcome-local-lang-label">${escapeHtml(getWelcomeLocalLanguageLabel())}</span> <i class="fa-solid fa-chevron-right" style="font-size:0.65rem; margin-left:3px;"></i></span>
       </button>
     ` : ""}
     ${window.currentGangMeta && window.currentGangMeta.isCustomGang && !window.currentGangMeta.isOfficialRegionalGang ? `
       <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
         <button type="button" class="v2-gang-mini-btn" style="flex:1; justify-content:center; padding:8px;" onclick="copyCurrentGangInviteLink()">
-          <i class="fa-solid fa-share-nodes"></i> Share ${_gangEsc(window.currentGangMeta.gangName)}
+          <i class="fa-solid fa-share-nodes"></i> ${window.t ? window.t("gangs.action_share", "Share") : "Share"} ${_gangEsc(window.currentGangMeta.gangName)}
         </button>
         <button type="button" class="v2-gang-mini-btn" style="flex:1; justify-content:center; padding:8px; border-color:rgba(56,189,248,0.4); color:#38bdf8;" onclick="installCurrentGangPwa()">
-          <i class="fa-solid fa-download"></i> Install ${_gangEsc(window.currentGangMeta.gangName)} App
+          <i class="fa-solid fa-download"></i> ${window.t ? window.t("gangs.action_install", "Install") : "Install"} ${_gangEsc(window.currentGangMeta.gangName)}
         </button>
       </div>
     ` : ""}
@@ -8848,7 +8934,7 @@ function renderWelcomeKnowledgeCard(roomNumber = 1) {
     btns.forEach((btn) => {
       btn.classList.add("invite-btn-in-cooldown");
       btn.setAttribute("data-cooldown-active", "true");
-      btn.setAttribute("title", `⏳ Please wait ${remaining}s before sending another invite`);
+      btn.setAttribute("title", window.t ? window.t("invite.cooldown_wait", "⏳ Please wait {{s}}s before sending another invite!", { s: remaining }) : `⏳ Please wait ${remaining}s before sending another invite`);
     });
   }
   return card;
@@ -8860,17 +8946,17 @@ function renderGroupSafetyCard() {
   card.innerHTML = `
     <div class="v2-safety-header">
       <div class="v2-safety-badge">
-        <i class="fa-solid fa-shield-halved text-amber-400"></i> Safety Notice
+        <i class="fa-solid fa-shield-halved text-amber-400"></i> ${window.t ? window.t("safety.title", "Safety Notice") : "Safety Notice"}
       </div>
     </div>
     <div class="v2-safety-body">
       <div class="v2-safety-notice-line">
         <span class="v2-safety-bullet">•</span>
-        <span><strong>Do Not Trust:</strong> Phone numbers and social media IDs shared by strangers may be fake.</span>
+        <span>${window.t ? window.t("safety.line1", "<strong>Do Not Trust:</strong> Phone numbers and social media IDs shared by strangers may be fake.") : "<strong>Do Not Trust:</strong> Phone numbers and social media IDs shared by strangers may be fake."}</span>
       </div>
       <div class="v2-safety-notice-line">
         <span class="v2-safety-bullet">•</span>
-        <span><strong>Stay Safe:</strong> Calling or messaging them can pull you into scams or police/legal trouble.</span>
+        <span>${window.t ? window.t("safety.line2", "<strong>Stay Safe:</strong> Calling or messaging them can pull you into scams or police/legal trouble.") : "<strong>Stay Safe:</strong> Calling or messaging them can pull you into scams or police/legal trouble."}</span>
       </div>
     </div>
   `;
@@ -8884,25 +8970,25 @@ function render1v1DiscoveryFeedCard() {
   card.innerHTML = `
     <div class="v2-discovery-card-header">
       <div class="v2-discovery-badge">
-        <i class="fa-solid fa-bolt text-amber-400"></i> Direct Private Chat
+        <i class="fa-solid fa-bolt text-amber-400"></i> ${window.t ? window.t("discovery.badge", "Direct Private Chat") : "Direct Private Chat"}
       </div>
-      <span class="v2-discovery-tag">Direct Match</span>
+      <span class="v2-discovery-tag">${window.t ? window.t("discovery.tag", "Direct Match") : "Direct Match"}</span>
     </div>
     <div class="v2-discovery-card-body">
-      <h5>Skip the crowd! Connect privately</h5>
-      <p>Connect with an anonymous stranger in an encrypted room:</p>
+      <h5>${window.t ? window.t("discovery.title", "Skip the crowd! Connect privately") : "Skip the crowd! Connect privately"}</h5>
+      <p>${window.t ? window.t("discovery.sub", "Connect with an anonymous stranger in an encrypted room:") : "Connect with an anonymous stranger in an encrypted room:"}</p>
       <div class="v2-discovery-action-tiles">
-        <button class="v2-discovery-tile video" onclick="request1v1CallInvite('video')" title="Start Private Video Call">
+        <button class="v2-discovery-tile video" onclick="request1v1CallInvite('video')" title="${window.t ? window.t("welcome.start_priv_video", "Start Private Video Call") : "Start Private Video Call"}">
           <i class="fa-solid fa-video"></i>
-          <span>Video Call</span>
+          <span>${window.t ? window.t("drawer.video_call", "Video Call") : "Video Call"}</span>
         </button>
-        <button class="v2-discovery-tile audio" onclick="request1v1CallInvite('audio')" title="Start Private Voice Call">
+        <button class="v2-discovery-tile audio" onclick="request1v1CallInvite('audio')" title="${window.t ? window.t("welcome.start_priv_audio", "Start Private Voice Call") : "Start Private Voice Call"}">
           <i class="fa-solid fa-microphone"></i>
-          <span>Voice Call</span>
+          <span>${window.t ? window.t("drawer.audio_call", "Voice Call") : "Voice Call"}</span>
         </button>
-        <button class="v2-discovery-tile text" onclick="request1v1CallInvite('text')" title="Start Private Text Chat">
+        <button class="v2-discovery-tile text" onclick="request1v1CallInvite('text')" title="${window.t ? window.t("welcome.start_priv_text", "Start Private Text Chat") : "Start Private Text Chat"}">
           <i class="fa-solid fa-comment-dots"></i>
-          <span>Text Chat</span>
+          <span>${window.t ? window.t("drawer.text_chat", "Text Chat") : "Text Chat"}</span>
         </button>
       </div>
     </div>
@@ -8913,7 +8999,7 @@ function render1v1DiscoveryFeedCard() {
     btns.forEach((btn) => {
       btn.classList.add("invite-btn-in-cooldown");
       btn.setAttribute("data-cooldown-active", "true");
-      btn.setAttribute("title", `⏳ Please wait ${rem}s before sending another invite`);
+      btn.setAttribute("title", window.t ? window.t("invite.cooldown_wait", "⏳ Please wait {{s}}s before sending another invite!", { s: rem }) : `⏳ Please wait ${rem}s before sending another invite`);
     });
   }
   return card;
@@ -8936,29 +9022,29 @@ function renderViralCommunityCard() {
   card.innerHTML = `
     <div class="v2-viral-top-content">
       <div class="v2-viral-badge">
-        <i class="fa-solid fa-user-group text-emerald-400"></i> Better with Friends
+        <i class="fa-solid fa-user-group text-emerald-400"></i> ${window.t ? window.t("viral.badge", "Better with Friends") : "Better with Friends"}
       </div>
-      <h5>Bring your friends into this group chat!</h5>
-      <p>Share with friends — they'll join anonymously with secret nicknames too!</p>
+      <h5>${window.t ? window.t("viral.title", "Bring your friends into this group chat!") : "Bring your friends into this group chat!"}</h5>
+      <p>${window.t ? window.t("viral.sub", "Share with friends — they'll join anonymously with secret nicknames too!") : "Share with friends — they'll join anonymously with secret nicknames too!"}</p>
     </div>
     <div class="v2-viral-share-strip">
-      <button class="v2-social-strip-btn whatsapp" onclick="triggerDirectPlatformShare('whatsapp')" title="Share to WhatsApp">
+      <button class="v2-social-strip-btn whatsapp" onclick="triggerDirectPlatformShare('whatsapp')" title="${window.t ? window.t("viral.share_to", "Share to {{app}}", { app: "WhatsApp" }) : "Share to WhatsApp"}">
         <i class="fa-brands fa-whatsapp"></i> WhatsApp
       </button>
-      <button class="v2-social-strip-btn telegram" onclick="triggerDirectPlatformShare('telegram')" title="Share to Telegram">
+      <button class="v2-social-strip-btn telegram" onclick="triggerDirectPlatformShare('telegram')" title="${window.t ? window.t("viral.share_to", "Share to {{app}}", { app: "Telegram" }) : "Share to Telegram"}">
         <i class="fa-brands fa-telegram"></i> Telegram
       </button>
-      <button class="v2-social-strip-btn instagram" onclick="triggerDirectPlatformShare('instagram')" title="Share to Instagram">
+      <button class="v2-social-strip-btn instagram" onclick="triggerDirectPlatformShare('instagram')" title="${window.t ? window.t("viral.share_to", "Share to {{app}}", { app: "Instagram" }) : "Share to Instagram"}">
         <i class="fa-brands fa-instagram"></i> Instagram
       </button>
-      <button class="v2-social-strip-btn snapchat" onclick="triggerDirectPlatformShare('snapchat')" title="Share to Snapchat">
+      <button class="v2-social-strip-btn snapchat" onclick="triggerDirectPlatformShare('snapchat')" title="${window.t ? window.t("viral.share_to", "Share to {{app}}", { app: "Snapchat" }) : "Share to Snapchat"}">
         <i class="fa-brands fa-snapchat"></i> Snapchat
       </button>
-      <button class="v2-social-strip-btn twitter" onclick="triggerDirectPlatformShare('twitter')" title="Share to X (Twitter)">
+      <button class="v2-social-strip-btn twitter" onclick="triggerDirectPlatformShare('twitter')" title="${window.t ? window.t("viral.share_to", "Share to {{app}}", { app: "X (Twitter)" }) : "Share to X (Twitter)"}">
         <i class="fa-brands fa-x-twitter"></i> X
       </button>
-      <button class="v2-social-strip-btn copy" onclick="triggerDirectPlatformShare('copy')" title="Copy Room Invite Link">
-        <i class="fa-solid fa-link"></i> Copy Link
+      <button class="v2-social-strip-btn copy" onclick="triggerDirectPlatformShare('copy')" title="${window.t ? window.t("viral.copy_room_link", "Copy Room Invite Link") : "Copy Room Invite Link"}">
+        <i class="fa-solid fa-link"></i> ${window.t ? window.t("share.copy_link", "Copy Link") : "Copy Link"}
       </button>
     </div>
   `;
@@ -9625,9 +9711,13 @@ window.maskSocialKeywords = maskSocialKeywords;
 
 function maskExplicitKeywords(text) {
   if (!text || typeof text !== "string") return text;
-  // Restrict words like sex (including s3x, $ex, sexy, sexting, sexual) and asl (including a/s/l) and replace with *
+  // Tier 3: Restrict explicit/sexual keywords across English + major global scripts and replace with *
   const pattern = /(?:^|[^a-zA-Z0-9])([s$5]+[e3]+x+(?:y|ual|ting)?|asl|a\/s\/l)(?=[^a-zA-Z0-9]|$)/gi;
-  return text.replace(pattern, (full, match) => full.replace(match, "*".repeat(match.length)));
+  let out = text.replace(pattern, (full, match) => full.replace(match, "*".repeat(match.length)));
+  const multiExplicit = /(?<![\p{L}\p{N}])(porno|porn|puta|puto|mierda|caralho|foda-se|salope|putain|scheiße|fotze|schlampe|cazzo|troia|puttana|siktir|orospu|amk|memek|kontol|ngentot|блядь|сука|хуй|пизда|ебать|شرموطة|نيك|كس|زب|سكس|رنڈی|چوت|मादरचोद|बहनचोद|चूतिया|चूत|लौड़ा|रंडी|దెంగు|లంజ|పూకు|மொக்கை|ஓழ்|పుండ్|ಶಾಟ|തുണ്ടു)(?![\p{L}\p{N}])/giu;
+  out = out.replace(multiExplicit, (m) => "*".repeat(m.length));
+  const cjkExplicit = /(色情|裸照|性交|做爱|约炮|エロ|セックス|ヤリマン|야동|섹스|보지|자지)/gu;
+  return out.replace(cjkExplicit, (m) => "*".repeat(m.length));
 }
 window.maskExplicitKeywords = maskExplicitKeywords;
 
@@ -9877,7 +9967,7 @@ function startReplyToMessage(id, nickname, text) {
   const targetName = document.getElementById("v2-reply-target-name");
   const targetSnippet = document.getElementById("v2-reply-target-snippet");
   if (replyBar && targetName && targetSnippet) {
-    targetName.textContent = (actualNick === currentNickname) ? "You" : actualNick;
+    targetName.textContent = (actualNick === currentNickname) ? (window.t ? window.t("game.you_lbl", "You") : "You") : actualNick;
     targetSnippet.textContent = text.slice(0, 60) + (text.length > 60 ? "..." : "");
     replyBar.classList.remove("hidden");
   }
@@ -9922,8 +10012,9 @@ function handleQuickWaveBack(msgId, encodedNick, encodedText) {
     v2ShowToast("⚠️ Connecting to group chat...");
     return;
   }
+  const waveMsg = window.t ? window.t("chat.wave_back_group", "Hi @{{name}}! How are you? 👋", { name: nick }) : `Hi @${nick}! How are you? 👋`;
   socket.emit("send_group_msg", {
-    text: `Hi @${nick}! How are you? 👋`,
+    text: waveMsg,
     replyTo: {
       id: msgId,
       nickname: nick,
@@ -9938,14 +10029,15 @@ function handlePrivateWaveBack(msgId) {
     v2ShowToast("⚠️ Connect with a stranger first!");
     return;
   }
-  const replyData = { msgId, sender: "Stranger", snippet: "🏷️ [Sticker] Hi 👋" };
+  const replyData = { msgId, sender: "Stranger", snippet: `🏷️ ${window.t ? window.t("chat.sticker_hi_snippet", "[Sticker] Hi 👋") : "[Sticker] Hi 👋"}` };
   const waveMsgId = `msg-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
-  appendChatMessage("You", "Hi! How are you? 👋", "user", replyData, waveMsgId);
+  const waveMsg = window.t ? window.t("chat.wave_back_private", "Hi! How are you? 👋") : "Hi! How are you? 👋";
+  appendChatMessage("You", waveMsg, "user", replyData, waveMsgId);
   socket.emit("signal", {
     targetId: currentMatchTargetId,
     signal: {
       type: "chat",
-      text: "Hi! How are you? 👋",
+      text: waveMsg,
       msgId: waveMsgId,
       replyTo: replyData
     },
@@ -9963,14 +10055,15 @@ function handleGreetNewUser(btn, encodedNick) {
   if (btn) {
     btn.disabled = true;
     btn.classList.add("greeted");
-    btn.innerHTML = `<span class="v2-wave-hand">👋</span> Greeted`;
+    btn.innerHTML = `<span class="v2-wave-hand">👋</span> ${window.t ? window.t("chat.greeted", "Greeted") : "Greeted"}`;
   }
   if (!socket || !socket.connected) {
     v2ShowToast("⚠️ Connecting to group chat...");
     return;
   }
+  const greetMsg = window.t ? window.t("chat.wave_back_group", "Hi @{{name}}! How are you? 👋", { name: nick }) : `Hi @${nick}! How are you? 👋`;
   socket.emit("send_group_msg", {
-    text: `Hi @${nick}! How are you? 👋`,
+    text: greetMsg,
     nickname: currentNickname
   });
 }
@@ -10306,7 +10399,7 @@ function renderFavoritesListInSettings() {
   if (!listEl) return;
 
   if (myFavorites.size === 0) {
-    listEl.innerHTML = `<div class="v2-favorites-empty-text">Not following anyone yet. Tap Follow on any profile or <i class="fa-solid fa-user-plus"></i> in chat!</div>`;
+    listEl.innerHTML = `<div class="v2-favorites-empty-text">${window.t ? window.t("settings.following_empty", "Not following anyone yet. Tap Follow on any profile or <i class=\"fa-solid fa-user-plus\"></i> in chat!") : "Not following anyone yet. Tap Follow on any profile or <i class=\"fa-solid fa-user-plus\"></i> in chat!"}</div>`;
     return;
   }
 
@@ -10317,7 +10410,7 @@ function renderFavoritesListInSettings() {
     html += `
       <div class="v2-favorite-item" data-fav-uid="${safeUid}">
         <span class="v2-fav-nick">${safeNick}</span>
-        <button type="button" class="v2-fav-del-btn" data-target-uid="${safeUid}" data-target-nick="${safeNick}" onclick="removeFavoriteFromSettings(this.dataset.targetUid, this.dataset.targetNick)" title="Remove ${safeNick}">
+        <button type="button" class="v2-fav-del-btn" data-target-uid="${safeUid}" data-target-nick="${safeNick}" onclick="removeFavoriteFromSettings(this.dataset.targetUid, this.dataset.targetNick)" title="${window.t ? window.t("follow.remove_user", "Remove {{name}}", { name: safeNick }) : `Remove ${safeNick}`}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       </div>
@@ -10353,13 +10446,13 @@ function handleStarBtnClick(event, btn) {
 
   if (myFavorites.has(targetUid)) {
     // Already following: Confirm unfollow
-    if (confirm(`Unfollow ${targetNick}?`)) {
+    if (confirm(window.t ? window.t("follow.confirm_unfollow", "Unfollow {{name}}?", { name: targetNick }) : `Unfollow ${targetNick}?`)) {
       removeFavorite(targetUid, targetNick);
     }
   } else {
     const favCap = getMyFavoritesCap();
     if (myFavorites.size >= favCap) {
-      v2ShowToast(`⚠️ Follow limit reached (${myFavorites.size}/${favCap}). Climb to higher Crowns for more slots or unfollow someone in Settings.`);
+      v2ShowToast(window.t ? window.t("follow.limit_reached", "⚠️ Follow limit reached ({{c}}/{{max}}). Climb to higher Crowns for more slots or unfollow someone in Settings.", { c: myFavorites.size, max: favCap }) : `⚠️ Follow limit reached (${myFavorites.size}/${favCap}). Climb to higher Crowns for more slots or unfollow someone in Settings.`);
       return;
     }
 
@@ -10384,7 +10477,7 @@ function openStarInstallModal(targetUid, targetNick, targetDeviceHash = null) {
   const modal = document.getElementById("v2-star-install-modal");
   const titleEl = document.getElementById("v2-star-modal-title");
   const targetNameEl = document.getElementById("v2-star-target-name");
-  if (titleEl) titleEl.textContent = `Follow ${targetNick}!`;
+  if (titleEl) titleEl.textContent = window.t ? window.t("follow.follow_title_bang", "Follow {{name}}!", { name: targetNick }) : `Follow ${targetNick}!`;
   if (targetNameEl) targetNameEl.textContent = targetNick;
   if (modal) modal.classList.remove("hidden");
 }
@@ -10525,11 +10618,11 @@ function updateAllStarButtonsInDom(targetUid, isFavorited) {
     if (isFavorited) {
       btn.classList.add("favorited");
       btn.innerHTML = '<i class="fa-solid fa-user-minus"></i>';
-      btn.title = "Following (Click to unfollow)";
+      btn.title = window.t ? window.t("follow.following_title", "Following (Click to unfollow)") : "Following (Click to unfollow)";
     } else {
       btn.classList.remove("favorited");
       btn.innerHTML = '<i class="fa-solid fa-user-plus"></i>';
-      btn.title = "Follow for online alerts";
+      btn.title = window.t ? window.t("follow.follow_title", "Follow for online alerts") : "Follow for online alerts";
     }
   });
 
@@ -10537,10 +10630,10 @@ function updateAllStarButtonsInDom(targetUid, isFavorited) {
     const nick = btn.getAttribute("data-target-nick") || "Friend";
     if (isFavorited) {
       btn.classList.add("favorited");
-      btn.innerHTML = '<i class="fa-solid fa-user-minus"></i> Unfollow';
+      btn.innerHTML = `<i class="fa-solid fa-user-minus"></i> ${window.t ? window.t("profile.unfollow", "Unfollow") : "Unfollow"}`;
     } else {
       btn.classList.remove("favorited");
-      btn.innerHTML = `<i class="fa-solid fa-user-plus"></i> Follow ${escapeHtml(nick)}`;
+      btn.innerHTML = `<i class="fa-solid fa-user-plus"></i> ${window.t ? window.t("follow.follow_user", "Follow {{name}}", { name: escapeHtml(nick) }) : `Follow ${escapeHtml(nick)}`}`;
     }
   });
 }
@@ -10663,7 +10756,7 @@ function renderCommunityReportPillRow(msg) {
   const targetNick = msg.targetNick || msg.nickname || "Someone";
   wrap.innerHTML = `
     <div class="v2-group-favorite-pill v2-group-report-pill">
-      <span class="v2-fav-pill-text"><span class="report-pill-flag">🚩</span> Community Alert: <strong>${escapeHtml(targetNick)}</strong>'s message was reported by room members.</span>
+      <span class="v2-fav-pill-text"><span class="report-pill-flag">🚩</span> ${window.t ? window.t("chat.community_alert_reported", "Community Alert: <strong>{{name}}</strong>'s message was reported by room members.", { name: escapeHtml(targetNick) }) : `Community Alert: <strong>${escapeHtml(targetNick)}</strong>'s message was reported by room members.`}</span>
     </div>
   `;
   return wrap;
@@ -10679,7 +10772,7 @@ function updateGroupStrikeIndicator(strike, max = 3) {
     window._groupStrikeHideTimer = null;
   }
   if (strike > 0) {
-    txt.textContent = `⚠️ Community Warning (Strike ${strike}/${max}): Keep conversations respectful or you will be muted.`;
+    txt.textContent = window.t ? window.t("chat.community_warning", "⚠️ Community Warning (Strike {{s}}/{{m}}): Keep conversations respectful or you will be muted.", { s: strike, m: max }) : `⚠️ Community Warning (Strike ${strike}/${max}): Keep conversations respectful or you will be muted.`;
     el.classList.remove("hidden");
     window._groupStrikeHideTimer = setTimeout(() => {
       el.classList.add("hidden");
@@ -10702,12 +10795,12 @@ function renderFavoritePillRow(msg) {
 
   wrap.innerHTML = `
     <div class="v2-group-favorite-pill">
-      <span class="v2-fav-pill-text">Someone followed <strong>${escapeHtml(targetNick)}</strong> to get alerts when online!</span>
+      <span class="v2-fav-pill-text">${window.t ? window.t("feed.followed_user", "Someone followed <strong>{{name}}</strong> to get alerts when online!", { name: escapeHtml(targetNick) }) : `Someone followed <strong>${escapeHtml(targetNick)}</strong> to get alerts when online!`}</span>
       <button type="button" class="v2-fav-pill-action-btn ${isFavorited ? 'favorited' : ''}" 
               data-target-uid="${escapeHtml(targetUid)}" 
               data-target-nick="${escapeHtml(targetNick)}" 
               onclick="handleStarBtnClick(event, this)">
-        ${isFavorited ? '<i class="fa-solid fa-user-minus"></i> Unfollow' : '<i class="fa-solid fa-user-plus"></i> Follow ' + escapeHtml(targetNick)}
+        ${isFavorited ? ('<i class="fa-solid fa-user-minus"></i> ' + (window.t ? window.t("feed.btn_unfollow", "Unfollow") : "Unfollow")) : ('<i class="fa-solid fa-user-plus"></i> ' + (window.t ? window.t("feed.btn_follow_user", "Follow {{name}}", { name: escapeHtml(targetNick) }) : ("Follow " + escapeHtml(targetNick))))}
       </button>
     </div>
   `;
@@ -10726,10 +10819,10 @@ function renderAppInstallPillRow(msg) {
 
   wrap.innerHTML = `
     <div class="v2-group-favorite-pill v2-group-install-pill v2-app-install-pill">
-      <span class="v2-fav-pill-text"><strong>${safeNick}</strong> installed HashGANG App!</span>
+      <span class="v2-fav-pill-text">${window.t ? window.t("feed.installed_app", "<strong>{{name}}</strong> installed HashGANG App!", { name: safeNick }) : `<strong>${safeNick}</strong> installed HashGANG App!`}</span>
       <button type="button" class="v2-fav-pill-action-btn v2-btn-install-app-action ${isInstalled ? 'installed' : ''}" 
               onclick="handlePwaInstallPrompt(event)">
-        ${isInstalled ? '✓ Installed' : '📲 Install'}
+        ${isInstalled ? (window.t ? window.t("feed.btn_installed", "✓ Installed") : "✓ Installed") : (window.t ? window.t("feed.btn_install", "📲 Install") : "📲 Install")}
       </button>
     </div>
   `;
@@ -10743,7 +10836,9 @@ function renderOldMessagesNoticeRow(msg) {
   if (msg && msg.id) wrap.id = `msg-${msg.id}`;
 
   const rawText = (msg && msg.text) ? msg.text : "Older messages cleared to protect privacy";
-  const cleanText = rawText.replace(/^[🔒\s]+/, "");
+  const cleanText = rawText === "Older messages cleared to protect privacy" && window.t
+    ? window.t("feed.older_cleared", rawText)
+    : rawText.replace(/^[🔒\s]+/, "");
   wrap.innerHTML = `
     <div class="v2-group-retention-notice">
       <i class="fa-solid fa-lock"></i>
@@ -10767,14 +10862,16 @@ function showMediaPermissionModal(mode, reason = "prompt") {
   const steps = document.getElementById("v2-perm-guide-steps");
 
   const isVideo = mode === "video";
-  const mediaName = isVideo ? "Camera & Microphone" : "Microphone";
+  const mediaName = isVideo
+    ? (window.t ? window.t("perm.cam_mic", "Camera & Microphone") : "Camera & Microphone")
+    : (window.t ? window.t("perm.mic", "Microphone") : "Microphone");
 
   if (icon) icon.textContent = isVideo ? "📹" : "🎙️";
-  if (title) title.textContent = `${mediaName} Required`;
+  if (title) title.textContent = window.t ? window.t("perm.media_required", "{{media}} Required", { media: mediaName }) : `${mediaName} Required`;
   if (desc) {
     desc.textContent = isVideo 
-      ? "To start a Video Call, please allow camera and microphone access on your device."
-      : "To start a Voice Call, please allow microphone access on your device.";
+      ? (window.t ? window.t("perm.video_desc", "To start a Video Call, please allow camera and microphone access on your device.") : "To start a Video Call, please allow camera and microphone access on your device.")
+      : (window.t ? window.t("perm.audio_desc", "To start a Voice Call, please allow microphone access on your device.") : "To start a Voice Call, please allow microphone access on your device.");
   }
 
   const inApp = isPwaStandalone();
@@ -10782,27 +10879,27 @@ function showMediaPermissionModal(mode, reason = "prompt") {
     if (inApp) {
       steps.innerHTML = `
         <div style="display: flex; align-items: center; gap: 8px; font-weight: 600; color: #c084fc; margin-bottom: 6px;">
-          <i class="fa-solid fa-mobile-screen"></i> In Installed App:
+          <i class="fa-solid fa-mobile-screen"></i> ${window.t ? window.t("perm.in_installed_app", "In Installed App:") : "In Installed App:"}
         </div>
         <ol style="margin: 0; padding-left: 18px; line-height: 1.6;">
-          <li>Open your phone <strong>Settings ⚙️</strong> ➔ <strong>Apps</strong></li>
-          <li>Find <strong>#GANG</strong> (or Chrome)</li>
-          <li>Tap <strong>Permissions</strong> ➔ Allow <strong>${mediaName}</strong></li>
-          <li>Return here and tap <strong>Grant Permission</strong> below</li>
+          <li>${window.t ? window.t("perm.app_step1", "Open your phone <strong>Settings ⚙️</strong> ➔ <strong>Apps</strong>") : "Open your phone <strong>Settings ⚙️</strong> ➔ <strong>Apps</strong>"}</li>
+          <li>${window.t ? window.t("perm.app_step2", "Find <strong>#GANG</strong> (or Chrome)") : "Find <strong>#GANG</strong> (or Chrome)"}</li>
+          <li>${window.t ? window.t("perm.app_step3", "Tap <strong>Permissions</strong> ➔ Allow <strong>{{media}}</strong>", { media: mediaName }) : `Tap <strong>Permissions</strong> ➔ Allow <strong>${mediaName}</strong>`}</li>
+          <li>${window.t ? window.t("perm.app_step4", "Return here and tap <strong>Grant Permission</strong> below") : "Return here and tap <strong>Grant Permission</strong> below"}</li>
         </ol>
         <div style="margin-top: 10px; padding: 8px 10px; background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.3); border-radius: 8px; font-size: 0.8rem; color: #fde047; text-align: left;">
-          💡 <strong>Why no popup?</strong> In installed apps, once permissions are dismissed or blocked, Android will not show a popup. Enabling it in Phone Settings fixes it permanently.
+          ${window.t ? window.t("perm.why_no_popup", "💡 <strong>Why no popup?</strong> In installed apps, once permissions are dismissed or blocked, Android will not show a popup. Enabling it in Phone Settings fixes it permanently.") : "💡 <strong>Why no popup?</strong> In installed apps, once permissions are dismissed or blocked, Android will not show a popup. Enabling it in Phone Settings fixes it permanently."}
         </div>
       `;
     } else {
       steps.innerHTML = `
         <div style="display: flex; align-items: center; gap: 8px; font-weight: 600; color: #38bdf8; margin-bottom: 6px;">
-          <i class="fa-solid fa-globe"></i> In Web Browser:
+          <i class="fa-solid fa-globe"></i> ${window.t ? window.t("perm.in_web_browser", "In Web Browser:") : "In Web Browser:"}
         </div>
         <ol style="margin: 0; padding-left: 18px; line-height: 1.6;">
-          <li>Tap the <strong>Lock icon 🔒</strong> in your address bar</li>
-          <li>Set <strong>${mediaName}</strong> to <strong>Allow</strong></li>
-          <li>Tap <strong>Grant Permission</strong> below to start</li>
+          <li>${window.t ? window.t("perm.web_step1", "Tap the <strong>Lock icon 🔒</strong> in your address bar") : "Tap the <strong>Lock icon 🔒</strong> in your address bar"}</li>
+          <li>${window.t ? window.t("perm.web_step2", "Set <strong>{{media}}</strong> to <strong>Allow</strong>", { media: mediaName }) : `Set <strong>${mediaName}</strong> to <strong>Allow</strong>`}</li>
+          <li>${window.t ? window.t("perm.web_step3", "Tap <strong>Grant Permission</strong> below to start") : "Tap <strong>Grant Permission</strong> below to start"}</li>
         </ol>
       `;
     }
@@ -10811,9 +10908,9 @@ function showMediaPermissionModal(mode, reason = "prompt") {
   const permGuideDesc = document.getElementById("v2-perm-guide-desc");
   if (permGuideDesc) {
     if (inApp) {
-      permGuideDesc.innerHTML = `In installed app: Open Phone <strong>Settings ⚙️</strong> &gt; <strong>Apps</strong> &gt; <strong>#GANG</strong> &gt; <strong>Permissions</strong> to allow ${mediaName}.`;
+      permGuideDesc.innerHTML = window.t ? window.t("perm.guide_app_inline", "In installed app: Open Phone <strong>Settings ⚙️</strong> &gt; <strong>Apps</strong> &gt; <strong>#GANG</strong> &gt; <strong>Permissions</strong> to allow {{media}}.", { media: mediaName }) : `In installed app: Open Phone <strong>Settings ⚙️</strong> &gt; <strong>Apps</strong> &gt; <strong>#GANG</strong> &gt; <strong>Permissions</strong> to allow ${mediaName}.`;
     } else {
-      permGuideDesc.innerHTML = `Tap the lock icon 🔒 in your browser address bar to allow permissions.`;
+      permGuideDesc.innerHTML = window.t ? window.t("perm.guide_web_inline", "Tap the lock icon 🔒 in your browser address bar to allow permissions.") : "Tap the lock icon 🔒 in your browser address bar to allow permissions.";
     }
   }
 
@@ -10872,7 +10969,7 @@ async function request1v1CallInvite(mode, forceBypass = false) {
   if (!forceBypass && !window.__E2E_BYPASS_COOLDOWN__) {
     const remainingSec = getActiveInviteCooldownRemaining();
     if (remainingSec > 0) {
-      v2ShowToast(`⏳ Please wait ${remainingSec}s before sending another invite!`);
+      v2ShowToast(window.t ? window.t("invite.cooldown_wait", "⏳ Please wait {{s}}s before sending another invite!", { s: remainingSec }) : `⏳ Please wait ${remainingSec}s before sending another invite!`);
       return;
     }
   }
@@ -10948,7 +11045,7 @@ async function acceptCallInvite(inviteId, mode) {
 
 async function requestInCallModeUpgrade(mode) {
   if (!currentMatchTargetId || !socket || !socket.connected) {
-    v2ShowToast("⚠️ Not connected to a stranger.");
+    v2ShowToast(window.t ? window.t("call.not_connected", "⚠️ Not connected to a stranger.") : "⚠️ Not connected to a stranger.");
     return;
   }
 
@@ -10982,14 +11079,16 @@ async function requestInCallModeUpgrade(mode) {
   });
 
   playAudioChime("msg");
-  v2ShowToast(`🚀 Sent ${mode.toUpperCase()} Call invite to stranger!`);
-  appendSystemCard("connect", `You invited stranger to switch to ${mode.toUpperCase()} Call. Waiting for response...`);
+  const modeLblUp = window.t ? window.t("invite.mode_" + mode, mode.toUpperCase()) : mode.toUpperCase();
+  v2ShowToast(window.t ? window.t("call.sent_upgrade_invite", "🚀 Sent {{mode}} Call invite to stranger!", { mode: modeLblUp }) : `🚀 Sent ${mode.toUpperCase()} Call invite to stranger!`);
+  appendSystemCard("connect", window.t ? window.t("call.invited_upgrade", "You invited stranger to switch to {{mode}} Call. Waiting for response...", { mode: modeLblUp }) : `You invited stranger to switch to ${mode.toUpperCase()} Call. Waiting for response...`);
 }
 
 async function respondInCallModeUpgrade(mode, accepted, btnEl) {
   if (btnEl && btnEl.closest(".v2-chat-upgrade-prompt")) {
     const prompt = btnEl.closest(".v2-chat-upgrade-prompt");
-    prompt.innerHTML = `<div class="v2-upgrade-status-text">${accepted ? `Accepted ${mode.toUpperCase()} Call invite! Connecting...` : "Declined call invite. Continuing in text chat."}</div>`;
+    const modeLblResp = window.t ? window.t("invite.mode_" + mode, mode.toUpperCase()) : mode.toUpperCase();
+    prompt.innerHTML = `<div class="v2-upgrade-status-text">${accepted ? (window.t ? window.t("call.accepted_upgrade", "Accepted {{mode}} Call invite! Connecting...", { mode: modeLblResp }) : `Accepted ${mode.toUpperCase()} Call invite! Connecting...`) : (window.t ? window.t("call.declined_upgrade", "Declined call invite. Continuing in text chat.") : "Declined call invite. Continuing in text chat.")}</div>`;
   }
 
   if (!accepted) {
@@ -11049,7 +11148,8 @@ async function executeInCallModeUpgrade(newMode, isInitiator) {
   // 1. Initialize local media
   const hasPerm = await initLocalMedia(newMode);
   if (!hasPerm) {
-    v2ShowToast(`⚠️ ${newMode === "video" ? "Camera & Microphone" : "Microphone"} access required. Please allow in browser.`);
+    const mediaLbl = newMode === "video" ? (window.t ? window.t("perm.cam_mic", "Camera & Microphone") : "Camera & Microphone") : (window.t ? window.t("perm.mic", "Microphone") : "Microphone");
+    v2ShowToast(window.t ? window.t("call.media_access_req", "⚠️ {{media}} access required. Please allow in browser.", { media: mediaLbl }) : `⚠️ ${newMode === "video" ? "Camera & Microphone" : "Microphone"} access required. Please allow in browser.`);
     return;
   }
 
@@ -11078,7 +11178,8 @@ async function executeInCallModeUpgrade(newMode, isInitiator) {
   }
 
   await createWebRTCPeerConnection(currentMatchTargetId, isInitiator);
-  v2ShowToast(`🚀 Switched to ${newMode.toUpperCase()} Call!`);
+  const modeLblSw = window.t ? window.t("invite.mode_" + newMode, newMode.toUpperCase()) : newMode.toUpperCase();
+  v2ShowToast(window.t ? window.t("call.switched_to", "🚀 Switched to {{mode}} Call!", { mode: modeLblSw }) : `🚀 Switched to ${newMode.toUpperCase()} Call!`);
 }
 
 
@@ -11474,22 +11575,22 @@ function initBalloonGame() {
     <div class="v2-game-card balloon-pop" id="v2-balloon-game-card">
       <div class="v2-game-header">
         <div class="v2-game-target-badge" id="v2-game-target-badge">
-          <span class="v2-game-target-lbl">POP</span>
+          <span class="v2-game-target-lbl">${window.t ? window.t("balloon.pop_lbl", "POP") : "POP"}</span>
           <span class="v2-game-target-dot" id="v2-game-target-dot" style="background:#facc15;"></span>
-          <strong id="v2-game-target-name" style="color:#facc15;">YELLOW</strong>
+          <strong id="v2-game-target-name" style="color:#facc15;">${window.t ? window.t("balloon.color_yellow", "YELLOW") : "YELLOW"}</strong>
         </div>
 
         <div class="v2-game-meta-pills">
-          <span class="v2-game-pill beat-target hidden" id="v2-game-beat-target-pill" title="Target to beat">
-            <i class="fa-solid fa-bullseye"></i> Beat: <span id="v2-game-beat-target-num">0</span>
+          <span class="v2-game-pill beat-target hidden" id="v2-game-beat-target-pill" title="${window.t ? window.t("balloon.target_to_beat", "Target to beat") : "Target to beat"}">
+            <i class="fa-solid fa-bullseye"></i> ${window.t ? window.t("balloon.beat_lbl", "Beat:") : "Beat:"} <span id="v2-game-beat-target-num">0</span>
           </span>
           <span class="v2-game-pill level" id="v2-game-level-pill">
-            <i class="fa-solid fa-bolt"></i> Lvl <span id="v2-game-level-num">1</span>
+            <i class="fa-solid fa-bolt"></i> ${window.t ? window.t("balloon.lvl_short", "Lvl") : "Lvl"} <span id="v2-game-level-num">1</span>
           </span>
           <span class="v2-game-pill score" id="v2-game-score-pill">
             <i class="fa-solid fa-star"></i> <span id="v2-game-score-num">0</span>
           </span>
-          <div class="v2-game-hearts" id="v2-game-hearts" title="Lives">
+          <div class="v2-game-hearts" id="v2-game-hearts" title="${window.t ? window.t("balloon.lives", "Lives") : "Lives"}">
             <span class="heart" id="v2-heart-1">❤️</span>
             <span class="heart" id="v2-heart-2">❤️</span>
             <span class="heart" id="v2-heart-3">❤️</span>
@@ -11497,7 +11598,7 @@ function initBalloonGame() {
         </div>
 
         <div class="v2-game-ctrls">
-          <button class="v2-game-ctrl-btn stop" id="v2-game-stop-btn" onclick="stopBalloonGame()" title="Stop & Exit Game">
+          <button class="v2-game-ctrl-btn stop" id="v2-game-stop-btn" onclick="stopBalloonGame()" title="${window.t ? window.t("balloon.stop_exit", "Stop & Exit Game") : "Stop & Exit Game"}">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -11509,20 +11610,20 @@ function initBalloonGame() {
 
       <div class="v2-game-paused-overlay hidden" id="v2-game-paused-overlay">
         <div class="v2-game-paused-title">
-          <i class="fa-solid fa-circle-pause"></i> PAUSED
+          <i class="fa-solid fa-circle-pause"></i> ${window.t ? window.t("balloon.paused", "PAUSED") : "PAUSED"}
         </div>
         <div class="v2-game-paused-subtitle">
-          Level <strong id="v2-game-paused-lvl">1</strong> • Score <strong id="v2-game-paused-score">0</strong>
+          ${window.t ? window.t("balloon.paused_sub", 'Level <strong id="v2-game-paused-lvl">1</strong> • Score <strong id="v2-game-paused-score">0</strong>') : 'Level <strong id="v2-game-paused-lvl">1</strong> • Score <strong id="v2-game-paused-score">0</strong>'}
         </div>
         <button class="v2-btn-resume" onclick="resumeBalloonGame()">
-          <i class="fa-solid fa-play"></i> Resume
+          <i class="fa-solid fa-play"></i> ${window.t ? window.t("balloon.resume", "Resume") : "Resume"}
         </button>
       </div>
 
       <div class="v2-game-level-up-banner hidden" id="v2-game-levelup-banner">
         <div class="v2-levelup-box">
           <div class="v2-levelup-headline" id="v2-levelup-headline">🎉 LEVEL 1 CLEARED!</div>
-          <div class="v2-levelup-sub">Get Ready: POP <strong id="v2-levelup-color" style="color: #ef4444;">RED</strong> 🎯</div>
+          <div class="v2-levelup-sub">${window.t ? window.t("balloon.get_ready_pop", 'Get Ready: POP <strong id="v2-levelup-color" style="color: #ef4444;">RED</strong> 🎯') : 'Get Ready: POP <strong id="v2-levelup-color" style="color: #ef4444;">RED</strong> 🎯'}</div>
         </div>
       </div>
 
@@ -11532,12 +11633,12 @@ function initBalloonGame() {
 
       <!-- Dedicated Controls & Status Footer (Below Canvas Track - Zero Obstruction to Balloons) -->
       <div class="v2-game-footer">
-        <span class="v2-game-footer-hint"><i class="fa-regular fa-hand-pointer"></i> Tap matching balloons</span>
+        <span class="v2-game-footer-hint"><i class="fa-regular fa-hand-pointer"></i> ${window.t ? window.t("balloon.tap_matching", "Tap matching balloons") : "Tap matching balloons"}</span>
         <div class="v2-game-bottom-ctrls">
-          <button class="v2-game-mini-ctrl-btn" id="v2-game-pause-btn" onclick="toggleBalloonGamePause()" title="Pause/Resume Game">
+          <button class="v2-game-mini-ctrl-btn" id="v2-game-pause-btn" onclick="toggleBalloonGamePause()" title="${window.t ? window.t("balloon.pause_resume", "Pause/Resume Game") : "Pause/Resume Game"}">
             <i class="fa-solid fa-pause"></i>
           </button>
-          <button class="v2-game-mini-ctrl-btn" id="v2-game-sound-btn" onclick="toggleBalloonGameSound()" title="Sound On/Off">
+          <button class="v2-game-mini-ctrl-btn" id="v2-game-sound-btn" onclick="toggleBalloonGameSound()" title="${window.t ? window.t("balloon.sound_toggle", "Sound On/Off") : "Sound On/Off"}">
             <i class="fa-solid fa-volume-high"></i>
           </button>
         </div>
@@ -11545,22 +11646,22 @@ function initBalloonGame() {
 
       <div class="v2-game-over-overlay hidden" id="v2-game-over-overlay">
         <!-- Top-Right Close Icon -->
-        <button class="v2-game-over-close-btn close-game" id="v2-game-over-close-btn" onclick="dismissBalloonGame()" title="Close Game">
+        <button class="v2-game-over-close-btn close-game" id="v2-game-over-close-btn" onclick="dismissBalloonGame()" title="${window.t ? window.t("balloon.close_game", "Close Game") : "Close Game"}">
           <i class="fa-solid fa-xmark"></i>
         </button>
 
         <div class="v2-game-over-content">
-          <div class="v2-game-over-title">💥 POPPED OUT!</div>
+          <div class="v2-game-over-title">${window.t ? window.t("balloon.popped_out", "💥 POPPED OUT!") : "💥 POPPED OUT!"}</div>
           <div class="v2-game-over-stats">
-            <span>Score: <strong id="v2-game-final-score">0</strong></span>
-            <span>Reached: <strong id="v2-game-final-level">Level 1</strong></span>
+            <span>${window.t ? window.t("balloon.score_label", "Score:") : "Score:"} <strong id="v2-game-final-score">0</strong></span>
+            <span>${window.t ? window.t("balloon.reached_label", "Reached:") : "Reached:"} <strong id="v2-game-final-level">${window.t ? window.t("balloon.level_n", "Level {{n}}", { n: 1 }) : "Level 1"}</strong></span>
           </div>
           <div class="v2-game-over-actions">
             <button class="v2-btn-game-action play-again" onclick="restartBalloonGame()">
-              <i class="fa-solid fa-rotate-right"></i> Play Again
+              <i class="fa-solid fa-rotate-right"></i> ${window.t ? window.t("balloon.play_again", "Play Again") : "Play Again"}
             </button>
             <button class="v2-btn-game-action share-group" onclick="shareBalloonScoreInGroup()">
-              <i class="fa-solid fa-comment-dots"></i> Post Score in Group
+              <i class="fa-solid fa-comment-dots"></i> ${window.t ? window.t("balloon.post_score", "Post Score in Group") : "Post Score in Group"}
             </button>
           </div>
         </div>
@@ -11620,7 +11721,7 @@ function startBalloonGameCountdown() {
       countText.textContent = count;
       playBalloonSynthSound("countdown_beep");
     } else if (count === 0) {
-      countText.textContent = "GO!";
+      countText.textContent = window.t ? window.t("balloon.go", "GO!") : "GO!";
       playBalloonSynthSound("countdown_go");
     } else {
       clearInterval(interval);
@@ -11666,7 +11767,8 @@ function updateBalloonGameUI() {
     targetDot.style.color = balloonGameState.targetColorHex;
   }
   if (targetName) {
-    targetName.textContent = balloonGameState.targetColor;
+    const colorKey = "balloon.color_" + String(balloonGameState.targetColor || "").toLowerCase();
+    targetName.textContent = window.t ? window.t(colorKey, balloonGameState.targetColor) : balloonGameState.targetColor;
     targetName.style.color = balloonGameState.targetColorHex;
   }
   if (targetBadge) {
@@ -11681,10 +11783,10 @@ function updateBalloonGameUI() {
       beatPill.classList.remove("hidden");
       if (balloonGameState.score > balloonGameState.targetToBeat) {
         beatPill.classList.add("beaten");
-        beatPill.innerHTML = '<i class="fa-solid fa-trophy"></i> Beaten!';
+        beatPill.innerHTML = `<i class="fa-solid fa-trophy"></i> ${window.t ? window.t("balloon.beaten", "Beaten!") : "Beaten!"}`;
       } else {
         beatPill.classList.remove("beaten");
-        beatPill.innerHTML = `<i class="fa-solid fa-bullseye"></i> Beat: <span id="v2-game-beat-target-num">${balloonGameState.targetToBeat}</span>`;
+        beatPill.innerHTML = `<i class="fa-solid fa-bullseye"></i> ${window.t ? window.t("balloon.beat_lbl", "Beat:") : "Beat:"} <span id="v2-game-beat-target-num">${balloonGameState.targetToBeat}</span>`;
       }
     } else {
       beatPill.classList.add("hidden");
@@ -11984,9 +12086,9 @@ function handleBalloonCanvasTouch(e) {
         if (balloonGameState.targetToBeat && balloonGameState.score > balloonGameState.targetToBeat && !balloonGameState.beatAnnounced) {
           balloonGameState.beatAnnounced = true;
           playBalloonSynthSound("levelup");
-          spawnFloatingText(b.x, b.y - 28, "👑 BEATEN!", "#22c55e");
+          spawnFloatingText(b.x, b.y - 28, window.t ? window.t("balloon.beaten_badge", "👑 BEATEN!") : "👑 BEATEN!", "#22c55e");
           if (typeof v2ShowToast === "function") {
-            v2ShowToast(`🎉 Awesome! You beat ${escapeHtml(balloonGameState.challengerName)}'s score with ${balloonGameState.score} pts!`);
+            v2ShowToast(window.t ? window.t("balloon.beat_toast", "🎉 Awesome! You beat {{name}}'s score with {{pts}} pts!", { name: escapeHtml(balloonGameState.challengerName), pts: balloonGameState.score }) : `🎉 Awesome! You beat ${escapeHtml(balloonGameState.challengerName)}'s score with ${balloonGameState.score} pts!`);
           }
         }
 
@@ -12071,9 +12173,10 @@ function advanceBalloonGameLevel() {
   const colorSpan = document.getElementById("v2-levelup-color");
 
   if (banner) {
-    if (headline) headline.textContent = `🎉 LEVEL ${completedLevel} CLEARED!`;
+    if (headline) headline.textContent = window.t ? window.t("balloon.level_cleared", "🎉 LEVEL {{n}} CLEARED!", { n: completedLevel }) : `🎉 LEVEL ${completedLevel} CLEARED!`;
     if (colorSpan) {
-      colorSpan.textContent = nextConfig.targetColor;
+      const nextColorKey = "balloon.color_" + String(nextConfig.targetColor || "").toLowerCase();
+      colorSpan.textContent = window.t ? window.t(nextColorKey, nextConfig.targetColor) : nextConfig.targetColor;
       colorSpan.style.color = nextConfig.colorHex;
     }
     banner.classList.remove("hidden");
@@ -12097,10 +12200,11 @@ function advanceBalloonGameLevel() {
 }
 
 function stopBalloonGame() {
-  endBalloonGameOver("💥 GAME STOPPED");
+  endBalloonGameOver(window.t ? window.t("balloon.game_stopped", "💥 GAME STOPPED") : "💥 GAME STOPPED");
 }
 
-function endBalloonGameOver(customTitle = "💥 POPPED OUT!") {
+function endBalloonGameOver(customTitle) {
+  if (!customTitle) customTitle = window.t ? window.t("balloon.popped_out", "💥 POPPED OUT!") : "💥 POPPED OUT!";
   balloonGameState.isActive = false;
   if (balloonGameState.animationFrameId) {
     cancelAnimationFrame(balloonGameState.animationFrameId);
@@ -12114,12 +12218,14 @@ function endBalloonGameOver(customTitle = "💥 POPPED OUT!") {
 
   let displayTitle = customTitle;
   if (balloonGameState.targetToBeat && balloonGameState.score > balloonGameState.targetToBeat) {
-    displayTitle = `👑 YOU BEAT ${escapeHtml(balloonGameState.challengerName).toUpperCase()}!`;
+    displayTitle = window.t
+      ? window.t("balloon.you_beat", "👑 YOU BEAT {{name}}!", { name: escapeHtml(balloonGameState.challengerName).toUpperCase() })
+      : `👑 YOU BEAT ${escapeHtml(balloonGameState.challengerName).toUpperCase()}!`;
   }
 
   if (titleEl) titleEl.textContent = displayTitle;
   if (finalScore) finalScore.textContent = balloonGameState.score;
-  if (finalLevel) finalLevel.textContent = `Level ${balloonGameState.level}`;
+  if (finalLevel) finalLevel.textContent = window.t ? window.t("balloon.level_n", "Level {{n}}", { n: balloonGameState.level }) : `Level ${balloonGameState.level}`;
   if (overlay) overlay.classList.remove("hidden");
 
   if (balloonGameState.score > 0 && typeof socket !== "undefined" && socket && socket.connected) {
@@ -12683,7 +12789,8 @@ function handleIncoming1v1GameSignal(signal) {
       const pendingPill = document.getElementById("v2-game-pending-invite-pill");
       if (pendingPill) pendingPill.remove();
       if (typeof v2ShowToast === "function") {
-        v2ShowToast(`${currentStrangerPartnerName || "Stranger"} wants to continue chatting.`);
+        const peer = currentStrangerPartnerName || (window.t ? window.t("call.stranger", "Stranger") : "Stranger");
+        v2ShowToast(window.t ? window.t("game.wants_chat", "{{name}} wants to continue chatting.", { name: peer }) : `${peer} wants to continue chatting.`);
       }
       break;
     }
@@ -12692,7 +12799,7 @@ function handleIncoming1v1GameSignal(signal) {
       const pendingPill = document.getElementById("v2-game-pending-invite-pill");
       if (pendingPill) pendingPill.remove();
       if (typeof v2ShowToast === "function") {
-        v2ShowToast("Stranger is currently busy.");
+        v2ShowToast(window.t ? window.t("game.stranger_busy", "Stranger is currently busy.") : "Stranger is currently busy.");
       }
       break;
     }
@@ -12860,32 +12967,32 @@ function renderRpsRound() {
   dock.innerHTML = `
     <div class="v2-rps-container">
       <div class="v2-rps-header">
-        <span class="v2-rps-badge">✊ RPS • Round ${v2RpsState.round}/3</span>
+        <span class="v2-rps-badge">✊ ${window.t ? window.t("game.rps_round_badge", "RPS • Round {{r}}/3", { r: v2RpsState.round }) : `RPS • Round ${v2RpsState.round}/3`}</span>
         <div class="v2-rps-score-pill">
-          You: <span class="me" id="v2-rps-score-me">${v2RpsState.localScore}</span> | 
-          Stranger: <span class="peer" id="v2-rps-score-peer">${v2RpsState.remoteScore}</span>
+          ${window.t ? window.t("game.you_lbl", "You") : "You"}: <span class="me" id="v2-rps-score-me">${v2RpsState.localScore}</span> | 
+          ${window.t ? window.t("call.stranger", "Stranger") : "Stranger"}: <span class="peer" id="v2-rps-score-peer">${v2RpsState.remoteScore}</span>
         </div>
         <div class="v2-rps-timer-bar-wrap">
           <div class="v2-rps-timer-bar" id="v2-rps-timer-bar" style="width: 100%;"></div>
         </div>
-        <button class="v2-rps-close-btn" onclick="finish1v1RpsMatch()" title="End Game">&times;</button>
+        <button class="v2-rps-close-btn" onclick="finish1v1RpsMatch()" title="${window.t ? window.t("game.end_game", "End Game") : "End Game"}">&times;</button>
       </div>
       <div class="v2-rps-moves-row" id="v2-rps-moves-row">
         <button class="v2-btn-rps-move" id="v2-rps-move-rock" onclick="selectRpsMove('rock')">
           <span class="icon">✊</span>
-          <span>Rock</span>
+          <span>${window.t ? window.t("game.rps_rock", "Rock") : "Rock"}</span>
         </button>
         <button class="v2-btn-rps-move" id="v2-rps-move-paper" onclick="selectRpsMove('paper')">
           <span class="icon">✋</span>
-          <span>Paper</span>
+          <span>${window.t ? window.t("game.rps_paper", "Paper") : "Paper"}</span>
         </button>
         <button class="v2-btn-rps-move" id="v2-rps-move-scissors" onclick="selectRpsMove('scissors')">
           <span class="icon">✌️</span>
-          <span>Scissors</span>
+          <span>${window.t ? window.t("game.rps_scissors", "Scissors") : "Scissors"}</span>
         </button>
       </div>
       <div id="v2-rps-round-status" style="font-size: 0.72rem; color: rgba(216, 180, 254, 0.75); text-align: center; margin-top: 2px;">
-        Pick your move (10s)!
+        ${window.t ? window.t("game.rps_pick_move", "Pick your move (10s)!") : "Pick your move (10s)!"}
       </div>
     </div>
   `;
@@ -12927,7 +13034,7 @@ function selectRpsMove(move) {
   if (selectedBtn) selectedBtn.classList.add("selected");
 
   const statusEl = document.getElementById("v2-rps-round-status");
-  if (statusEl) statusEl.textContent = "Move locked! Waiting for stranger...";
+  if (statusEl) statusEl.textContent = window.t ? window.t("game.rps_move_locked", "Move locked! Waiting for stranger...") : "Move locked! Waiting for stranger...";
 
   socket.emit("signal", {
     targetId: currentMatchTargetId,
@@ -13123,17 +13230,17 @@ function start1v1BalloonDuel() {
     <div class="v2-1v1-balloon-game">
       <div class="v2-1v1-balloon-header">
         <div class="v2-game-target-badge" id="v2-1v1-target-badge" style="box-shadow: 0 0 10px ${v21v1BalloonGame.targetColorHex}40;">
-          <span class="v2-game-target-lbl">POP</span>
+          <span class="v2-game-target-lbl">${window.t ? window.t("game.pop", "POP") : "POP"}</span>
           <span id="v2-1v1-target-dot" class="v2-game-target-dot" style="background:${v21v1BalloonGame.targetColorHex}; color:${v21v1BalloonGame.targetColorHex};"></span>
-          <strong id="v2-1v1-target-name" style="color:${v21v1BalloonGame.targetColorHex};">${v21v1BalloonGame.targetColor}</strong>
+          <strong id="v2-1v1-target-name" style="color:${v21v1BalloonGame.targetColorHex};">${typeof translateBalloonColor === "function" ? translateBalloonColor(v21v1BalloonGame.targetColor) : v21v1BalloonGame.targetColor}</strong>
         </div>
-        <div class="v2-1v1-score-pill" title="You (Green) vs Stranger (Red)">
+        <div class="v2-1v1-score-pill" title="${window.t ? window.t("game.you_vs_stranger", "You (Green) vs Stranger (Red)") : "You (Green) vs Stranger (Red)"}">
           🟢 <span id="v2-1v1-score-me" style="color:#34d399; font-weight:800;">0</span> : <span id="v2-1v1-score-peer" style="color:#f43f5e; font-weight:800;">0</span> 🔴
         </div>
         <div class="v2-1v1-timer-pill" id="v2-1v1-balloon-timer">
           ⏱️ 100s
         </div>
-        <button class="v2-rps-close-btn" onclick="finish1v1BalloonGame()" title="End Game">&times;</button>
+        <button class="v2-rps-close-btn" onclick="finish1v1BalloonGame()" title="${window.t ? window.t("game.end_game", "End Game") : "End Game"}">&times;</button>
       </div>
       <div class="v2-1v1-canvas-wrap" id="v2-1v1-canvas-wrap" style="border-color:${v21v1BalloonGame.targetColorHex}70; box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 12px ${v21v1BalloonGame.targetColorHex}30;">
         <canvas id="v2-1v1-balloon-canvas" class="v2-1v1-balloon-canvas"></canvas>
@@ -13316,23 +13423,23 @@ function updateSettingsNickCooldownUI() {
   if (remainingMs > 0 && !window.__E2E_BYPASS_NICK_COOLDOWN__) {
     const timeFormatted = formatNicknameCooldown(remainingMs);
     if (hintEl) {
-      hintEl.innerHTML = `<i class="fa-solid fa-clock"></i> <span>Change available in <strong>${timeFormatted}</strong></span>`;
+      hintEl.innerHTML = `<i class="fa-solid fa-clock"></i> <span>${window.t ? window.t("nick.change_available_in", "Change available in <strong>{{time}}</strong>", { time: timeFormatted }) : `Change available in <strong>${timeFormatted}</strong>`}</span>`;
       hintEl.style.color = "#fbbf24";
     }
     if (saveBtn) {
       saveBtn.disabled = true;
       saveBtn.classList.add("disabled");
-      saveBtn.title = `Cooldown active (${timeFormatted})`;
+      saveBtn.title = window.t ? window.t("nick.cooldown_active", "Cooldown active ({{time}})", { time: timeFormatted }) : `Cooldown active (${timeFormatted})`;
     }
   } else {
     if (hintEl) {
-      hintEl.innerHTML = `<i class="fa-solid fa-clock"></i> Can be changed once every 12 hours`;
+      hintEl.innerHTML = `<i class="fa-solid fa-clock"></i> ${window.t ? window.t("nick.cooldown", "Can be changed once every 12 hours") : "Can be changed once every 12 hours"}`;
       hintEl.style.color = "#a855f7";
     }
     if (saveBtn) {
       saveBtn.disabled = false;
       saveBtn.classList.remove("disabled");
-      saveBtn.title = "Save Account Name";
+      saveBtn.title = window.t ? window.t("settings.save_nick_title", "Save Account Name") : "Save Account Name";
     }
     if (settingsNickCooldownInterval) {
       clearInterval(settingsNickCooldownInterval);
@@ -13429,7 +13536,9 @@ function openV2SettingsModal(e) {
   const statusDotEl = document.querySelector(".v2-status-online-dot");
   if (statusTextEl) {
     const isConn = Boolean(socket && socket.connected);
-    statusTextEl.textContent = isConn ? "Connected" : "Reconnecting...";
+    statusTextEl.textContent = isConn
+      ? (window.t ? window.t("settings.connected", "Connected") : "Connected")
+      : (window.t ? window.t("settings.reconnecting", "Reconnecting...") : "Reconnecting...");
     if (statusDotEl) {
       statusDotEl.classList.toggle("offline", !isConn);
     }
@@ -13584,7 +13693,7 @@ async function checkForAppUpdates(manual = false) {
   const originalHtml = btn ? btn.innerHTML : "";
   if (btn && manual) {
     btn.disabled = true;
-    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Checking...</span>`;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${window.t ? window.t("settings.checking", "Checking...") : "Checking..."}</span>`;
   }
   try {
     const res = await fetch(`version.json?t=${Date.now()}`, {
@@ -13603,20 +13712,20 @@ async function checkForAppUpdates(manual = false) {
 
     if (remoteVerNum > localVerNum) {
       if (typeof v2ShowToast === "function") {
-        v2ShowToast(`🚀 New update found (${data.version})! Refreshing with latest features...`, 2500);
+        v2ShowToast(window.t ? window.t("settings.update_found", "🚀 New update found ({{ver}})! Refreshing with latest features...", { ver: data.version }) : `🚀 New update found (${data.version})! Refreshing with latest features...`, 2500);
       }
       setTimeout(() => {
         reloadAppShellSafely(`manual_update (${APP_CLIENT_VERSION} -> ${data.version})`);
       }, 500);
     } else {
       if (manual && typeof v2ShowToast === "function") {
-        v2ShowToast(`✅ You're on the latest version (${APP_CLIENT_VERSION})!`, 2200);
+        v2ShowToast(window.t ? window.t("settings.latest_version", "✅ You're on the latest version ({{ver}})!", { ver: APP_CLIENT_VERSION }) : `✅ You're on the latest version (${APP_CLIENT_VERSION})!`, 2200);
       }
     }
   } catch (err) {
     console.warn("Update check notice:", err);
     if (manual && typeof v2ShowToast === "function") {
-      v2ShowToast(`✅ You're on the latest version (${APP_CLIENT_VERSION})!`, 2200);
+      v2ShowToast(window.t ? window.t("settings.latest_version", "✅ You're on the latest version ({{ver}})!", { ver: APP_CLIENT_VERSION }) : `✅ You're on the latest version (${APP_CLIENT_VERSION})!`, 2200);
     }
   } finally {
     if (btn && manual) {
@@ -13634,7 +13743,7 @@ async function clearAssetsAndMediaCache() {
   const originalHtml = btn ? btn.innerHTML : "";
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Clearing...</span>`;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${window.t ? window.t("settings.clearing", "Clearing...") : "Clearing..."}</span>`;
   }
   try {
     // 1. Delete all Service Worker caches (assets, media, audio, wasm)
@@ -13715,26 +13824,26 @@ function updatePermStateDisplay(type, state) {
 
   if (state === "granted") {
     badge.classList.add("allowed");
-    if (stateSpan) stateSpan.textContent = "Allowed ✅";
+    if (stateSpan) stateSpan.textContent = window.t ? window.t("perm.allowed_check", "Allowed ✅") : "Allowed ✅";
     if (btn) {
-      btn.textContent = "Allowed";
+      btn.textContent = window.t ? window.t("perm.allowed", "Allowed") : "Allowed";
       btn.style.opacity = "0.6";
       btn.disabled = true;
     }
     if (help) help.classList.add("hidden");
   } else if (state === "denied") {
     badge.classList.add("blocked");
-    if (stateSpan) stateSpan.textContent = "Blocked ❌";
+    if (stateSpan) stateSpan.textContent = window.t ? window.t("perm.blocked_x", "Blocked ❌") : "Blocked ❌";
     if (btn) {
-      btn.textContent = "Fix Block";
+      btn.textContent = window.t ? window.t("perm.fix_block", "Fix Block") : "Fix Block";
       btn.style.opacity = "1";
       btn.disabled = false;
     }
     if (help) help.classList.remove("hidden");
   } else {
-    if (stateSpan) stateSpan.textContent = "Not Allowed";
+    if (stateSpan) stateSpan.textContent = window.t ? window.t("perm.not_allowed", "Not Allowed") : "Not Allowed";
     if (btn) {
-      btn.textContent = type === "mic" ? "Allow Mic" : "Allow Camera";
+      btn.textContent = type === "mic" ? (window.t ? window.t("perm.allow_mic", "Allow Mic") : "Allow Mic") : (window.t ? window.t("perm.allow_cam", "Allow Camera") : "Allow Camera");
       btn.style.opacity = "1";
       btn.disabled = false;
     }
@@ -13788,13 +13897,13 @@ function syncPushSettingsUI() {
   const isEnabled = localStorage.getItem("hg_push_enabled") === "true";
   if (Notification.permission === "granted") {
     toggle.checked = isEnabled;
-    desc.textContent = isEnabled ? "Active: Get notified when someone connects or messages" : "Allowed in browser, notifications turned off";
+    desc.textContent = isEnabled ? (window.t ? window.t("perm.push_active", "Active: Get notified when someone connects or messages") : "Active: Get notified when someone connects or messages") : (window.t ? window.t("perm.push_off", "Allowed in browser, notifications turned off") : "Allowed in browser, notifications turned off");
   } else if (Notification.permission === "denied") {
     toggle.checked = false;
-    desc.textContent = "⚠️ Blocked in browser settings. Please allow notifications in URL lock icon.";
+    desc.textContent = window.t ? window.t("perm.push_blocked", "⚠️ Blocked in browser settings. Please allow notifications in URL lock icon.") : "⚠️ Blocked in browser settings. Please allow notifications in URL lock icon.";
   } else {
     toggle.checked = false;
-    desc.textContent = "Alert me when someone connects or sends a message";
+    desc.textContent = window.t ? window.t("perm.push_prompt", "Alert me when someone connects or sends a message") : "Alert me when someone connects or sends a message";
   }
 }
 
@@ -14074,7 +14183,9 @@ function switchGifTab(tab) {
   if (btnStickers) btnStickers.classList.toggle("active", currentGifTab === "sticker");
 
   if (searchInput) {
-    searchInput.placeholder = currentGifTab === "gif" ? "Search GIFs on GIPHY..." : "Search Stickers on GIPHY...";
+    searchInput.placeholder = currentGifTab === "gif"
+      ? (window.t ? window.t("gif.search_gifs", "Search GIFs on GIPHY...") : "Search GIFs on GIPHY...")
+      : (window.t ? window.t("gif.search_stickers", "Search Stickers on GIPHY...") : "Search Stickers on GIPHY...");
     const query = searchInput.value.trim();
     if (query) {
       fetchGiphyMedia(query, "");
@@ -14225,7 +14336,7 @@ function sendGroupGif(gifUrl, gifType = "gif") {
   }
   const now = Date.now();
   if (window.__lastGroupGifSendTime && (now - window.__lastGroupGifSendTime < 2500)) {
-    v2ShowToast("⏳ Please wait a moment before sending another GIF!");
+    v2ShowToast(window.t ? window.t("gif.rate_limit", "⏳ Please wait a moment before sending another GIF!") : "⏳ Please wait a moment before sending another GIF!");
     return;
   }
   window.__lastGroupGifSendTime = now;
@@ -14415,7 +14526,8 @@ function buildCrownLadderHtml(activeTier) {
   return CROWN_LADDER_STEPS.map((step, idx) => {
     const stateCls = idx === activeIdx ? "current" : (idx < activeIdx ? "passed" : "upcoming");
     const connector = idx > 0 ? `<span class="v2-crown-step-line ${idx <= activeIdx ? "filled" : ""}"></span>` : "";
-    return `${connector}<div class="v2-crown-step ${stateCls}" style="--step-color: ${step.color};" title="${step.label} (${step.minPts}+ pts)"><span class="v2-crown-step-dot">${step.icon}</span><span class="v2-crown-step-lbl">${step.label}</span></div>`;
+    const lbl = window.t ? window.t("crown.tier_" + (step.key === "purple" ? "royal" : step.key), step.label) : step.label;
+    return `${connector}<div class="v2-crown-step ${stateCls}" style="--step-color: ${step.color};" title="${lbl} (${step.minPts}+ pts)"><span class="v2-crown-step-dot">${step.icon}</span><span class="v2-crown-step-lbl">${lbl}</span></div>`;
   }).join("");
 }
 
@@ -14433,7 +14545,7 @@ function buildPrestigeBadgeHtml(badgeName, isVipFlag) {
   if (!badge) return "";
   const safeBadge = escapeHtml(String(badge).toUpperCase());
   const cls = `badge-${safeBadge.toLowerCase()}`;
-  return `<sup class="v2-vip-tm-badge ${cls}" title="${safeBadge} Member (4,000+ pts) — Reserved Name">${safeBadge}</sup>`;
+  return `<sup class="v2-vip-tm-badge ${cls}" title="${window.t ? window.t("crown.reserved_badge_title", "{{badge}} Member (4,000+ pts) — Reserved Name", { badge: safeBadge }) : `${safeBadge} Member (4,000+ pts) — Reserved Name`}">${safeBadge}</sup>`;
 }
 
 function renderSettingsCrownLadder(crownTier, crownPoints, isVipFlag = false) {
@@ -14455,28 +14567,29 @@ function renderSettingsCrownLadder(crownTier, crownPoints, isVipFlag = false) {
       const rem = Math.max(0, nextStep.minPts - pts);
       const span = Math.max(1, nextStep.minPts - currStep.minPts);
       pct = Math.min(100, Math.max(4, Math.round(((pts - currStep.minPts) / span) * 100)));
-      progEl.textContent = `${pts} pts (${rem} to ${nextStep.label})`;
+      const nextLabel = window.t ? window.t("crown.tier_" + (nextStep.key === "purple" ? "royal" : nextStep.key), nextStep.label) : nextStep.label;
+      progEl.textContent = window.t ? window.t("crown.progress_next", "{{pts}} pts ({{rem}} to {{tier}})", { pts, rem, tier: nextLabel }) : `${pts} pts (${rem} to ${nextStep.label})`;
       progEl.style.color = currStep.color;
     } else if (pts < 4000) {
       const remVip = Math.max(0, 4000 - pts);
       pct = Math.min(100, Math.max(5, Math.round(((pts - 2500) / 1500) * 100)));
-      progEl.textContent = `${pts} pts (${remVip} to VIP)`;
+      progEl.textContent = window.t ? window.t("crown.progress_next", "{{pts}} pts ({{rem}} to {{tier}})", { pts, rem: remVip, tier: "VIP" }) : `${pts} pts (${remVip} to VIP)`;
       progEl.style.color = currStep.color;
     } else if (pts < 6000) {
       pct = Math.min(100, Math.max(5, Math.round(((pts - 4000) / 2000) * 100)));
-      progEl.textContent = `${pts} pts • VIP (${6000 - pts} to ELITE)`;
+      progEl.textContent = window.t ? window.t("crown.progress_prestige", "{{pts}} pts • {{curr}} ({{rem}} to {{next}})", { pts, curr: "VIP", rem: 6000 - pts, next: "ELITE" }) : `${pts} pts • VIP (${6000 - pts} to ELITE)`;
       progEl.style.color = "#fbbf24";
     } else if (pts < 8500) {
       pct = Math.min(100, Math.max(5, Math.round(((pts - 6000) / 2500) * 100)));
-      progEl.textContent = `${pts} pts • ELITE (${8500 - pts} to BOSS)`;
+      progEl.textContent = window.t ? window.t("crown.progress_prestige", "{{pts}} pts • {{curr}} ({{rem}} to {{next}})", { pts, curr: "ELITE", rem: 8500 - pts, next: "BOSS" }) : `${pts} pts • ELITE (${8500 - pts} to BOSS)`;
       progEl.style.color = "#38bdf8";
     } else if (pts < 12000) {
       pct = Math.min(100, Math.max(5, Math.round(((pts - 8500) / 3500) * 100)));
-      progEl.textContent = `${pts} pts • BOSS (${12000 - pts} to LEGEND)`;
+      progEl.textContent = window.t ? window.t("crown.progress_prestige", "{{pts}} pts • {{curr}} ({{rem}} to {{next}})", { pts, curr: "BOSS", rem: 12000 - pts, next: "LEGEND" }) : `${pts} pts • BOSS (${12000 - pts} to LEGEND)`;
       progEl.style.color = "#fb7185";
     } else {
       pct = 100;
-      progEl.textContent = `${pts} pts • LEGEND`;
+      progEl.textContent = window.t ? window.t("crown.progress_legend", "{{pts}} pts • LEGEND", { pts }) : `${pts} pts • LEGEND`;
       progEl.style.color = "#fde047";
     }
   }
@@ -14512,22 +14625,23 @@ function showCelebrationPill(htmlContent) {
 
 function showCrownLevelUpPill(data) {
   const tierMeta = CROWN_LADDER_STEPS.find(s => s.key === data.newTier) || CROWN_LADDER_STEPS[1];
+  const tierLbl = window.t ? window.t("crown.tier_" + (tierMeta.key === "purple" ? "royal" : tierMeta.key), tierMeta.label) : tierMeta.label;
   const favCap = data.favoritesCap || 5;
   if (data.justUnlockedBadge && data.justUnlockedBadge !== "VIP") {
-    showCelebrationPill(`🏆 <strong>${escapeHtml(data.justUnlockedBadge)} Unlocked!</strong>`);
+    showCelebrationPill(window.t ? window.t("crown.badge_unlocked", "🏆 <strong>{{badge}} Unlocked!</strong>", { badge: escapeHtml(data.justUnlockedBadge) }) : `🏆 <strong>${escapeHtml(data.justUnlockedBadge)} Unlocked!</strong>`);
   } else if (data.justUnlockedVip || data.justUnlockedBadge === "VIP") {
-    showCelebrationPill(`👑 <strong>VIP Unlocked!</strong> Name Reserved`);
+    showCelebrationPill(window.t ? window.t("crown.vip_unlocked", "👑 <strong>VIP Unlocked!</strong> Name Reserved") : `👑 <strong>VIP Unlocked!</strong> Name Reserved`);
   } else if (favCap > 5) {
-    showCelebrationPill(`🎉 <strong>Level Up!</strong> ${tierMeta.icon} ${tierMeta.label} • <strong>${favCap} Favs</strong> ⭐`);
+    showCelebrationPill(window.t ? window.t("crown.level_up_favs", "🎉 <strong>Level Up!</strong> {{icon}} {{tier}} • <strong>{{favs}} Favs</strong> ⭐", { icon: tierMeta.icon, tier: tierLbl, favs: favCap }) : `🎉 <strong>Level Up!</strong> ${tierMeta.icon} ${tierLbl} • <strong>${favCap} Favs</strong> ⭐`);
   } else {
-    showCelebrationPill(`🎉 <strong>Level Up!</strong> ${tierMeta.icon} ${tierMeta.label} Crown`);
+    showCelebrationPill(window.t ? window.t("crown.level_up_crown", "🎉 <strong>Level Up!</strong> {{icon}} {{tier}} Crown", { icon: tierMeta.icon, tier: tierLbl }) : `🎉 <strong>Level Up!</strong> ${tierMeta.icon} ${tierLbl} Crown`);
   }
 }
 
 function showDailyStreakPill(data) {
   const days = data.streakDays || 1;
   const bonus = data.bonusPoints || 15;
-  showCelebrationPill(`🔥 <strong>Day ${days} Streak</strong> • +${bonus} pts`);
+  showCelebrationPill(window.t ? window.t("crown.daily_streak_pill", "🔥 <strong>Day {{days}} Streak</strong> • +{{bonus}} pts", { days, bonus }) : `🔥 <strong>Day ${days} Streak</strong> • +${bonus} pts`);
 }
 
 function handleCelebrationPillClick() {
@@ -14670,19 +14784,20 @@ function renderProfilePickerModalBody() {
   const effAvatar = getEffectiveMyAvatar(prof);
 
   if (activeProfilePickerMode === "avatar") {
-    if (titleEl) titleEl.textContent = "Choose Avatar Icon";
-    if (subEl) subEl.textContent = "Dynamic emoji assigned by default, or pick your own / first letter";
+    if (titleEl) titleEl.textContent = window.t ? window.t("profile.choose_avatar", "Choose Avatar Icon") : "Choose Avatar Icon";
+    if (subEl) subEl.textContent = window.t ? window.t("profile.choose_avatar_sub", "Dynamic emoji assigned by default, or pick your own / first letter") : "Dynamic emoji assigned by default, or pick your own / first letter";
     const activeCat = PROFILE_AVATAR_CATEGORIES.find(c => c.key === activeAvatarCategoryKey) || PROFILE_AVATAR_CATEGORIES[0];
-    const tabsHtml = PROFILE_AVATAR_CATEGORIES.map(cat =>
-      `<button type="button" class="v2-avatar-cat-tab ${cat.key === activeAvatarCategoryKey ? "active" : ""}" onclick="selectProfileAvatarCategory('${cat.key}')">${escapeHtml(cat.label)}</button>`
-    ).join("");
+    const tabsHtml = PROFILE_AVATAR_CATEGORIES.map(cat => {
+      const catLbl = window.t ? window.t("profile.cat_" + cat.key, cat.label) : cat.label;
+      return `<button type="button" class="v2-avatar-cat-tab ${cat.key === activeAvatarCategoryKey ? "active" : ""}" onclick="selectProfileAvatarCategory('${cat.key}')">${escapeHtml(catLbl)}</button>`;
+    }).join("");
     const gridHtml = activeCat.emojis.map(em =>
       `<button type="button" class="v2-avatar-emoji-btn ${effAvatar.choice === em ? "active" : ""}" onclick="selectProfileAvatarEmoji('${em}')">${em}</button>`
     ).join("");
     const previewDisplay = effAvatar.isEmoji ? effAvatar.value : firstChar;
     const statusText = effAvatar.choice === "LETTER"
-      ? `First Letter (${firstChar})`
-      : (effAvatar.choice ? "Custom Emoji" : "Default Dynamic Emoji");
+      ? (window.t ? window.t("profile.first_letter", "First Letter ({{ch}})", { ch: firstChar }) : `First Letter (${firstChar})`)
+      : (effAvatar.choice ? (window.t ? window.t("profile.custom_emoji", "Custom Emoji") : "Custom Emoji") : (window.t ? window.t("profile.default_emoji", "Default Dynamic Emoji") : "Default Dynamic Emoji"));
     bodyEl.innerHTML = `
       <div class="v2-avatar-editor-header">
         <div class="v2-avatar-editor-title-row">
@@ -14691,10 +14806,10 @@ function renderProfilePickerModalBody() {
         </div>
         <div style="display: flex; gap: 6px;">
           <button type="button" class="v2-avatar-reset-btn ${effAvatar.choice === "LETTER" ? "active" : ""}" style="${effAvatar.choice === "LETTER" ? "border-color:#38bdf8;color:#fff;background:rgba(56,189,248,0.2);" : ""}" onclick="selectProfileAvatarEmoji('LETTER')">
-            ${escapeHtml(firstChar)} Letter
+            ${window.t ? window.t("profile.letter_btn", "{{ch}} Letter", { ch: escapeHtml(firstChar) }) : `${escapeHtml(firstChar)} Letter`}
           </button>
           <button type="button" class="v2-avatar-reset-btn" ${!effAvatar.choice ? 'disabled style="opacity:0.45;"' : ""} onclick="selectProfileAvatarEmoji(null)">
-            <i class="fa-solid fa-rotate-left"></i> Reset
+            <i class="fa-solid fa-rotate-left"></i> ${window.t ? window.t("profile.reset", "Reset") : "Reset"}
           </button>
         </div>
       </div>
@@ -14702,22 +14817,23 @@ function renderProfilePickerModalBody() {
       <div class="v2-avatar-emoji-grid">${gridHtml}</div>
     `;
   } else if (activeProfilePickerMode === "mood") {
-    if (titleEl) titleEl.textContent = "Current Mood";
-    if (subEl) subEl.textContent = "Displayed on your Group Chat bubble (tap again to clear)";
+    if (titleEl) titleEl.textContent = window.t ? window.t("profile.mood", "Current Mood") : "Current Mood";
+    if (subEl) subEl.textContent = window.t ? window.t("profile.mood_sub", "Displayed on your Group Chat bubble (tap again to clear)") : "Displayed on your Group Chat bubble (tap again to clear)";
     bodyEl.innerHTML = `<div class="v2-editor-chips-wrap">${PROFILE_MOOD_OPTIONS.map(m =>
-      `<button type="button" class="v2-editor-chip ${prof.mood === m.key ? "active" : ""}" onclick="toggleProfileMood('${m.key}')">${escapeHtml(m.label)}</button>`
+      `<button type="button" class="v2-editor-chip ${prof.mood === m.key ? "active" : ""}" onclick="toggleProfileMood('${m.key}')">${escapeHtml(translateProfileMoodLabel(m.key))}</button>`
     ).join("")}</div>`;
   } else if (activeProfilePickerMode === "languages") {
-    if (titleEl) titleEl.textContent = "Languages Spoken";
-    if (subEl) subEl.textContent = `Select up to 5 (${prof.languages.length}/5 selected)`;
-    bodyEl.innerHTML = `<div class="v2-editor-chips-wrap">${PROFILE_LANGUAGE_OPTIONS.map(l =>
-      `<button type="button" class="v2-editor-chip ${prof.languages.includes(l) ? "active" : ""}" onclick="toggleProfileLanguage('${escapeHtml(l)}')">${escapeHtml(l)}</button>`
+    if (titleEl) titleEl.textContent = window.t ? window.t("profile.languages_spoken", "Languages Spoken") : "Languages Spoken";
+    if (subEl) subEl.textContent = window.t ? window.t("profile.select_up_to_5", "Select up to 5 ({{n}}/5 selected)", { n: prof.languages.length }) : `Select up to 5 (${prof.languages.length}/5 selected)`;
+    const searchPh = window.t ? window.t("profile.search_languages", "Search languages...") : "Search languages...";
+    bodyEl.innerHTML = `<input type="search" id="v2-lang-picker-search" class="v2-lang-search-input" placeholder="${escapeHtml(searchPh)}" oninput="filterProfileLanguageChips(this.value)" autocomplete="off" /><div class="v2-editor-chips-wrap" id="v2-lang-picker-chips">${PROFILE_LANGUAGE_OPTIONS.map(l =>
+      `<button type="button" class="v2-editor-chip ${prof.languages.includes(l) ? "active" : ""}" data-lang-label="${escapeHtml(l.toLowerCase())}" onclick="toggleProfileLanguage('${escapeHtml(l)}')">${escapeHtml(l)}</button>`
     ).join("")}</div>`;
   } else if (activeProfilePickerMode === "interests") {
-    if (titleEl) titleEl.textContent = "Interests";
-    if (subEl) subEl.textContent = `Select up to 5 (${prof.interests.length}/5 selected)`;
+    if (titleEl) titleEl.textContent = window.t ? window.t("profile.interests", "Interests") : "Interests";
+    if (subEl) subEl.textContent = window.t ? window.t("profile.select_up_to_5", "Select up to 5 ({{n}}/5 selected)", { n: prof.interests.length }) : `Select up to 5 (${prof.interests.length}/5 selected)`;
     bodyEl.innerHTML = `<div class="v2-editor-chips-wrap">${PROFILE_INTEREST_OPTIONS.map(i =>
-      `<button type="button" class="v2-editor-chip ${prof.interests.includes(i) ? "active" : ""}" onclick="toggleProfileInterest('${escapeHtml(i)}')">${escapeHtml(i)}</button>`
+      `<button type="button" class="v2-editor-chip ${prof.interests.includes(i) ? "active" : ""}" onclick="toggleProfileInterest('${escapeHtml(i)}')">${escapeHtml(translateProfileInterestLabel(i))}</button>`
     ).join("")}</div>`;
   }
 }
@@ -14739,25 +14855,26 @@ function renderProfileEditorChips() {
   }
   if (sumAvatarTxt) {
     sumAvatarTxt.textContent = effAvatar.choice === "LETTER"
-      ? `First Letter (${firstChar})`
-      : (effAvatar.choice ? `Emoji (${effAvatar.value})` : `Auto (${effAvatar.value})`);
+      ? (window.t ? window.t("profile.first_letter", "First Letter ({{ch}})", { ch: firstChar }) : `First Letter (${firstChar})`)
+      : (effAvatar.choice
+        ? (window.t ? window.t("profile.emoji_val", "Emoji ({{em}})", { em: effAvatar.value }) : `Emoji (${effAvatar.value})`)
+        : (window.t ? window.t("profile.auto_val", "Auto ({{em}})", { em: effAvatar.value }) : `Auto (${effAvatar.value})`));
   }
   if (sumMoodTxt) {
-    const moodObj = PROFILE_MOOD_OPTIONS.find(m => m.key === prof.mood);
-    sumMoodTxt.textContent = moodObj ? moodObj.label : "None";
+    sumMoodTxt.textContent = prof.mood ? translateProfileMoodLabel(prof.mood) : (window.t ? window.t("profile.none", "None") : "None");
   }
   if (sumLangsTxt) {
     if (prof.languages.length > 0) {
       sumLangsTxt.innerHTML = `<div class="v2-summary-chips-wrap">${prof.languages.map(l => `<span class="v2-summary-mini-chip lang">${escapeHtml(l)}</span>`).join("")}</div>`;
     } else {
-      sumLangsTxt.textContent = "None";
+      sumLangsTxt.textContent = window.t ? window.t("profile.none", "None") : "None";
     }
   }
   if (sumIntTxt) {
     if (prof.interests.length > 0) {
-      sumIntTxt.innerHTML = `<div class="v2-summary-chips-wrap">${prof.interests.map(i => `<span class="v2-summary-mini-chip">${escapeHtml(i)}</span>`).join("")}</div>`;
+      sumIntTxt.innerHTML = `<div class="v2-summary-chips-wrap">${prof.interests.map(i => `<span class="v2-summary-mini-chip">${escapeHtml(translateProfileInterestLabel(i))}</span>`).join("")}</div>`;
     } else {
-      sumIntTxt.textContent = "None";
+      sumIntTxt.textContent = window.t ? window.t("profile.none", "None") : "None";
     }
   }
 
@@ -14785,6 +14902,17 @@ function toggleProfileMood(moodKey) {
   renderProfileEditorChips();
 }
 
+function filterProfileLanguageChips(val) {
+  const q = (val || "").trim().toLowerCase();
+  const wrap = document.getElementById("v2-lang-picker-chips");
+  if (!wrap) return;
+  wrap.querySelectorAll(".v2-editor-chip").forEach((btn) => {
+    const lbl = (btn.getAttribute("data-lang-label") || btn.textContent || "").toLowerCase();
+    btn.style.display = !q || lbl.includes(q) ? "" : "none";
+  });
+}
+window.filterProfileLanguageChips = filterProfileLanguageChips;
+
 function toggleProfileLanguage(lang) {
   const prof = getSavedUserProfile();
   const idx = prof.languages.indexOf(lang);
@@ -14792,7 +14920,7 @@ function toggleProfileLanguage(lang) {
     prof.languages.splice(idx, 1);
   } else {
     if (prof.languages.length >= 5) {
-      v2ShowToast("You can select up to 5 languages.", 2000);
+      v2ShowToast(window.t ? window.t("profile.max_langs", "You can select up to 5 languages.") : "You can select up to 5 languages.", 2000);
       return;
     }
     prof.languages.push(lang);
@@ -14809,7 +14937,7 @@ function toggleProfileInterest(interest) {
     prof.interests.splice(idx, 1);
   } else {
     if (prof.interests.length >= 5) {
-      v2ShowToast("You can select up to 5 interests.", 2000);
+      v2ShowToast(window.t ? window.t("profile.max_interests", "You can select up to 5 interests.") : "You can select up to 5 interests.", 2000);
       return;
     }
     prof.interests.push(interest);
@@ -14900,8 +15028,11 @@ function renderUserProfileCardModal(data) {
   }
   if (crownLblEl) {
     if (tierMeta) {
-      const ptsSuffix = typeof data.crownPoints === "number" ? ` • ${data.crownPoints} pts` : "";
-      crownLblEl.innerHTML = `<i class="fa-solid fa-crown" style="color:${tierMeta.color};"></i> ${escapeHtml(tierMeta.label)}${escapeHtml(ptsSuffix)}`;
+      const tierLabel = window.t ? window.t("crown.meta_" + tier, tierMeta.label) : tierMeta.label;
+      const ptsSuffix = typeof data.crownPoints === "number"
+        ? ` • ${window.t ? window.t("crown.pts_n", "{{n}} pts", { n: data.crownPoints }) : (data.crownPoints + " pts")}`
+        : "";
+      crownLblEl.innerHTML = `<i class="fa-solid fa-crown" style="color:${tierMeta.color};"></i> ${escapeHtml(tierLabel)}${escapeHtml(ptsSuffix)}`;
       crownLblEl.classList.remove("hidden");
     } else {
       crownLblEl.classList.add("hidden");
@@ -14913,17 +15044,18 @@ function renderUserProfileCardModal(data) {
   if (sinceEl) {
     if (data.memberSince) {
       const dt = new Date(data.memberSince);
-      const formatted = dt.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-      sinceEl.innerHTML = `<i class="fa-regular fa-calendar"></i> Member since ${formatted}`;
+      const loc = typeof window.getAppLanguage === "function" ? window.getAppLanguage() : "en";
+      const formatted = dt.toLocaleDateString(loc || "en-US", { month: "short", year: "numeric" });
+      sinceEl.innerHTML = `<i class="fa-regular fa-calendar"></i> ${window.t ? window.t("profile.member_since", "Member since {{date}}", { date: formatted }) : ("Member since " + formatted)}`;
     } else {
-      sinceEl.innerHTML = `<i class="fa-regular fa-calendar"></i> New Member`;
+      sinceEl.innerHTML = `<i class="fa-regular fa-calendar"></i> ${window.t ? window.t("profile.new_member", "New Member") : "New Member"}`;
     }
   }
 
   let hasAny = false;
   if (moodSec && moodPill) {
-    if (data.moodLabel) {
-      moodPill.textContent = data.moodLabel;
+    if (data.moodLabel || data.mood) {
+      moodPill.textContent = translateProfileMoodLabel(data.mood || data.moodLabel);
       moodSec.classList.remove("hidden");
       hasAny = true;
     } else {
@@ -14945,7 +15077,7 @@ function renderUserProfileCardModal(data) {
   if (intSec && intWrap) {
     const ints = Array.isArray(data.interests) ? data.interests : [];
     if (ints.length > 0) {
-      intWrap.innerHTML = ints.map(i => `<span class="v2-profile-chip">${escapeHtml(i)}</span>`).join("");
+      intWrap.innerHTML = ints.map(i => `<span class="v2-profile-chip">${escapeHtml(translateProfileInterestLabel(i))}</span>`).join("");
       intSec.classList.remove("hidden");
       hasAny = true;
     } else {
@@ -14967,10 +15099,10 @@ function renderUserProfileCardModal(data) {
     const starCount = Number(data.starCount || 0);
     const streakDays = Number(data.streakDays || 0);
     statsRow.innerHTML = `
-      <div class="v2-profile-stat-pill">🏆 ${ludoWins} Ludo Win${ludoWins === 1 ? "" : "s"}</div>
-      <div class="v2-profile-stat-pill">🎈 Best: ${balloonBest}</div>
-      <div class="v2-profile-stat-pill">👥 ${starCount} Follower${starCount === 1 ? "" : "s"}</div>
-      <div class="v2-profile-stat-pill">🔥 ${streakDays}d Streak</div>
+      <div class="v2-profile-stat-pill">🏆 ${window.t ? window.t("profile.ludo_wins", "{{n}} Ludo Wins", { n: ludoWins }) : `${ludoWins} Ludo Win${ludoWins === 1 ? "" : "s"}`}</div>
+      <div class="v2-profile-stat-pill">🎈 ${window.t ? window.t("profile.best_score", "Best: {{n}}", { n: balloonBest }) : `Best: ${balloonBest}`}</div>
+      <div class="v2-profile-stat-pill">👥 ${window.t ? window.t("profile.followers_cnt", "{{n}} Followers", { n: starCount }) : `${starCount} Follower${starCount === 1 ? "" : "s"}`}</div>
+      <div class="v2-profile-stat-pill">🔥 ${window.t ? window.t("profile.streak_days", "{{n}}d Streak", { n: streakDays }) : `${streakDays}d Streak`}</div>
     `;
     statsRow.classList.remove("hidden");
   }
@@ -14983,23 +15115,24 @@ function renderUserProfileCardModal(data) {
     if (isSelfCard) {
       const pts = Number(data.crownPoints || 0);
       const thresholds = [
-        { name: "Bronze", min: 30 },
-        { name: "Silver", min: 200 },
-        { name: "Gold", min: 1000 },
-        { name: "Diamond", min: 2500 },
+        { key: "bronze", name: "Bronze", min: 30 },
+        { key: "silver", name: "Silver", min: 200 },
+        { key: "gold", name: "Gold", min: 1000 },
+        { key: "diamond", name: "Diamond", min: 2500 },
       ];
       const next = thresholds.find((t) => pts < t.min);
       if (next) {
         const pct = Math.min(100, Math.max(4, Math.round((pts / next.min) * 100)));
+        const nextName = window.t ? window.t("crown.tier_" + next.key, next.name) : next.name;
         crownProgEl.innerHTML = `
           <div style="display:flex; justify-content:space-between;">
-            <span><strong>${pts} pts</strong></span>
-            <span>${next.min - pts} pts to ${next.name}</span>
+            <span><strong>${window.t ? window.t("crown.pts_n", "{{n}} pts", { n: pts }) : `${pts} pts`}</strong></span>
+            <span>${window.t ? window.t("crown.pts_to_tier", "{{rem}} pts to {{tier}}", { rem: next.min - pts, tier: nextName }) : `${next.min - pts} pts to ${next.name}`}</span>
           </div>
           <div class="v2-profile-crown-bar"><div class="v2-profile-crown-bar-fill" style="width:${pct}%"></div></div>
         `;
       } else {
-        crownProgEl.innerHTML = `<div><strong>${pts} pts</strong> • 💎 Max Diamond Crown!</div>`;
+        crownProgEl.innerHTML = `<div><strong>${window.t ? window.t("crown.pts_n", "{{n}} pts", { n: pts }) : `${pts} pts`}</strong> • 💎 ${window.t ? window.t("crown.max_diamond", "Max Diamond Crown!") : "Max Diamond Crown!"}</div>`;
       }
       crownProgEl.classList.remove("hidden");
     } else {
@@ -15020,8 +15153,8 @@ function renderUserProfileCardModal(data) {
       const isFav = Boolean(data.isFavoritedByMe);
       favBtn.classList.toggle("active", isFav);
       favBtn.innerHTML = isFav
-        ? '<i class="fa-solid fa-user-minus"></i> Unfollow'
-        : '<i class="fa-solid fa-user-plus"></i> Follow';
+        ? `<i class="fa-solid fa-user-minus"></i> ${window.t ? window.t("profile.unfollow", "Unfollow") : "Unfollow"}`
+        : `<i class="fa-solid fa-user-plus"></i> ${window.t ? window.t("profile.follow", "Follow") : "Follow"}`;
     }
   }
 
@@ -15056,32 +15189,34 @@ function buildMiniPollCardHtml(p, isOwnerView) {
 
   const statusBadge = isOwnerView
     ? `<span class="v2-mini-poll-status ${escapeHtml(p.status || "pending")}">${escapeHtml(
-        p.status === "removed_by_reports" ? "Removed" : p.status || "pending"
+        p.status === "removed_by_reports"
+          ? (window.t ? window.t("poll.status_removed", "Removed") : "Removed")
+          : (window.t ? window.t("poll.status_" + (p.status || "pending"), p.status || "pending") : (p.status || "pending"))
       )}</span>`
     : "";
 
   let actionBtnHtml = "";
   if (isOwnerView) {
     if (p.status === "pending") {
-      actionBtnHtml = `<button type="button" class="v2-mini-poll-repost-btn" style="background:rgba(239,68,68,0.22); color:#fca5a5;" onclick="deletePendingPollFromSettings('${escapeHtml(p.pollId)}')">🗑️ Delete</button>`;
+      actionBtnHtml = `<button type="button" class="v2-mini-poll-repost-btn" style="background:rgba(239,68,68,0.22); color:#fca5a5;" onclick="deletePendingPollFromSettings('${escapeHtml(p.pollId)}')">🗑️ ${window.t ? window.t("common.delete", "Delete") : "Delete"}</button>`;
     } else if (p.status === "approved") {
       const maxRep = Number(p.maxReposts || 3);
       const repCnt = Number(p.repostCount || 0);
       if (p.inCurrentFeed) {
-        actionBtnHtml = `<button type="button" class="v2-mini-poll-repost-btn" disabled title="Already visible in current chat">In Feed</button>`;
+        actionBtnHtml = `<button type="button" class="v2-mini-poll-repost-btn" disabled title="${window.t ? window.t("poll.already_visible", "Already visible in current chat") : "Already visible in current chat"}">${window.t ? window.t("poll.in_feed", "In Feed") : "In Feed"}</button>`;
       } else if (repCnt >= maxRep) {
-        actionBtnHtml = `<button type="button" class="v2-mini-poll-repost-btn" disabled>Max Reposts (${repCnt}/${maxRep})</button>`;
+        actionBtnHtml = `<button type="button" class="v2-mini-poll-repost-btn" disabled>${window.t ? window.t("poll.max_reposts", "Max Reposts ({{c}}/{{m}})", { c: repCnt, m: maxRep }) : `Max Reposts (${repCnt}/${maxRep})`}</button>`;
       } else if (Number(p.cooldownLeftMs || 0) > 0) {
         const mins = Math.max(1, Math.ceil(Number(p.cooldownLeftMs) / 60000));
         actionBtnHtml = `<button type="button" class="v2-mini-poll-repost-btn" disabled>⏳ ${mins}m</button>`;
       } else {
-        actionBtnHtml = `<button type="button" class="v2-mini-poll-repost-btn" onclick="repostPollFromSettings('${escapeHtml(p.pollId)}')">🔁 Repost (${repCnt}/${maxRep})</button>`;
+        actionBtnHtml = `<button type="button" class="v2-mini-poll-repost-btn" onclick="repostPollFromSettings('${escapeHtml(p.pollId)}')">🔁 ${window.t ? window.t("poll.repost_btn", "Repost ({{c}}/{{m}})", { c: repCnt, m: maxRep }) : `Repost (${repCnt}/${maxRep})`}</button>`;
       }
     }
   }
 
   const rejectNote = isOwnerView && p.status === "rejected" && p.rejectReason
-    ? `<div style="margin-top:6px; font-size:0.7rem; color:#fca5a5;">Reason: ${escapeHtml(p.rejectReason)}</div>`
+    ? `<div style="margin-top:6px; font-size:0.7rem; color:#fca5a5;">${window.t ? window.t("poll.reason_prefix", "Reason: {{r}}", { r: escapeHtml(p.rejectReason) }) : `Reason: ${escapeHtml(p.rejectReason)}`}</div>`
     : "";
 
   return `
@@ -15094,7 +15229,7 @@ function buildMiniPollCardHtml(p, isOwnerView) {
       <div class="v2-mini-poll-opts">${optsHtml}</div>
       ${rejectNote}
       <div class="v2-mini-poll-foot">
-        <span>${total} vote${total === 1 ? "" : "s"}</span>
+        <span>${window.t ? window.t("poll.votes_count", "{{n}} votes", { n: total }) : `${total} vote${total === 1 ? "" : "s"}`}</span>
         ${actionBtnHtml}
       </div>
     </div>`;
@@ -15110,7 +15245,7 @@ function toggleProfilePollsAccordion() {
   if (chev) chev.className = opening ? "fa-solid fa-chevron-up" : "fa-solid fa-chevron-down";
   const d = window._activeProfileCardData;
   if (opening && d && d.targetUid && window._profilePollsLoadedForUid !== d.targetUid) {
-    if (list) list.innerHTML = `<div class="v2-favorites-empty-text">Loading polls...</div>`;
+    if (list) list.innerHTML = `<div class="v2-favorites-empty-text">${window.t ? window.t("poll.loading", "Loading polls...") : "Loading polls..."}</div>`;
     if (typeof socket !== "undefined" && socket && socket.connected) {
       const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
       socket.emit("get_user_public_polls", { targetUid: d.targetUid, anonUserId: myUid });
@@ -15130,14 +15265,14 @@ function renderUserPublicPollsAccordion(data) {
     if (isOwn) {
       list.innerHTML = `
         <div class="v2-favorites-empty-text" style="text-align:center; padding:10px 6px;">
-          <div style="margin-bottom:8px;">You haven't created any public polls yet. Ask the community a question &amp; earn <strong>+15 Crown pts</strong>!</div>
-          <button type="button" class="v2-mini-poll-repost-btn" onclick="openCreatePollFromProfile()">📊 Create Your First Poll</button>
+          <div style="margin-bottom:8px;">${window.t ? window.t("poll.empty_own_public", "You haven't created any public polls yet. Ask the community a question &amp; earn <strong>+15 Crown pts</strong>!") : "You haven't created any public polls yet. Ask the community a question &amp; earn <strong>+15 Crown pts</strong>!"}</div>
+          <button type="button" class="v2-mini-poll-repost-btn" onclick="openCreatePollFromProfile()">📊 ${window.t ? window.t("poll.create_first", "Create Your First Poll") : "Create Your First Poll"}</button>
         </div>`;
     } else {
       list.innerHTML = `
         <div class="v2-favorites-empty-text" style="text-align:center; padding:10px 6px;">
-          <div style="margin-bottom:8px;">No polls created yet. Want to ask the room something?</div>
-          <button type="button" class="v2-mini-poll-repost-btn" onclick="openCreatePollFromProfile()">📊 Create a Poll in Chat</button>
+          <div style="margin-bottom:8px;">${window.t ? window.t("poll.empty_other_public", "No polls created yet. Want to ask the room something?") : "No polls created yet. Want to ask the room something?"}</div>
+          <button type="button" class="v2-mini-poll-repost-btn" onclick="openCreatePollFromProfile()">📊 ${window.t ? window.t("poll.create_in_chat", "Create a Poll in Chat") : "Create a Poll in Chat"}</button>
         </div>`;
     }
     return;
@@ -15157,7 +15292,7 @@ window.openCreatePollFromProfile = openCreatePollFromProfile;
 
 function loadMyPollsInSettings() {
   const list = document.getElementById("v2-settings-my-polls-list");
-  if (list) list.innerHTML = `<div class="v2-favorites-empty-text">Loading your polls...</div>`;
+  if (list) list.innerHTML = `<div class="v2-favorites-empty-text">${window.t ? window.t("poll.loading_yours", "Loading your polls...") : "Loading your polls..."}</div>`;
   if (typeof socket !== "undefined" && socket && socket.connected) {
     const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
     socket.emit("get_my_polls", { anonUserId: myUid });
@@ -15168,7 +15303,7 @@ function renderMyPollsInSettings(polls) {
   const list = document.getElementById("v2-settings-my-polls-list");
   if (!list) return;
   if (!Array.isArray(polls) || polls.length === 0) {
-    list.innerHTML = `<div class="v2-favorites-empty-text">You haven't created any polls yet. Use Attach ➔ Poll in any chat!</div>`;
+    list.innerHTML = `<div class="v2-favorites-empty-text">${window.t ? window.t("poll.empty_settings", "You haven't created any polls yet. Use Attach ➔ Poll in any chat!") : "You haven't created any polls yet. Use Attach ➔ Poll in any chat!"}</div>`;
     return;
   }
   list.innerHTML = polls.map((p) => buildMiniPollCardHtml(p, true)).join("");
@@ -15207,7 +15342,7 @@ function getWelcomeLocalLanguageLabel() {
     const regional = langs.find((l) => l && l !== "English");
     if (regional) return regional;
   } catch (e) {}
-  return window._detectedRegionalLanguage || "Your Language";
+  return window._detectedRegionalLanguage || (window.t ? window.t("gangs.your_language", "Your Language") : "Your Language");
 }
 
 function applyAutoDetectedRegionalLanguage(lang) {

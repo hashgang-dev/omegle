@@ -1,10 +1,11 @@
-const CACHE_NAME = 'hashgang-v495';
+const CACHE_NAME = 'hashgang-v496';
 
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
   '/style.css',
   '/app.js',
+  '/i18n.js',
   '/bad_words_config.js',
   '/ludo_game.js',
   '/gangs_ui.js',
@@ -200,7 +201,23 @@ self.addEventListener('push', (event) => {
     options.image = resolveNotificationUrl(data.image);
   }
 
-  event.waitUntil(self.registration.showNotification(data.title || '#GANG', options));
+  event.waitUntil(
+    caches.match('/__hg_push_prefs.json').then((resp) => resp ? resp.json() : null).catch(() => null).then((prefs) => {
+      const pushDict = (prefs && prefs.push) ? prefs.push : {};
+      let title = data.title || '#GANG';
+      let body = data.body;
+      if (data.i18nTitleKey && pushDict[data.i18nTitleKey]) {
+        title = pushDict[data.i18nTitleKey];
+      }
+      if (data.i18nBodyKey && pushDict[data.i18nBodyKey]) {
+        body = pushDict[data.i18nBodyKey];
+      } else if (!event.data && pushDict['push.default_body']) {
+        body = pushDict['push.default_body'];
+      }
+      options.body = body;
+      return self.registration.showNotification(title, options);
+    })
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {

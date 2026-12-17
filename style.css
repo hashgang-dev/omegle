@@ -13590,5 +13590,162 @@ html, body {
   max-width: 100%;
 }
 
+/* ============================================================================
+   RTL (Arabic / Urdu) Layout Support
+   ============================================================================ */
+html[dir="rtl"] .v2-settings-scroll-body,
+html[dir="rtl"] .v2-modal-card,
+html[dir="rtl"] .v2-report-modal-body,
+html[dir="rtl"] .v2-group-msg-bubble,
+html[dir="rtl"] .v2-msg-bubble,
+html[dir="rtl"] .v2-welcome-card,
+html[dir="rtl"] .v2-group-safety-notice,
+html[dir="rtl"] .v2-safety-notice-line,
+html[dir="rtl"] .v2-safety-disclaimer {
+  text-align: right;
+}
+
+html[dir="rtl"] .v2-safety-legal-sub {
+  border-left: none;
+  border-right: 2px solid #ef4444;
+}
+
+html[dir="rtl"] #v2-settings-modal ul,
+html[dir="rtl"] .v2-crown-ladder-box ul {
+  text-align: right;
+  padding-left: 0;
+  padding-right: 18px;
+}
+
+html[dir="rtl"] .v2-brand-meta-col {
+  align-items: flex-start;
+}
+
+html[dir="rtl"] .v2-brand-title-row {
+  justify-content: flex-start;
+}
+
+html[dir="rtl"] .v2-settings-back-btn .fa-arrow-left,
+html[dir="rtl"] .v2-gang-mini-btn .fa-arrow-left,
+html[dir="rtl"] .v2-btn-confirm-age .fa-arrow-right,
+html[dir="rtl"] #v2-gangs-pane-discover .fa-arrow-right,
+html[dir="rtl"] #v2-gang-visual-preview .fa-arrow-right,
+html[dir="rtl"] .v2-group-send-btn svg,
+html[dir="rtl"] .v2-send-btn svg,
+html[dir="rtl"] .v2-group-send-btn .fa-paper-plane,
+html[dir="rtl"] .v2-send-btn .fa-paper-plane {
+  transform: scaleX(-1);
+}
+
+html[dir="rtl"] .v2-group-msg-row.other .v2-msg-bubble {
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  border-right: 3.5px solid var(--msg-sender-color, #c084fc);
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 4px;
+}
+
+html[dir="rtl"] .v2-group-msg-row.self .v2-msg-bubble {
+  border-bottom-right-radius: 14px;
+  border-bottom-left-radius: 4px;
+}
+
+html[dir="rtl"] .v2-group-msg-row.is-consecutive.other .v2-msg-bubble {
+  border-top-left-radius: 14px;
+  border-top-right-radius: 4px;
+}
+
+html[dir="rtl"] .v2-group-msg-row.is-consecutive.self .v2-msg-bubble {
+  border-top-right-radius: 14px;
+  border-top-left-radius: 4px;
+}
+
+html[dir="rtl"] .v2-group-msg-row.other .v2-msg-external-actions {
+  left: -8px;
+  right: auto;
+}
+
+html[dir="rtl"] .v2-group-msg-row.self .v2-msg-external-actions {
+  right: -8px;
+  left: auto;
+}
+
+html[dir="rtl"] .v2-msg-sender-name {
+  padding-left: 0;
+  padding-right: 6px;
+}
+
+html[dir="rtl"] .v2-group-msg-row.self .v2-msg-sender-name {
+  text-align: left;
+  padding-right: 0;
+  padding-left: 6px;
+}
+
+html[dir="rtl"] .v2-you-pill {
+  margin-right: 0;
+  margin-left: 3px;
+}
+
+html[dir="rtl"] .v2-msg-meta-row {
+  left: auto;
+  right: 10px;
+}
+
+html[dir="rtl"] .v2-msg-bubble.has-avatar-badge .v2-msg-meta-row {
+  left: auto;
+  right: 36px;
+}
+
+html[dir="rtl"] .v2-group-msg-row.self .v2-msg-meta-row {
+  right: auto;
+  left: 10px;
+}
+
+html[dir="rtl"] .v2-group-msg-row.self .v2-msg-bubble.has-avatar-badge .v2-msg-meta-row {
+  right: auto;
+  left: 36px;
+}
+
+html[dir="rtl"] .v2-stage-watermark,
+html[dir="rtl"] #v2-settings-version-num {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.v2-lang-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.75);
+  color: #f8fafc;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.v2-lang-search-input:focus {
+  border-color: #a855f7;
+}
+
+.v2-gang-lang-chips-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.v2-nudge-switch-btn {
+  margin-inline-start: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(167, 139, 250, 0.55);
+  background: rgba(139, 92, 246, 0.22);
+  color: #e9d5ff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+
 
 
