@@ -854,6 +854,8 @@
   "profile.search_languages": "భాషలను వెతకండి...",
   "gangs.auto_joined_pill": "📍 {{name}} లో చేరారు",
   "gangs.switch_global_btn": "గ్లోబల్‌కి మారండి",
+  "push.poll_live_title": "📊 మీ పోల్ ఇప్పుడు లైవ్‌లో ఉంది!",
+  "push.poll_live_body": "\"{{question}}\" ఆమోదించబడింది! +15 క్రౌన్ పాయింట్లు వచ్చాయి.",
   "__exact": {
     "Link copied to clipboard!": "లింక్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 బ్రౌజర్ మెనూ (⋮) > 'Install' లేదా 'Add to Home screen' నొక్కండి",

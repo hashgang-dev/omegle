@@ -854,6 +854,8 @@
   "profile.search_languages": "Pesquisar idiomas...",
   "gangs.auto_joined_pill": "📍 Entrou em {{name}}",
   "gangs.switch_global_btn": "Mudar para Global",
+  "push.poll_live_title": "📊 Sua enquete está no ar!",
+  "push.poll_live_body": "\"{{question}}\" foi aprovada! +15 pts Coroa ganhos.",
   "__exact": {
     "Link copied to clipboard!": "Link copiado para a área de transferência!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 Toque no menu do navegador (⋮) > 'Instalar' ou 'Adicionar à tela inicial'",

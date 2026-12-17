@@ -854,6 +854,8 @@
   "profile.search_languages": "Szukaj języków...",
   "gangs.auto_joined_pill": "📍 Dołączono do {{name}}",
   "gangs.switch_global_btn": "Przełącz na globalny",
+  "push.poll_live_title": "📊 Twoja ankieta jest już aktywna!",
+  "push.poll_live_body": "\"{{question}}\" zatwierdzone! +15 pkt Korony zdobyte.",
   "__exact": {
     "Link copied to clipboard!": "Link skopiowany do schowka!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 Dotknij menu przeglądarki (⋮) > „Zainstaluj” lub „Dodaj do ekranu głównego”",

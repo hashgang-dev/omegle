@@ -854,6 +854,8 @@
   "profile.search_languages": "言語を検索...",
   "gangs.auto_joined_pill": "📍 {{name}} に参加しました",
   "gangs.switch_global_btn": "グローバルに切替",
+  "push.poll_live_title": "📊 投票が公開されました！",
+  "push.poll_live_body": "「{{question}}」が承認されました！+15 クラウンpt獲得。",
   "__exact": {
     "Link copied to clipboard!": "リンクをクリップボードにコピーしました！",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 ブラウザメニュー (⋮) >「インストール」または「ホーム画面に追加」をタップ",

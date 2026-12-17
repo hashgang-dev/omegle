@@ -202,15 +202,29 @@ self.addEventListener('push', (event) => {
   }
 
   event.waitUntil(
-    caches.match('/__hg_push_prefs.json').then((resp) => resp ? resp.json() : null).catch(() => null).then((prefs) => {
-      const pushDict = (prefs && prefs.push) ? prefs.push : {};
+    caches.match('/__hg_push_prefs.json').then((resp) => resp ? resp.json() : null).catch(() => null).then(async (prefs) => {
+      let pushDict = (prefs && prefs.push) ? prefs.push : {};
+      const targetLang = data.appLang || (prefs && prefs.lang) || 'en';
+      if (targetLang && targetLang !== 'en' && ((data.i18nTitleKey && !pushDict[data.i18nTitleKey]) || (data.i18nBodyKey && !pushDict[data.i18nBodyKey]))) {
+        try {
+          const lRes = await fetch(`/locales/${encodeURIComponent(targetLang)}.json`);
+          if (lRes && lRes.ok) {
+            const lJson = await lRes.json();
+            pushDict = Object.assign({}, lJson, pushDict);
+          }
+        } catch (_) {}
+      }
+      const interp = (str, params) => {
+        if (!str || !params) return str;
+        return String(str).replace(/\{\{(\w+)\}\}/g, (_, k) => (params[k] !== undefined && params[k] !== null) ? String(params[k]) : `{{${k}}}`);
+      };
       let title = data.title || '#GANG';
       let body = data.body;
       if (data.i18nTitleKey && pushDict[data.i18nTitleKey]) {
-        title = pushDict[data.i18nTitleKey];
+        title = interp(pushDict[data.i18nTitleKey], data.i18nParams);
       }
       if (data.i18nBodyKey && pushDict[data.i18nBodyKey]) {
-        body = pushDict[data.i18nBodyKey];
+        body = interp(pushDict[data.i18nBodyKey], data.i18nParams);
       } else if (!event.data && pushDict['push.default_body']) {
         body = pushDict['push.default_body'];
       }

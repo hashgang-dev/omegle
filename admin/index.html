@@ -1523,7 +1523,50 @@
                 </div>
               </div>
 
-              <!-- Field 4: Target URL -->
+              <!-- Field 4: Target App Languages -->
+              <div class="form-group">
+                <div class="label-row">
+                  <label class="form-label" for="pushTargetLangSelect">Target App Languages</label>
+                  <span class="char-count">Hold Ctrl/Cmd to multi-select</span>
+                </div>
+                <select id="pushTargetLangSelect" multiple size="4" style="width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-glass); background: rgba(15,23,42,0.85); color: #f8fafc; font-size: 0.84rem;">
+                  <option value="all" selected>🌐 All App Languages (Default)</option>
+                  <option value="en">English (en)</option>
+                  <option value="zh">中文 (zh)</option>
+                  <option value="ar">العربية (ar)</option>
+                  <option value="es">Español (es)</option>
+                  <option value="pt">Português (pt)</option>
+                  <option value="ja">日本語 (ja)</option>
+                  <option value="ko">한국어 (ko)</option>
+                  <option value="id">Bahasa Indonesia (id)</option>
+                  <option value="ru">Русский (ru)</option>
+                  <option value="fr">Français (fr)</option>
+                  <option value="de">Deutsch (de)</option>
+                  <option value="tr">Türkçe (tr)</option>
+                  <option value="it">Italiano (it)</option>
+                  <option value="vi">Tiếng Việt (vi)</option>
+                  <option value="th">ไทย (th)</option>
+                  <option value="tl">Filipino (tl)</option>
+                  <option value="ms">Bahasa Melayu (ms)</option>
+                  <option value="fa">فارسی (fa)</option>
+                  <option value="pl">Polski (pl)</option>
+                  <option value="uk">Українська (uk)</option>
+                  <option value="nl">Nederlands (nl)</option>
+                  <option value="el">Ελληνικά (el)</option>
+                  <option value="sw">Kiswahili (sw)</option>
+                  <option value="ur">اردو (ur)</option>
+                  <option value="hi">हिन्दी (hi)</option>
+                  <option value="te">తెలుగు (te)</option>
+                  <option value="ta">தமிழ் (ta)</option>
+                  <option value="kn">ಕನ್ನಡ (kn)</option>
+                  <option value="ml">മലയാളം (ml)</option>
+                  <option value="bn">বাংলা (bn)</option>
+                  <option value="mr">मराठी (mr)</option>
+                </select>
+                <span class="input-helper">Send to all subscribers or target only users who installed the app in specific languages.</span>
+              </div>
+
+              <!-- Field 5: Target URL -->
               <div class="form-group">
                 <div class="label-row">
                   <label class="form-label" for="pushUrlInput">Target URL (On Click) <span style="color: var(--accent);">*</span></label>
@@ -2047,7 +2090,12 @@
               <button class="btn btn-primary" style="flex:1; padding:7px;" onclick="reviewAdminPoll('${escapeHtml(p.pollId)}', 'approved')">✅ Approve</button>
               <button class="btn" style="flex:1; padding:7px; background:rgba(239,68,68,0.2); border:1px solid rgba(248,113,113,0.4); color:#fca5a5;" onclick="reviewAdminPoll('${escapeHtml(p.pollId)}', 'rejected')">❌ Reject</button>
             </div>
-          ` : `<div style="margin-top:8px; font-size:0.76rem; color:#94a3b8;">Status: <strong>${escapeHtml(p.status)}</strong></div>`;
+          ` : (p.status === "approved" ? `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px;">
+              <span style="font-size:0.76rem; color:#34d399;">Status: <strong>approved</strong></span>
+              <button class="btn btn-primary" style="padding:6px 12px; font-size:0.78rem;" onclick="repostAdminPoll('${escapeHtml(p.pollId)}')">🔁 Repost to Room</button>
+            </div>
+          ` : `<div style="margin-top:8px; font-size:0.76rem; color:#94a3b8;">Status: <strong>${escapeHtml(p.status)}</strong></div>`);
           return `
             <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:14px;">
               <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:#7dd3fc; margin-bottom:6px;">
@@ -2085,6 +2133,22 @@
         loadAdminPollsQueue();
       } catch (e) {
         alert("Failed to review poll: " + e.message);
+      }
+    }
+
+    async function repostAdminPoll(pollId) {
+      try {
+        const res = await fetch(`${API_BASE}/admin/poll-repost`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-admin-secret": getAdminSecret() },
+          body: JSON.stringify({ pollId }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || `HTTP ${res.status}`);
+        alert("🔁 Poll reposted to room using original creator's details!");
+        loadAdminPollsQueue();
+      } catch (e) {
+        alert("Failed to repost poll: " + e.message);
       }
     }
 
@@ -3269,6 +3333,10 @@ Issuing Authority: Grievance Officer, HASHGANG SOLUTIONS PRIVATE LIMITED`;
       const media = document.getElementById("pushMediaInput").value.trim();
       const actionUrl = document.getElementById("pushUrlInput").value.trim() || "/";
       const tag = document.getElementById("pushTagInput").value;
+      const langSelect = document.getElementById("pushTargetLangSelect");
+      const targetLangs = langSelect
+        ? Array.from(langSelect.selectedOptions).map((o) => o.value).filter(Boolean)
+        : ["all"];
       const submitBtn = document.getElementById("btnPushSubmit");
 
       submitBtn.disabled = true;
@@ -3286,7 +3354,8 @@ Issuing Authority: Grievance Officer, HASHGANG SOLUTIONS PRIVATE LIMITED`;
             body,
             url: actionUrl,
             image: media || undefined,
-            tag: tag
+            tag: tag,
+            targetLangs: targetLangs.length ? targetLangs : ["all"]
           })
         });
 
@@ -3328,37 +3397,59 @@ Issuing Authority: Grievance Officer, HASHGANG SOLUTIONS PRIVATE LIMITED`;
             return;
           }
           container.innerHTML = rooms.map(r => `
-            <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border-glass); border-radius: 12px; padding: 18px; margin-bottom: 16px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-                <h4 style="color: var(--accent);"><i class="fa-solid fa-door-open"></i> ${escapeHtml(r.roomName || (r.roomId && r.roomId.startsWith("gang_") ? "Custom GANG" : "Public Lounge"))} <span style="font-size:0.78rem; color:#94a3b8; font-weight:600;">(${escapeHtml(r.gangCode ? "#" + r.gangCode : r.roomId)})</span></h4>
+            <details class="lounge-room-accordion" style="background: rgba(0,0,0,0.35); border: 1px solid var(--border-glass); border-radius: 12px; padding: 14px 18px; margin-bottom: 12px;" ontoggle="if(this.open) loadLoungeRoomMessages(this, '${escapeHtml(r.roomId)}')">
+              <summary style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; flex-wrap: wrap; gap: 8px;">
+                <h4 style="color: var(--accent); margin: 0;"><i class="fa-solid fa-chevron-right" style="font-size:0.75rem; margin-right:6px;"></i> <i class="fa-solid fa-door-open"></i> ${escapeHtml(r.roomName || (r.roomId && r.roomId.startsWith("gang_") ? "Custom GANG" : "Public Lounge"))} <span style="font-size:0.78rem; color:#94a3b8; font-weight:600;">(${escapeHtml(r.gangCode ? "#" + r.gangCode : r.roomId)})</span></h4>
                 <span class="badge ${r.activeMembersCount > 0 ? 'badge-success' : 'badge-medium'}">
                   <i class="fa-solid fa-users" style="margin-right: 4px;"></i> Active: ${r.activeMembersCount}/25 | Buffer: ${r.messagesCount} msgs
                 </span>
-              </div>
-              ${(r.activeMembers && r.activeMembers.length > 0) ? `
-                <div style="margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: rgba(16, 185, 129, 0.08); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.2);">
-                  <span style="font-size: 0.76rem; font-weight: 700; color: #10b981; margin-right: 4px;">Live Online (${r.activeMembers.length}):</span>
-                  ${r.activeMembers.map(m => `
-                    <span class="code-pill" style="font-size: 0.72rem; color: #38bdf8; display: inline-flex; align-items: center; gap: 4px;">
-                      <i class="fa-solid fa-circle" style="color: #10b981; font-size: 0.45rem;"></i>
-                      ${escapeHtml(m.nickname || 'Member')}
-                      ${m.uid ? `<span style="opacity: 0.55; font-size: 0.65rem;">(${m.uid.slice(0, 10)}...)</span>` : ''}
-                    </span>
-                  `).join("")}
-                </div>
-              ` : ''}
-              <div style="max-height: 240px; overflow-y: auto; background: rgba(0,0,0,0.5); border-radius: 8px; padding: 12px; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace;">
-                ${(r.messages || []).map(m => `
-                  <div style="padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); word-break: break-word;">
-                    <span style="color: #38bdf8; font-weight: 600;">[${escapeHtml(m.nickname || 'Anon')}]</span>: ${escapeHtml(m.text || '')}
+              </summary>
+              <div class="lounge-room-body" style="margin-top: 12px;">
+                ${(r.activeMembers && r.activeMembers.length > 0) ? `
+                  <div style="margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: rgba(16, 185, 129, 0.08); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.2);">
+                    <span style="font-size: 0.76rem; font-weight: 700; color: #10b981; margin-right: 4px;">Live Online (${r.activeMembers.length}):</span>
+                    ${r.activeMembers.map(m => `
+                      <span class="code-pill" style="font-size: 0.72rem; color: #38bdf8; display: inline-flex; align-items: center; gap: 4px;">
+                        <i class="fa-solid fa-circle" style="color: #10b981; font-size: 0.45rem;"></i>
+                        ${escapeHtml(m.nickname || 'Member')}
+                        ${m.uid ? `<span style="opacity: 0.55; font-size: 0.65rem;">(${m.uid.slice(0, 10)}...)</span>` : ''}
+                      </span>
+                    `).join("")}
                   </div>
-                `).join("") || '<p style="color: var(--text-dim);">No recent messages in buffer.</p>'}
+                ` : ''}
+                <div class="lounge-room-msgs-box" style="max-height: 260px; overflow-y: auto; background: rgba(0,0,0,0.5); border-radius: 8px; padding: 12px; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace;">
+                  <p style="color: var(--text-dim); margin: 0;">Expanding room to load latest messages...</p>
+                </div>
               </div>
-            </div>
+            </details>
           `).join("");
         }
       } catch (err) {
         container.innerHTML = `<p style="color: var(--danger);">Failed to load lounge rooms.</p>`;
+      }
+    }
+
+    async function loadLoungeRoomMessages(detailsEl, roomId) {
+      const box = detailsEl ? detailsEl.querySelector(".lounge-room-msgs-box") : null;
+      if (!box || detailsEl.dataset.loaded === "1") return;
+      const secret = getAdminSecret();
+      if (!secret) return;
+      box.innerHTML = `<p style="color: var(--info); margin: 0;"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading latest messages...</p>`;
+      try {
+        const res = await fetch(`${API_BASE}/admin/group-rooms?roomId=${encodeURIComponent(roomId)}`, {
+          headers: { "x-admin-secret": secret },
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || `HTTP ${res.status}`);
+        detailsEl.dataset.loaded = "1";
+        const msgs = Array.isArray(data.messages) ? data.messages : [];
+        box.innerHTML = msgs.map(m => `
+          <div style="padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); word-break: break-word;">
+            <span style="color: #38bdf8; font-weight: 600;">[${escapeHtml(m.nickname || 'Anon')}]</span>: ${escapeHtml(m.text || m.question || m.type || '')}
+          </div>
+        `).join("") || '<p style="color: var(--text-dim); margin: 0;">No recent messages in buffer.</p>';
+      } catch (e) {
+        box.innerHTML = `<p style="color: var(--danger); margin: 0;">Failed to load messages: ${escapeHtml(e.message)}</p>`;
       }
     }
 

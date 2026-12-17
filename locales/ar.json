@@ -854,6 +854,8 @@
   "profile.search_languages": "ابحث عن اللغات...",
   "gangs.auto_joined_pill": "📍 تم الانضمام إلى {{name}}",
   "gangs.switch_global_btn": "التبديل إلى العالمية",
+  "push.poll_live_title": "📊 استطلاعك الآن مباشر!",
+  "push.poll_live_body": "تمت الموافقة على \"{{question}}\"! حصلت على +15 نقطة تاج.",
   "__exact": {
     "Link copied to clipboard!": "تم نسخ الرابط إلى الحافظة!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 اضغط قائمة المتصفح (⋮) > 'تثبيت' أو 'إضافة إلى الشاشة الرئيسية'",

@@ -3840,6 +3840,7 @@ async function runMasterE2ESuite() {
       };
       p14Peer.on("new_group_msg", h);
     });
+    await p14Wait(2600);
     p14Peer.emit("send_group_msg", { text: uniqueMsg });
     const sentP14Msg = await p14MsgP;
     await p14Wait(3500); // Allow 3s batch flush

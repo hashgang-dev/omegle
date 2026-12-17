@@ -854,6 +854,8 @@
   "profile.search_languages": "Cari bahasa...",
   "gangs.auto_joined_pill": "📍 Menyertai {{name}}",
   "gangs.switch_global_btn": "Tukar ke Global",
+  "push.poll_live_title": "📊 Undian anda kini disiarkan!",
+  "push.poll_live_body": "\"{{question}}\" diluluskan! +15 mata Mahkota diperoleh.",
   "__exact": {
     "Link copied to clipboard!": "Pautan disalin ke papan keratan!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 Ketik menu pelayar (⋮) > 'Pasang' atau 'Tambah ke skrin Utama'",

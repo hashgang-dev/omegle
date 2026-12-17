@@ -854,6 +854,8 @@
   "profile.search_languages": "Maghanap ng mga wika...",
   "gangs.auto_joined_pill": "📍 Sumali sa {{name}}",
   "gangs.switch_global_btn": "Lumipat sa Global",
+  "push.poll_live_title": "📊 Live na ang iyong Poll!",
+  "push.poll_live_body": "Naaprubahan ang \"{{question}}\"! +15 Crown pts.",
   "__exact": {
     "Link copied to clipboard!": "Nakopya ang link sa clipboard!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 I-tap ang menu ng browser (⋮) > 'I-install' o 'Idagdag sa Home screen'",

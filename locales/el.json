@@ -854,6 +854,8 @@
   "profile.search_languages": "Αναζήτηση γλωσσών...",
   "gangs.auto_joined_pill": "📍 Συνδεθήκατε στο {{name}}",
   "gangs.switch_global_btn": "Αλλαγή σε Παγκόσμιο",
+  "push.poll_live_title": "📊 Η δημοσκόπησή σου είναι live!",
+  "push.poll_live_body": "Η δημοσκόπηση \"{{question}}\" εγκρίθηκε! +15 πόντοι στέμματος.",
   "__exact": {
     "Link copied to clipboard!": "Ο σύνδεσμος αντιγράφηκε!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 Πατήστε το μενού περιήγησης (⋮) > 'Εγκατάσταση' ή 'Προσθήκη στην αρχική οθόνη'",

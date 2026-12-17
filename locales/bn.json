@@ -854,6 +854,8 @@
   "profile.search_languages": "ভাষা খুঁজুন...",
   "gangs.auto_joined_pill": "📍 {{name}}-এ যোগ দিয়েছেন",
   "gangs.switch_global_btn": "গ্লোবালে যান",
+  "push.poll_live_title": "📊 আপনার পোল এখন লাইভ!",
+  "push.poll_live_body": "\"{{question}}\" অনুমোদিত হয়েছে! +15 ক্রাউন পয়েন্ট অর্জিত হয়েছে।",
   "__exact": {
     "Link copied to clipboard!": "লিঙ্ক ক্লিপবোর্ডে কপি হয়েছে!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 ব্রাউজার মেনু (⋮) > 'ইনস্টল' বা 'হোম স্ক্রিনে যোগ করুন' ট্যাপ করুন",

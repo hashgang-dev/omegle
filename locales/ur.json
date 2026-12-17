@@ -854,6 +854,8 @@
   "profile.search_languages": "زبانیں تلاش کریں...",
   "gangs.auto_joined_pill": "📍 {{name}} میں شامل ہو گئے",
   "gangs.switch_global_btn": "گلوبل پر جائیں",
+  "push.poll_live_title": "📊 آپ کا پول اب لائیو ہے!",
+  "push.poll_live_body": "\"{{question}}\" منظور ہو گیا! +15 کراؤن پوائنٹس ملے۔",
   "__exact": {
     "Link copied to clipboard!": "لنک کلپ بورڈ پر کاپی ہو گیا!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 براؤزر مینو (⋮) > 'انسٹال کریں' یا 'ہوم اسکرین پر شامل کریں' پر ٹیپ کریں",
