@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "Перейти в Глобальный",
   "push.poll_live_title": "📊 Ваш опрос опубликован!",
   "push.poll_live_body": "Опрос \"{{question}}\" одобрен! +15 очков Короны.",
+  "age.room_label": "Предпочитаемый #GANG:",
+  "age.room_global": "Глобальный (English)",
   "__exact": {
     "Link copied to clipboard!": "Ссылка скопирована в буфер обмена!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 Нажмите меню браузера (⋮) > «Установить» или «На главный экран»",

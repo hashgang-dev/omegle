@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "สลับไปห้องทั่วโลก",
   "push.poll_live_title": "📊 โพลของคุณออนไลน์แล้ว!",
   "push.poll_live_body": "\"{{question}}\" ได้รับการอนุมัติแล้ว! รับ +15 คะแนนมงกุฎ",
+  "age.room_label": "#GANG ที่ต้องการ:",
+  "age.room_global": "โกลบอล (English)",
   "__exact": {
     "Link copied to clipboard!": "คัดลอกลิงก์ไปยังคลิปบอร์ดแล้ว!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 แตะเมนูเบราว์เซอร์ (⋮) > 'ติดตั้ง' หรือ 'เพิ่มลงในหน้าจอหลัก'",

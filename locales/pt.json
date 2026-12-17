@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "Mudar para Global",
   "push.poll_live_title": "📊 Sua enquete está no ar!",
   "push.poll_live_body": "\"{{question}}\" foi aprovada! +15 pts Coroa ganhos.",
+  "age.room_label": "#GANG preferido:",
+  "age.room_global": "Global (English)",
   "__exact": {
     "Link copied to clipboard!": "Link copiado para a área de transferência!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 Toque no menu do navegador (⋮) > 'Instalar' ou 'Adicionar à tela inicial'",

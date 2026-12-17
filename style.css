@@ -13746,6 +13746,49 @@ html[dir="rtl"] #v2-settings-version-num {
   cursor: pointer;
 }
 
+.v2-age-room-picker {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  text-align: center;
+}
+
+.v2-age-room-lbl {
+  display: block;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.v2-age-room-pills {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.v2-age-room-pill {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.75);
+  color: #cbd5e1;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.v2-age-room-pill.active {
+  border-color: #a855f7;
+  background: rgba(168, 85, 247, 0.22);
+  color: #f8fafc;
+}
+
 
 
 

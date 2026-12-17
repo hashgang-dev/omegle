@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "Pindah ke Global",
   "push.poll_live_title": "📊 Polling Anda sudah tayang!",
   "push.poll_live_body": "\"{{question}}\" disetujui! +15 poin Mahkota diperoleh.",
+  "age.room_label": "#GANG Pilihan:",
+  "age.room_global": "Global (English)",
   "__exact": {
     "Link copied to clipboard!": "Tautan disalin ke papan klip!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 Ketuk menu browser (⋮) > 'Instal' atau 'Tambahkan ke Layar utama'",

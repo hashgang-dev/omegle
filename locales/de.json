@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "Zu Global wechseln",
   "push.poll_live_title": "📊 Deine Umfrage ist live!",
   "push.poll_live_body": "\"{{question}}\" wurde genehmigt! +15 Kronen-Pkt. erhalten.",
+  "age.room_label": "Bevorzugter #GANG:",
+  "age.room_global": "Global (English)",
   "__exact": {
     "Link copied to clipboard!": "Link in die Zwischenablage kopiert!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 Tippe auf das Browser-Menü (⋮) > 'Installieren' oder 'Zum Startbildschirm'",

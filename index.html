@@ -74,7 +74,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- v2 Modern Glassmorphic Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=497" />
+  <link rel="stylesheet" href="style.css?v=498" />
 
   <!-- Google AdSense Library (Ready for approval) -->
   <meta name="google-adsense-account" content="ca-pub-6927010746708408" />
@@ -1331,6 +1331,17 @@
           <span data-i18n="age.rule2">🎭 100% Free & Anonymous</span>
           <span data-i18n="age.rule3">🛡️ Safe Community (No Bots)</span>
         </div>
+        <div class="v2-age-room-picker hidden" id="v2-age-room-picker">
+          <span class="v2-age-room-lbl" data-i18n="age.room_label">Preferred #GANG:</span>
+          <div class="v2-age-room-pills">
+            <button type="button" class="v2-age-room-pill" id="v2-age-room-global-btn" onclick="selectAgeGateRoom('global')">
+              🌍 <span data-i18n="age.room_global">Global (English)</span>
+            </button>
+            <button type="button" class="v2-age-room-pill active" id="v2-age-room-regional-btn" onclick="selectAgeGateRoom('regional')">
+              🌐 <span id="v2-age-room-regional-name">Regional</span>
+            </button>
+          </div>
+        </div>
         <button class="v2-btn-confirm-age" id="v2-btn-age-confirm" onclick="confirmAgeAndEnter()">
           <i class="fa-solid fa-check" style="font-size: 0.95rem; color: #4ade80;"></i>
           <span data-i18n="age.confirm">I am 18+ • Start Chat</span>
@@ -2151,10 +2162,10 @@
     <script src="ad_mediation_config.js?v=351" defer></script>
     <script src="socket.io.min.js?v=301"></script>
     <script src="bad_words_config.js?v=386" defer></script>
-    <script src="i18n.js?v=497" defer></script>
-    <script src="ludo_game.js?v=497" defer></script>
-    <script src="app.js?v=497" defer></script>
-    <script src="gangs_ui.js?v=497" defer></script>
+    <script src="i18n.js?v=498" defer></script>
+    <script src="ludo_game.js?v=498" defer></script>
+    <script src="app.js?v=498" defer></script>
+    <script src="gangs_ui.js?v=498" defer></script>
 </body>
 
 </html>

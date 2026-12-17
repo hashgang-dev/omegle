@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "글로벌로 전환",
   "push.poll_live_title": "📊 내 투표가 게시되었습니다!",
   "push.poll_live_body": "\"{{question}}\" 승인됨! +15 크라운 포인트 획득.",
+  "age.room_label": "선호 #GANG:",
+  "age.room_global": "글로벌 (English)",
   "__exact": {
     "Link copied to clipboard!": "링크가 클립보드에 복사되었습니다!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 브라우저 메뉴(⋮) > '설치' 또는 '홈 화면에 추가'를 탭하세요",

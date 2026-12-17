@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "Overschakelen naar Globaal",
   "push.poll_live_title": "📊 Je poll staat nu live!",
   "push.poll_live_body": "\"{{question}}\" goedgekeurd! +15 Kroonpunten verdiend.",
+  "age.room_label": "Voorkeurs-#GANG:",
+  "age.room_global": "Globaal (English)",
   "__exact": {
     "Link copied to clipboard!": "Link gekopieerd naar klembord!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 Tik op browsermenu (⋮) > 'Installeren' of 'Toevoegen aan startscherm'",

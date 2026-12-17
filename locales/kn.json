@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "ಗ್ಲೋಬಲ್‌ಗೆ ಬದಲಾಯಿಸಿ",
   "push.poll_live_title": "📊 ನಿಮ್ಮ ಪೋಲ್ ಈಗ ಲೈವ್ ಆಗಿದೆ!",
   "push.poll_live_body": "\"{{question}}\" ಅನುಮೋದಿಸಲಾಗಿದೆ! +15 ಕ್ರೌನ್ ಅಂಕಗಳು ಗಳಿಸಿದ್ದೀರಿ.",
+  "age.room_label": "ಆದ್ಯತೆಯ #GANG:",
+  "age.room_global": "ಗ್ಲೋಬಲ್ (English)",
   "__exact": {
     "Link copied to clipboard!": "ಲಿಂಕ್ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ಕಾಪಿ ಮಾಡಲಾಗಿದೆ!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 ಬ್ರೌಸರ್ ಮೆನು (⋮) > 'ಇನ್‌ಸ್ಟಾಲ್' ಅಥವಾ 'ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ' ಟ್ಯಾಪ್ ಮಾಡಿ",

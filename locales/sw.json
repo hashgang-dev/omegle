@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "Badilisha hadi Kimataifa",
   "push.poll_live_title": "📊 Kura yako sasa iko hewani!",
   "push.poll_live_body": "\"{{question}}\" imeidhinishwa! +15 alama za Taji.",
+  "age.room_label": "#GANG unayopendelea:",
+  "age.room_global": "Kimataifa (English)",
   "__exact": {
     "Link copied to clipboard!": "Kiungo kimenakiliwa kwenye ubao wa kunakili!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 Gusa menyu ya kivinjari (⋮) > 'Sakinisha' au 'Ongeza kwenye skrini ya Nyumbani'",

@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "Global'e Geç",
   "push.poll_live_title": "📊 Anketin Yayında!",
   "push.poll_live_body": "\"{{question}}\" onaylandı! +15 Taç puanı kazandın.",
+  "age.room_label": "Tercih Edilen #GANG:",
+  "age.room_global": "Global (English)",
   "__exact": {
     "Link copied to clipboard!": "Bağlantı panoya kopyalandı!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 Tarayıcı menüsüne (⋮) > 'Yükle' veya 'Ana ekrana ekle' dokun",

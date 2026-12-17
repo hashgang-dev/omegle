@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "切换到全球群",
   "push.poll_live_title": "📊 你的投票已上线！",
   "push.poll_live_body": "「{{question}}」已通过审核！获得 +15 皇冠积分。",
+  "age.room_label": "首选 #GANG：",
+  "age.room_global": "全球群 (English)",
   "__exact": {
     "Link copied to clipboard!": "链接已复制到剪贴板！",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 点击浏览器菜单 (⋮) > “安装”或“添加到主屏幕”",

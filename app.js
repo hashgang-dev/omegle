@@ -534,7 +534,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v497";
+const APP_CLIENT_VERSION = "v498";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -1708,6 +1708,12 @@ function initSocketConnection() {
         if (peerStatus) peerStatus.textContent = window.t ? window.t("call.private_chat", "Private Chat") : "Private Chat";
         return;
       }
+
+      socket.on("geo_room_suggestion", (sug) => {
+        if (!sug || !sug.gangCode) return;
+        window._ageGateSuggestedGang = sug;
+        if (typeof initAgeGateRoomSuggestion === "function") initAgeGateRoomSuggestion(sug);
+      });
 
       if (is18Confirmed) {
         let codeToJoin = window.pendingV2InviteCode;
@@ -7194,9 +7200,38 @@ function checkAgeConfirmationOnLoad() {
   }
 }
 
+window._ageGateRoomChoice = "regional";
+function initAgeGateRoomSuggestion(sug) {
+  if (window.currentGangCode) return;
+  const picker = document.getElementById("v2-age-room-picker");
+  const regNameEl = document.getElementById("v2-age-room-regional-name");
+  if (!picker || !regNameEl || !sug || !sug.gangCode) return;
+  window._ageGateSuggestedGang = sug;
+  regNameEl.textContent = sug.gangName || sug.language || sug.gangCode;
+  picker.classList.remove("hidden");
+  selectAgeGateRoom(window._ageGateRoomChoice || "regional");
+}
+function selectAgeGateRoom(mode) {
+  window._ageGateRoomChoice = mode === "global" ? "global" : "regional";
+  const gBtn = document.getElementById("v2-age-room-global-btn");
+  const rBtn = document.getElementById("v2-age-room-regional-btn");
+  if (gBtn) gBtn.classList.toggle("active", window._ageGateRoomChoice === "global");
+  if (rBtn) rBtn.classList.toggle("active", window._ageGateRoomChoice === "regional");
+}
+window.initAgeGateRoomSuggestion = initAgeGateRoomSuggestion;
+window.selectAgeGateRoom = selectAgeGateRoom;
+
 function confirmAgeAndEnter() {
   is18Confirmed = true;
   localStorage.setItem("hg_18_confirmed", "true");
+  if (!window.currentGangCode && window._ageGateSuggestedGang && window._ageGateSuggestedGang.gangCode) {
+    if (window._ageGateRoomChoice === "global") {
+      try { localStorage.setItem("hg_explicit_global_choice", "1"); } catch (e) {}
+    } else {
+      try { localStorage.removeItem("hg_explicit_global_choice"); } catch (e) {}
+      window.currentGangCode = window._ageGateSuggestedGang.gangCode;
+    }
+  }
   if (typeof trackV2Event === "function") {
     trackV2Event("age_confirmed_18plus");
   }
@@ -7362,11 +7397,13 @@ function joinGroupChatOnConnect() {
 
   console.log("💬 [Group Chat] Emitting join_group_chat with nickname:", currentNickname);
   ensureInputFieldsVisibility();
+  const profForJoin = typeof getSavedUserProfile === "function" ? getSavedUserProfile() : { languages: [] };
   const payload = {
     nickname: currentNickname,
     anonUserId: getOrCreateAnonUserId(),
     browserLangs: Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : (navigator.language ? [navigator.language] : []),
     appLang: typeof window.getAppLanguage === "function" ? window.getAppLanguage() : "en",
+    profileLangs: Array.isArray(profForJoin.languages) ? profForJoin.languages : [],
   };
   if (window.currentGangCode) {
     payload.gangCode = window.currentGangCode;

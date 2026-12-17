@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "تغییر به جهانی",
   "push.poll_live_title": "📊 نظرسنجی شما منتشر شد!",
   "push.poll_live_body": "\"{{question}}\" تأیید شد! +15 امتیاز تاج دریافت کردید.",
+  "age.room_label": "#GANG ترجیحی:",
+  "age.room_global": "جهانی (English)",
   "__exact": {
     "Link copied to clipboard!": "لینک در حافظه کپی شد!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 منوی مرورگر (⋮) > «نصب» یا «افزودن به صفحه اصلی» را بزنید",

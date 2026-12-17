@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "Passer au Global",
   "push.poll_live_title": "📊 Votre sondage est en ligne !",
   "push.poll_live_body": "\"{{question}}\" a été approuvé ! +15 pts Couronne gagnés.",
+  "age.room_label": "#GANG préféré :",
+  "age.room_global": "Global (English)",
   "__exact": {
     "Link copied to clipboard!": "Lien copié dans le presse-papiers !",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 Appuyez sur le menu du navigateur (⋮) > 'Installer' ou 'Ajouter à l'écran d'accueil'",

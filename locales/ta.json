@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "குளோபலுக்கு மாறு",
   "push.poll_live_title": "📊 உங்கள் வாக்கெடுப்பு நேரலையில் உள்ளது!",
   "push.poll_live_body": "\"{{question}}\" அங்கீகரிக்கப்பட்டது! +15 கிரீடம் புள்ளிகள்.",
+  "age.room_label": "விருப்பமான #GANG:",
+  "age.room_global": "குளோபல் (English)",
   "__exact": {
     "Link copied to clipboard!": "இணைப்பு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 உலாவி மெனு (⋮) > 'நிறுவு' அல்லது 'முகப்புத் திரையில் சேர்' என்பதைத் தட்டவும்",

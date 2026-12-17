@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "Chuyển sang Toàn cầu",
   "push.poll_live_title": "📊 Bình chọn của bạn đã được đăng!",
   "push.poll_live_body": "\"{{question}}\" đã được duyệt! +15 điểm Vương miện.",
+  "age.room_label": "#GANG ưu tiên:",
+  "age.room_global": "Toàn cầu (English)",
   "__exact": {
     "Link copied to clipboard!": "Đã sao chép liên kết vào khay nhớ tạm!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 Chạm menu trình duyệt (⋮) > 'Cài đặt' hoặc 'Thêm vào Màn hình chính'",

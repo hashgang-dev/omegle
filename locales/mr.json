@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "ग्लोबलवर जा",
   "push.poll_live_title": "📊 तुमचा पोल आता लाईव्ह आहे!",
   "push.poll_live_body": "\"{{question}}\" मंजूर झाले! +15 क्राउन गुण मिळाले.",
+  "age.room_label": "आवडते #GANG:",
+  "age.room_global": "ग्लोबल (English)",
   "__exact": {
     "Link copied to clipboard!": "लिंक क्लिपबोर्डवर कॉपी केली!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 ब्राउझर मेनू (⋮) > 'इंस्टॉल' किंवा 'होम स्क्रीनवर जोडा' वर टॅप करा",

@@ -856,6 +856,8 @@
   "gangs.switch_global_btn": "التبديل إلى العالمية",
   "push.poll_live_title": "📊 استطلاعك الآن مباشر!",
   "push.poll_live_body": "تمت الموافقة على \"{{question}}\"! حصلت على +15 نقطة تاج.",
+  "age.room_label": "#GANG المفضل:",
+  "age.room_global": "العالمية (English)",
   "__exact": {
     "Link copied to clipboard!": "تم نسخ الرابط إلى الحافظة!",
     "📲 Tap browser menu (⋮) > 'Install' or 'Add to Home screen'": "📲 اضغط قائمة المتصفح (⋮) > 'تثبيت' أو 'إضافة إلى الشاشة الرئيسية'",
