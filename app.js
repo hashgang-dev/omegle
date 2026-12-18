@@ -534,7 +534,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v505";
+const APP_CLIENT_VERSION = "v506";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -888,7 +888,30 @@ function startBrandTitleAnimation() {
   const defaultTitles = ["HashGANG", "#GANG"];
   let index = 0;
 
-  setInterval(() => {
+  if (window._brandAnimTimer) clearInterval(window._brandAnimTimer);
+  if (window._brandAnimFadeTimer) {
+    clearTimeout(window._brandAnimFadeTimer);
+    window._brandAnimFadeTimer = null;
+  }
+
+  window.refreshBrandTitleNow = function () {
+    if (window._brandAnimFadeTimer) {
+      clearTimeout(window._brandAnimFadeTimer);
+      window._brandAnimFadeTimer = null;
+    }
+    index = 0;
+    const brandEl = document.getElementById("v2-brand-title-text");
+    if (brandEl) {
+      const targetName = (window.currentGangMeta && window.currentGangMeta.isCustomGang && window.currentGangMeta.gangName)
+        ? window.currentGangMeta.gangName
+        : "HashGANG";
+      brandEl.textContent = targetName;
+      brandEl.style.opacity = "1";
+      brandEl.style.transform = "translateY(0)";
+    }
+  };
+
+  window._brandAnimTimer = setInterval(() => {
     const activeTitles = (window.currentGangMeta && window.currentGangMeta.isCustomGang && window.currentGangMeta.gangName)
       ? [window.currentGangMeta.gangName, "#GANG"]
       : defaultTitles;
@@ -900,10 +923,17 @@ function startBrandTitleAnimation() {
       brandEl.style.transition = "opacity 0.25s ease-in-out, transform 0.25s ease-in-out";
       brandEl.style.opacity = "0";
       brandEl.style.transform = "translateY(-3px)";
-      setTimeout(() => {
-        brandEl.textContent = currentName;
-        brandEl.style.opacity = "1";
-        brandEl.style.transform = "translateY(0)";
+      if (window._brandAnimFadeTimer) clearTimeout(window._brandAnimFadeTimer);
+      window._brandAnimFadeTimer = setTimeout(() => {
+        window._brandAnimFadeTimer = null;
+        const liveEl = document.getElementById("v2-brand-title-text");
+        if (!liveEl) return;
+        const liveTitles = (window.currentGangMeta && window.currentGangMeta.isCustomGang && window.currentGangMeta.gangName)
+          ? [window.currentGangMeta.gangName, "#GANG"]
+          : defaultTitles;
+        liveEl.textContent = liveTitles[index % liveTitles.length];
+        liveEl.style.opacity = "1";
+        liveEl.style.transform = "translateY(0)";
       }, 250);
     }
   }, 3000);

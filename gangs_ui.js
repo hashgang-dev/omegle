@@ -236,6 +236,7 @@ function updateActiveGangBannerUI(data) {
         `${BACKEND_API_BASE}/gang-manifest/${encodeURIComponent(data.gangCode)}?origin=${encodeURIComponent(window.location.origin)}&v=${Date.now()}`
       );
     }
+    if (typeof window.refreshBrandTitleNow === "function") window.refreshBrandTitleNow();
     updateGangNudgeBarUI();
     clearInterval(_gangNudgeTimerInterval);
     _gangNudgeTimerInterval = setInterval(updateGangNudgeBarUI, 30000);
@@ -243,6 +244,7 @@ function updateActiveGangBannerUI(data) {
     window.currentGangMeta = null;
     clearInterval(_gangNudgeTimerInterval);
     _gangNudgeTimerInterval = null;
+    if (typeof window.refreshBrandTitleNow === "function") window.refreshBrandTitleNow();
     updateGangNudgeBarUI();
     if (brandTitle) brandTitle.textContent = "HashGANG";
     if (brandLogo) brandLogo.src = "logo-sm.webp";
