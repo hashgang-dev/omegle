@@ -534,7 +534,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v503";
+const APP_CLIENT_VERSION = "v504";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -13735,13 +13735,13 @@ function saveSettingsNickname() {
 
   const raw = input.value.trim().slice(0, 20);
   if (!raw || raw.length < 3) {
-    setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", "⚠️ Name must be 3-15 characters long.");
+    setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", window.t ? window.t("nick.invalid_format", "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.") : "⚠️ Name must be 3-15 characters long.");
     return;
   }
   const clean = raw.replace(/\s+/g, "_");
   const nickRegex = /^[a-zA-Z][a-zA-Z0-9]*(?:_[a-zA-Z0-9]+)*$/;
   if (!nickRegex.test(clean) || clean.length > 15) {
-    setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.");
+    setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", window.t ? window.t("nick.invalid_format", "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.") : "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.");
     return;
   }
   const digitCount = (clean.match(/\d/g) || []).length;
@@ -13754,11 +13754,11 @@ function saveSettingsNickname() {
     return;
   }
   if (typeof containsUnparliamentaryWords === "function" && containsUnparliamentaryWords(clean)) {
-    setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", "⚠️ Nickname contains unparliamentary words. Please choose another.");
+    setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", window.t ? window.t("nick.reserved_err", "⚠️ That nickname is reserved or restricted. Please choose another!") : "⚠️ Nickname contains unparliamentary words. Please choose another.");
     return;
   }
   if (isRestrictedNickname(clean)) {
-    setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", "⚠️ That nickname is reserved or restricted. Please choose another!");
+    setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", window.t ? window.t("nick.reserved_err", "⚠️ That nickname is reserved or restricted. Please choose another!") : "⚠️ That nickname is reserved or restricted. Please choose another!");
     return;
   }
 
@@ -13777,7 +13777,7 @@ function saveSettingsNickname() {
     localStorage.setItem("hg_user_nickname", currentNickname);
     localStorage.setItem("hg_nick_last_changed", Date.now().toString());
     if (typeof updateNicknameDisplay === "function") updateNicknameDisplay(currentNickname);
-    showDockHint(`✨ Account Name saved as: ${currentNickname}`, "info", 3000);
+    showDockHint(window.t ? window.t("nick.saved_as", "✨ Account Name saved as: {{name}}", { name: currentNickname }) : `✨ Account Name saved as: ${currentNickname}`, "info", 3000);
     closeV2SettingsModal();
   } else {
     closeV2SettingsModal();

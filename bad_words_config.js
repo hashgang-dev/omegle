@@ -69,7 +69,10 @@
     /\b(a+r+s+c+h+l+o+c+h\w*|s+c+h+e+i+s+s+e\w*|s+c+h+e+i+ß+e\w*|h+u+r+e+n+s+o+h+n\w*|f+o+t+z+e\w*|w+i+c+h+s+e+r\w*)\b/i,
 
     // Arabic (Transliterated)
-    /\b(s+h+a+r+m+o+u+t+a\w*|k+u+s+s\w*|m+a+n+y+o+o+k\w*)\b/i
+    /\b(s+h+a+r+m+o+u+t+a\w*|k+u+s+s\w*|m+a+n+y+o+o+k\w*)\b/i,
+
+    // Global Transliterated (Indonesian, Malay, Turkish, Portuguese, Russian, Filipino, Polish, Dutch, Italian, Urdu/Punjabi)
+    /\b(a+n+j+i+n+g\w*|b+a+n+g+s+a+t\w*|k+o+n+t+o+l\w*|m+e+m+e+k\w*|n+g+e+n+t+o+t\w*|p+u+k+i+m+a+k\w*|l+a+n+c+a+u\w*|o+r+o+s+p+u\w*|s+i+k+t+i+r\w*|a+m+c+i+k\w*|y+a+r+r+a+k\w*|c+a+r+a+l+h+o\w*|b+u+c+e+t+a\w*|b+l+y+a+t\w*|p+i+z+d+e+c\w*|p+u+t+a+n+g+i+n+a\w*|k+u+r+w+a\w*|p+i+e+r+d+o+l\w*|k+a+n+k+e+r\w*|c+a+z+z+o\w*|p+u+t+t+a+n+a\w*|p+a+i+n+c+h+o+d\w*|k+a+n+j+a+r\w*)\b/i
   ];
 
   // Native Script Patterns (Evaluated ONLY when corresponding script is detected)
@@ -87,16 +90,19 @@
   const COMPRESSED_SUBSTRING_WORDS = [
     "lanja", "dhengu", "modda", "puku", "pooku", "gudha", "gudda", "mundamopi",
     "madarchod", "bhenchod", "behenchod", "chutiya", "bhosdike", "bhosdiwala", "gandu",
+    "thevidiya", "thayoli", "oombu", "sharmouta", "orospu", "siktir", "putangina", "pukimak",
+    "caralho", "buceta", "kurwa", "pizdec", "blyat", "kontol", "memek", "ngentot", "painchod",
     "fuck", "bitch", "cunt", "asshole", "motherfuck", "pendejo", "cabron", "putain", "arschloch", "hurensohn"
   ];
 
   function containsUnparliamentaryWords(text) {
     if (!text || typeof text !== "string") return false;
-    const norm = normalizeText(text);
+    const spaced = text.replace(/_/g, " ");
+    const norm = normalizeText(spaced);
 
     // 1. Check Latin / Global patterns
     for (let i = 0; i < LATIN_PATTERNS.length; i++) {
-      if (LATIN_PATTERNS[i].test(norm) || LATIN_PATTERNS[i].test(text)) {
+      if (LATIN_PATTERNS[i].test(norm) || LATIN_PATTERNS[i].test(spaced)) {
         return true;
       }
     }
