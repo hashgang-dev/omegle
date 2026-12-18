@@ -534,7 +534,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v509";
+const APP_CLIENT_VERSION = "v510";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -7449,7 +7449,7 @@ function joinGroupChatOnConnect() {
     payload.gangCode = window.currentGangCode;
   } else {
     const launchPref = typeof getLaunchGangPreference === "function" ? getLaunchGangPreference() : "auto";
-    if (launchPref === "GLOBAL") {
+    if (window._sessionExplicitGlobal || launchPref === "GLOBAL") {
       payload.explicitGlobal = true;
     } else if (launchPref && launchPref !== "auto" && !window.pendingV2RequestedRoom) {
       payload.launchGangCode = launchPref;
@@ -7641,43 +7641,46 @@ function isRestrictedNickname(name) {
   return false;
 }
 
-function saveNewNickname() {
-  const remainingMs = getNicknameCooldownRemainingMs();
-  if (remainingMs > 0 && !window.__E2E_BYPASS_NICK_COOLDOWN__) {
-    const timeFormatted = formatNicknameCooldown(remainingMs);
-    setNickInlineError("v2-nick-inline-error", "v2-input-new-nick", `⏳ Name change is on cooldown (${timeFormatted})`);
-    return;
-  }
-  const input = document.getElementById("v2-input-new-nick");
-  if (!input) return;
-  const raw = input.value.trim().slice(0, 20);
+function validateNicknameInput(rawInput, errId, inputId) {
+  const raw = String(rawInput || "").trim().slice(0, 20);
   if (!raw || raw.length < 3) {
-    setNickInlineError("v2-nick-inline-error", "v2-input-new-nick", "⚠️ Name must be 3-15 characters long.");
-    return;
+    setNickInlineError(errId, inputId, window.t ? window.t("nick.invalid_format", "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.") : "⚠️ Name must be 3-15 characters long.");
+    return null;
   }
   const clean = raw.replace(/\s+/g, "_");
   const nickRegex = /^[a-zA-Z][a-zA-Z0-9]*(?:_[a-zA-Z0-9]+)*$/;
   if (!nickRegex.test(clean) || clean.length > 15) {
-    setNickInlineError("v2-nick-inline-error", "v2-input-new-nick", window.t ? window.t("nick.invalid_format", "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.") : "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.");
-    return;
+    setNickInlineError(errId, inputId, window.t ? window.t("nick.invalid_format", "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.") : "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.");
+    return null;
   }
   const digitCount = (clean.match(/\d/g) || []).length;
-  if (digitCount > 4) {
-    setNickInlineError("v2-nick-inline-error", "v2-input-new-nick", "⚠️ Maximum 4 numbers allowed in nickname.");
-    return;
-  }
-  if (/\d{5,}/.test(clean)) {
-    setNickInlineError("v2-nick-inline-error", "v2-input-new-nick", "⚠️ Names cannot contain 5 or more consecutive numbers.");
-    return;
+  if (digitCount > 4 || /\d{5,}/.test(clean)) {
+    setNickInlineError(errId, inputId, window.t ? window.t("nick.invalid_format", "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.") : "⚠️ Maximum 4 numbers allowed in nickname.");
+    return null;
   }
   if (typeof containsUnparliamentaryWords === "function" && containsUnparliamentaryWords(clean)) {
-    setNickInlineError("v2-nick-inline-error", "v2-input-new-nick", "⚠️ Nickname contains unparliamentary words. Please choose another.");
-    return;
+    setNickInlineError(errId, inputId, window.t ? window.t("nick.unparliamentary_err", "⚠️ Nickname contains unparliamentary words. Please choose another.") : "⚠️ Nickname contains unparliamentary words. Please choose another.");
+    return null;
   }
   if (isRestrictedNickname(clean)) {
-    setNickInlineError("v2-nick-inline-error", "v2-input-new-nick", window.t ? window.t("nick.reserved_err", "⚠️ That nickname is reserved or restricted. Please choose another!") : "⚠️ That nickname is reserved or restricted. Please choose another!");
+    setNickInlineError(errId, inputId, window.t ? window.t("nick.reserved_err", "⚠️ That nickname is reserved or restricted. Please choose another!") : "⚠️ That nickname is reserved or restricted. Please choose another!");
+    return null;
+  }
+  return clean;
+}
+
+function saveNewNickname() {
+  const remainingMs = getNicknameCooldownRemainingMs();
+  if (remainingMs > 0 && !window.__E2E_BYPASS_NICK_COOLDOWN__) {
+    const timeFormatted = formatNicknameCooldown(remainingMs);
+    const cdMsg = window.t ? `⏳ ${window.t("nick.cooldown_active", "Cooldown ({{time}})", { time: timeFormatted })}` : `⏳ Name change is on cooldown (${timeFormatted})`;
+    setNickInlineError("v2-nick-inline-error", "v2-input-new-nick", cdMsg);
     return;
   }
+  const input = document.getElementById("v2-input-new-nick");
+  if (!input) return;
+  const clean = validateNicknameInput(input.value, "v2-nick-inline-error", "v2-input-new-nick");
+  if (!clean) return;
   clearNickInlineError("v2-nick-inline-error");
   if (clean && clean !== currentNickname) {
     if (socket && socket.connected) {
@@ -13758,39 +13761,14 @@ function saveSettingsNickname() {
     const remainingMs = getNicknameCooldownRemainingMs();
     if (remainingMs > 0 && !window.__E2E_BYPASS_NICK_COOLDOWN__) {
       const timeFormatted = formatNicknameCooldown(remainingMs);
-      setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", `⏳ Name change is on cooldown (${timeFormatted})`);
+      const cdMsg = window.t ? `⏳ ${window.t("nick.cooldown_active", "Cooldown ({{time}})", { time: timeFormatted })}` : `⏳ Name change is on cooldown (${timeFormatted})`;
+      setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", cdMsg);
       return;
     }
   }
 
-  const raw = input.value.trim().slice(0, 20);
-  if (!raw || raw.length < 3) {
-    setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", window.t ? window.t("nick.invalid_format", "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.") : "⚠️ Name must be 3-15 characters long.");
-    return;
-  }
-  const clean = raw.replace(/\s+/g, "_");
-  const nickRegex = /^[a-zA-Z][a-zA-Z0-9]*(?:_[a-zA-Z0-9]+)*$/;
-  if (!nickRegex.test(clean) || clean.length > 15) {
-    setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", window.t ? window.t("nick.invalid_format", "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.") : "⚠️ 3-15 chars (letters, numbers, single _), must start with a letter.");
-    return;
-  }
-  const digitCount = (clean.match(/\d/g) || []).length;
-  if (digitCount > 4) {
-    setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", "⚠️ Maximum 4 numbers allowed in nickname.");
-    return;
-  }
-  if (/\d{5,}/.test(clean)) {
-    setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", "⚠️ Names cannot contain 5 or more consecutive numbers.");
-    return;
-  }
-  if (typeof containsUnparliamentaryWords === "function" && containsUnparliamentaryWords(clean)) {
-    setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", window.t ? window.t("nick.reserved_err", "⚠️ That nickname is reserved or restricted. Please choose another!") : "⚠️ Nickname contains unparliamentary words. Please choose another.");
-    return;
-  }
-  if (isRestrictedNickname(clean)) {
-    setNickInlineError("v2-settings-nick-error", "v2-settings-nick-input", window.t ? window.t("nick.reserved_err", "⚠️ That nickname is reserved or restricted. Please choose another!") : "⚠️ That nickname is reserved or restricted. Please choose another!");
-    return;
-  }
+  const clean = validateNicknameInput(input.value, "v2-settings-nick-error", "v2-settings-nick-input");
+  if (!clean) return;
 
   clearNickInlineError("v2-settings-nick-error");
   if (clean && clean !== currentNickname) {

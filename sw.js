@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hashgang-v509';
+const CACHE_NAME = 'hashgang-v510';
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -158,12 +158,13 @@ self.addEventListener('push', (event) => {
     caches.match('/__hg_push_prefs.json').then((resp) => resp ? resp.json() : null).catch(() => null).then(async (prefs) => {
       let pushDict = (prefs && prefs.push) ? prefs.push : {};
       const targetLang = data.appLang || (prefs && prefs.lang) || 'en';
-      if (targetLang && targetLang !== 'en' && ((data.i18nTitleKey && !pushDict[data.i18nTitleKey]) || (data.i18nBodyKey && !pushDict[data.i18nBodyKey]))) {
+      const needsBodyInterp = !!(data.i18nParams && data.i18nBodyKey && !String(pushDict[data.i18nBodyKey] || '').includes('{{'));
+      if (targetLang && targetLang !== 'en' && (needsBodyInterp || (data.i18nTitleKey && !pushDict[data.i18nTitleKey]) || (data.i18nBodyKey && !pushDict[data.i18nBodyKey]))) {
         try {
           const lRes = await fetch(`/locales/${encodeURIComponent(targetLang)}.json`);
           if (lRes && lRes.ok) {
             const lJson = await lRes.json();
-            pushDict = Object.assign({}, lJson, pushDict);
+            pushDict = Object.assign({}, pushDict, lJson);
           }
         } catch (_) {}
       }

@@ -176,9 +176,8 @@ window.filterCreateGangLangChips = function (val) {
 };
 
 window.switchToGlobalHashGang = function () {
+  window._sessionExplicitGlobal = true;
   try {
-    localStorage.setItem("hg_explicit_global_choice", "1");
-    localStorage.setItem("hg_launch_gang", "GLOBAL");
     const url = new URL(window.location.href);
     if (url.searchParams.has("gang")) {
       url.searchParams.delete("gang");
@@ -667,17 +666,7 @@ function reportCurrentGang() {
 function joinCustomGangByCode(code) {
   const clean = String(code || "").trim().toUpperCase();
   if (!clean) return;
-  try {
-    const isRegional = typeof PROFILE_LANGUAGE_OPTIONS !== "undefined" &&
-      PROFILE_LANGUAGE_OPTIONS.some((l) => l && l !== "English" && l.toUpperCase() === clean);
-    if (isRegional) {
-      localStorage.removeItem("hg_explicit_global_choice");
-      if (localStorage.getItem("hg_launch_gang") === "GLOBAL") {
-        localStorage.setItem("hg_launch_gang", "auto");
-      }
-      if (typeof renderProfileEditorChips === "function") renderProfileEditorChips();
-    }
-  } catch (e) {}
+  window._sessionExplicitGlobal = false;
   window.currentGangCode = clean;
   try {
     const url = new URL(window.location.href);
@@ -689,6 +678,7 @@ function joinCustomGangByCode(code) {
 }
 
 function switchToPublicLounge() {
+  window._sessionExplicitGlobal = false;
   window.currentGangCode = null;
   try {
     const url = new URL(window.location.href);
