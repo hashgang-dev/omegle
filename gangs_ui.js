@@ -154,7 +154,9 @@ function updateGangNudgeBarUI() {
   const invitePill = bar.querySelector(".v2-gang-nudge-pill");
   const shareBtn = bar.querySelector(".v2-gang-nudge-share-btn");
   const meta = window.currentGangMeta;
-  if (meta && meta.isCustomGang && meta.gangCode && !meta.isOfficialRegionalGang) {
+  const isOfficialCode = !!(meta && meta.gangCode && typeof PROFILE_LANGUAGE_OPTIONS !== "undefined" &&
+    PROFILE_LANGUAGE_OPTIONS.some((l) => l && l !== "English" && l.toUpperCase() === String(meta.gangCode).toUpperCase()));
+  if (meta && meta.isCustomGang && meta.gangCode && !meta.isOfficialRegionalGang && !isOfficialCode) {
     bar.classList.remove("hidden");
     if (invitePill) invitePill.classList.remove("hidden");
     if (shareBtn) shareBtn.classList.remove("hidden");

@@ -534,7 +534,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v504";
+const APP_CLIENT_VERSION = "v505";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
