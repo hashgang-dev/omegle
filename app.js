@@ -534,7 +534,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v506";
+const APP_CLIENT_VERSION = "v507";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -9014,11 +9014,11 @@ function renderWelcomeKnowledgeCard(roomNumber = 1) {
     </div>
     ${window.currentGangMeta && window.currentGangMeta.isOfficialRegionalGang ? `
       <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
-        <button type="button" onclick="switchToGlobalHashGang()" style="flex:1; min-width:130px; display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 12px; border-radius:10px; background:linear-gradient(135deg, rgba(56,189,248,0.14), rgba(99,102,241,0.14)); border:1px solid rgba(56,189,248,0.32); color:#e0f2fe; font-size:0.78rem; font-weight:600; cursor:pointer;">
-          <span>🌐 ${window.t ? window.t("gangs.switch_global_btn", "Switch to Global") : "Switch to Global"}</span>
+        <button type="button" onclick="openV2GangsModal()" style="flex:1; min-width:140px; display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 12px; border-radius:10px; background:linear-gradient(135deg, rgba(56,189,248,0.14), rgba(99,102,241,0.14)); border:1px solid rgba(56,189,248,0.32); color:#e0f2fe; font-size:0.78rem; font-weight:600; cursor:pointer;">
+          <span>🌐 ${window.t ? window.t("welcome.explore_local", "Explore Local #GANGs") : "Explore Local #GANGs"}</span>
         </button>
-        <button type="button" onclick="openV2GangsModal()" style="flex:1; min-width:130px; display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 12px; border-radius:10px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.14); color:#cbd5e1; font-size:0.78rem; font-weight:600; cursor:pointer;">
-          <span>${window.t ? window.t("welcome.explore_local", "Explore Local #GANGs") : "Explore Local #GANGs"}</span>
+        <button type="button" onclick="switchToGlobalHashGang()" style="flex:0 1 auto; display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 12px; border-radius:10px; background:transparent; border:1px solid rgba(255,255,255,0.12); color:#94a3b8; font-size:0.76rem; font-weight:500; cursor:pointer;">
+          <span>${window.t ? window.t("gangs.switch_global_btn", "Switch to Global") : "Switch to Global"}</span>
         </button>
       </div>
     ` : (!(window.currentGangMeta && window.currentGangMeta.isCustomGang) ? `
