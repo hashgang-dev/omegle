@@ -919,6 +919,79 @@
         padding: 10px !important;
       }
     }
+    .push-top-langs-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border-glass);
+    }
+    .push-lang-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .push-lang-search {
+      flex: 1 1 160px;
+      min-width: 140px;
+      padding: 6px 10px !important;
+      font-size: 0.8rem !important;
+      border-radius: 8px !important;
+    }
+    .push-lang-chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      max-height: 176px;
+      overflow-y: auto;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-glass);
+    }
+    .push-lang-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .push-lang-chip:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+    }
+    .push-lang-chip.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #e0f2fe;
+    }
+    .push-lang-chip.zero {
+      opacity: 0.5;
+    }
+    .push-lang-chip.zero.active {
+      opacity: 0.92;
+    }
+    .push-lang-count-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.65);
+      color: #7dd3fc;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -1461,21 +1534,48 @@
 
       <!-- ==================== TAB 4: WEB PUSH NOTIFICATIONS ==================== -->
       <section id="pushSuite" class="tab-content">
-        <div class="stats-grid">
+        <div class="stats-grid" style="margin-bottom: 14px;">
           <div class="stat-card">
             <div>
-              <div class="lbl">Active Reachable Subscribers</div>
+              <div class="lbl">Total Reachable Subscribers</div>
               <div class="val" id="statPushSubscribers" style="color: var(--accent);">--</div>
             </div>
             <i class="fa-solid fa-bell stat-icon" style="color: var(--accent);"></i>
           </div>
+          <div class="stat-card">
+            <div>
+              <div class="lbl">Selected Target Reach</div>
+              <div class="val" id="statPushSelectedReach" style="color: #34d399;">--</div>
+            </div>
+            <i class="fa-solid fa-bullseye stat-icon" style="color: #34d399;"></i>
+          </div>
+        </div>
+
+        <!-- Step 1: Target Audience & Language Reach -->
+        <div class="card" style="margin-bottom: 20px;">
+          <div class="card-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span><i class="fa-solid fa-globe"></i> Step 1: Target App Languages</span>
+            <span class="char-count" id="pushTargetLangSummary">All Languages</span>
+          </div>
+          <div class="push-lang-toolbar">
+            <button type="button" class="push-lang-chip active" id="pushLangAllChip" onclick="selectAllPushLanguages()">
+              <span>🌐 All Languages</span>
+              <span class="push-lang-count-badge" id="pushLangAllCount">0</span>
+            </button>
+            <input type="search" id="pushLangSearchInput" class="push-lang-search" placeholder="Search language..." oninput="filterPushLangChips(this.value)" autocomplete="off" />
+            <button type="button" class="quick-chip" onclick="clearPushLanguageSelection()">
+              <i class="fa-solid fa-eraser"></i> Reset to All
+            </button>
+          </div>
+          <div id="pushLangChipsGrid" class="push-lang-chips-grid"></div>
+          <span class="input-helper" style="margin-top:6px; display:block;">Select one or more languages above to target specific users, or keep <strong>All Languages</strong> active.</span>
         </div>
 
         <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px;">
-          <!-- Notification Composer -->
+          <!-- Step 2: Notification Composer -->
           <div class="card">
             <div class="card-title">
-              <span><i class="fa-solid fa-paper-plane"></i> Compose WebPush Broadcast</span>
+              <span><i class="fa-solid fa-paper-plane"></i> Step 2: Compose WebPush Broadcast</span>
             </div>
             <form id="pushBroadcastForm" onsubmit="handlePushBroadcast(event)" novalidate>
               <!-- Field 1: Title with Counter -->
@@ -1523,50 +1623,7 @@
                 </div>
               </div>
 
-              <!-- Field 4: Target App Languages -->
-              <div class="form-group">
-                <div class="label-row">
-                  <label class="form-label" for="pushTargetLangSelect">Target App Languages</label>
-                  <span class="char-count">Hold Ctrl/Cmd to multi-select</span>
-                </div>
-                <select id="pushTargetLangSelect" multiple size="4" style="width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-glass); background: rgba(15,23,42,0.85); color: #f8fafc; font-size: 0.84rem;">
-                  <option value="all" selected>🌐 All App Languages (Default)</option>
-                  <option value="en">English (en)</option>
-                  <option value="zh">中文 (zh)</option>
-                  <option value="ar">العربية (ar)</option>
-                  <option value="es">Español (es)</option>
-                  <option value="pt">Português (pt)</option>
-                  <option value="ja">日本語 (ja)</option>
-                  <option value="ko">한국어 (ko)</option>
-                  <option value="id">Bahasa Indonesia (id)</option>
-                  <option value="ru">Русский (ru)</option>
-                  <option value="fr">Français (fr)</option>
-                  <option value="de">Deutsch (de)</option>
-                  <option value="tr">Türkçe (tr)</option>
-                  <option value="it">Italiano (it)</option>
-                  <option value="vi">Tiếng Việt (vi)</option>
-                  <option value="th">ไทย (th)</option>
-                  <option value="tl">Filipino (tl)</option>
-                  <option value="ms">Bahasa Melayu (ms)</option>
-                  <option value="fa">فارسی (fa)</option>
-                  <option value="pl">Polski (pl)</option>
-                  <option value="uk">Українська (uk)</option>
-                  <option value="nl">Nederlands (nl)</option>
-                  <option value="el">Ελληνικά (el)</option>
-                  <option value="sw">Kiswahili (sw)</option>
-                  <option value="ur">اردو (ur)</option>
-                  <option value="hi">हिन्दी (hi)</option>
-                  <option value="te">తెలుగు (te)</option>
-                  <option value="ta">தமிழ் (ta)</option>
-                  <option value="kn">ಕನ್ನಡ (kn)</option>
-                  <option value="ml">മലയാളം (ml)</option>
-                  <option value="bn">বাংলা (bn)</option>
-                  <option value="mr">मराठी (mr)</option>
-                </select>
-                <span class="input-helper">Send to all subscribers or target only users who installed the app in specific languages.</span>
-              </div>
-
-              <!-- Field 5: Target URL -->
+              <!-- Field 4: Target URL -->
               <div class="form-group">
                 <div class="label-row">
                   <label class="form-label" for="pushUrlInput">Target URL (On Click) <span style="color: var(--accent);">*</span></label>
@@ -3125,6 +3182,116 @@ Issuing Authority: Grievance Officer, HASHGANG SOLUTIONS PRIVATE LIMITED`;
       box.scrollTop = box.scrollHeight;
     }
 
+    const PUSH_APP_LANGUAGES = [
+      { code: "ar", label: "Arabic" }, { code: "bn", label: "Bengali" }, { code: "zh", label: "Chinese" },
+      { code: "nl", label: "Dutch" }, { code: "en", label: "English" }, { code: "tl", label: "Filipino" },
+      { code: "fr", label: "French" }, { code: "de", label: "German" }, { code: "el", label: "Greek" },
+      { code: "hi", label: "Hindi" }, { code: "id", label: "Indonesian" }, { code: "it", label: "Italian" },
+      { code: "ja", label: "Japanese" }, { code: "kn", label: "Kannada" }, { code: "ko", label: "Korean" },
+      { code: "ms", label: "Malay" }, { code: "ml", label: "Malayalam" }, { code: "mr", label: "Marathi" },
+      { code: "fa", label: "Persian" }, { code: "pl", label: "Polish" }, { code: "pt", label: "Portuguese" },
+      { code: "ru", label: "Russian" }, { code: "es", label: "Spanish" }, { code: "sw", label: "Swahili" },
+      { code: "ta", label: "Tamil" }, { code: "te", label: "Telugu" }, { code: "th", label: "Thai" },
+      { code: "tr", label: "Turkish" }, { code: "uk", label: "Ukrainian" }, { code: "ur", label: "Urdu" },
+      { code: "vi", label: "Vietnamese" }
+    ];
+    function getPushLangLabel(code) {
+      const found = PUSH_APP_LANGUAGES.find((l) => l.code === code);
+      return found ? found.label : String(code || "").toUpperCase();
+    }
+    let pushTotalSubscribers = 0;
+    let pushSubscribersByLang = {};
+    let pushSelectedLangs = new Set(); // empty = All Languages
+    let pushLangSearchQuery = "";
+
+    function getTargetedPushCount() {
+      if (pushSelectedLangs.size === 0) return pushTotalSubscribers;
+      let sum = 0;
+      pushSelectedLangs.forEach((c) => {
+        sum += Number(pushSubscribersByLang[c] || 0);
+      });
+      return sum;
+    }
+
+    function updatePushAudienceUI() {
+      const targetCount = getTargetedPushCount();
+      const pct = pushTotalSubscribers > 0 ? Math.round((targetCount / pushTotalSubscribers) * 1000) / 10 : 0;
+      const selReachEl = document.getElementById("statPushSelectedReach");
+      const allCountEl = document.getElementById("pushLangAllCount");
+      const allChipEl = document.getElementById("pushLangAllChip");
+      const summaryEl = document.getElementById("pushTargetLangSummary");
+      const submitBtn = document.getElementById("btnPushSubmit");
+
+      if (allCountEl) allCountEl.textContent = pushTotalSubscribers;
+      if (allChipEl) allChipEl.classList.toggle("active", pushSelectedLangs.size === 0);
+
+      if (selReachEl) {
+        selReachEl.textContent = pushSelectedLangs.size === 0
+          ? `${targetCount} Devices (All)`
+          : `${targetCount} Devices (${pct}%)`;
+      }
+      if (summaryEl) {
+        const selectedNames = Array.from(pushSelectedLangs).map(getPushLangLabel);
+        summaryEl.textContent = pushSelectedLangs.size === 0
+          ? `All Languages (${targetCount} devices)`
+          : `${selectedNames.join(", ")} (${targetCount} devices)`;
+      }
+      if (submitBtn && !submitBtn.disabled) {
+        const selectedNames = Array.from(pushSelectedLangs).map(getPushLangLabel);
+        submitBtn.innerHTML = pushSelectedLangs.size === 0
+          ? `<i class="fa-solid fa-bolt"></i> Send Broadcast to ${targetCount} Devices (All)`
+          : `<i class="fa-solid fa-bolt"></i> Send Broadcast to ${targetCount} Devices (${selectedNames.join(", ")})`;
+      }
+    }
+
+    function renderPushLanguageUI() {
+      const knownCodes = new Set(PUSH_APP_LANGUAGES.map((l) => l.code));
+      const extraLangs = Object.keys(pushSubscribersByLang)
+        .filter((c) => c && !knownCodes.has(c))
+        .map((c) => ({ code: c, label: c.toUpperCase() }));
+      const allList = [...PUSH_APP_LANGUAGES, ...extraLangs].sort((a, b) => {
+        const diff = (pushSubscribersByLang[b.code] || 0) - (pushSubscribersByLang[a.code] || 0);
+        return diff !== 0 ? diff : a.label.localeCompare(b.label);
+      });
+
+      const grid = document.getElementById("pushLangChipsGrid");
+      if (grid) {
+        const q = (pushLangSearchQuery || "").trim().toLowerCase();
+        grid.innerHTML = allList.map((l) => {
+          const cnt = pushSubscribersByLang[l.code] || 0;
+          const isAct = pushSelectedLangs.has(l.code);
+          const match = !q || l.code.toLowerCase().includes(q) || l.label.toLowerCase().includes(q);
+          return `<button type="button" class="push-lang-chip ${isAct ? "active" : ""} ${cnt === 0 ? "zero" : ""}" style="${match ? "" : "display:none;"}" title="${escapeHtml(l.label)} (${escapeHtml(l.code)})" onclick="togglePushLangChip('${l.code}')"><span>${isAct ? "✓ " : ""}${escapeHtml(l.label)}</span><span class="push-lang-count-badge">${cnt}</span></button>`;
+        }).join("");
+      }
+
+      updatePushAudienceUI();
+    }
+
+    window.togglePushLangChip = function (code) {
+      if (pushSelectedLangs.has(code)) {
+        pushSelectedLangs.delete(code);
+      } else {
+        pushSelectedLangs.add(code);
+      }
+      renderPushLanguageUI();
+    };
+    window.selectAllPushLanguages = function () {
+      pushSelectedLangs.clear();
+      renderPushLanguageUI();
+    };
+    window.clearPushLanguageSelection = function () {
+      pushSelectedLangs.clear();
+      pushLangSearchQuery = "";
+      const s = document.getElementById("pushLangSearchInput");
+      if (s) s.value = "";
+      renderPushLanguageUI();
+    };
+    window.filterPushLangChips = function (val) {
+      pushLangSearchQuery = typeof val === "string" ? val : "";
+      renderPushLanguageUI();
+    };
+
     async function loadPushSuiteData() {
       const secret = getAdminSecret();
       if (!secret) return;
@@ -3133,7 +3300,10 @@ Issuing Authority: Grievance Officer, HASHGANG SOLUTIONS PRIVATE LIMITED`;
         if (res.ok) {
           const data = await res.json();
           const count = data.activeSubscribers || 0;
+          pushTotalSubscribers = count;
+          pushSubscribersByLang = (data && data.byLanguage && typeof data.byLanguage === "object") ? data.byLanguage : {};
           document.getElementById("statPushSubscribers").textContent = `${count} Reachable Devices`;
+          renderPushLanguageUI();
           appendPushLog(`Active WebPush subscribers in database: ${count}`, "info");
         } else {
           document.getElementById("statPushSubscribers").textContent = "Stats unavailable";
@@ -3290,7 +3460,11 @@ Issuing Authority: Grievance Officer, HASHGANG SOLUTIONS PRIVATE LIMITED`;
       const body = document.getElementById("pushBodyInput").value.trim();
       const media = document.getElementById("pushMediaInput").value.trim();
       const url = document.getElementById("pushUrlInput").value.trim() || "/";
-      const audience = document.getElementById("statPushSubscribers").textContent || "Active Devices";
+      const targetCount = getTargetedPushCount();
+      const selectedNames = Array.from(pushSelectedLangs).map(getPushLangLabel);
+      const audience = pushSelectedLangs.size === 0
+        ? `${targetCount} Devices (All Languages)`
+        : `${targetCount} Devices (${selectedNames.join(", ")})`;
 
       document.getElementById("modalValTitle").textContent = title;
       document.getElementById("modalValBody").textContent = body;
@@ -3321,6 +3495,11 @@ Issuing Authority: Grievance Officer, HASHGANG SOLUTIONS PRIVATE LIMITED`;
         return false;
       }
 
+      if (getTargetedPushCount() === 0) {
+        appendPushLog("⚠️ Broadcast skipped: 0 reachable devices match the selected language(s).", "error");
+        return false;
+      }
+
       openPushConfirmModal();
     }
 
@@ -3333,10 +3512,7 @@ Issuing Authority: Grievance Officer, HASHGANG SOLUTIONS PRIVATE LIMITED`;
       const media = document.getElementById("pushMediaInput").value.trim();
       const actionUrl = document.getElementById("pushUrlInput").value.trim() || "/";
       const tag = document.getElementById("pushTagInput").value;
-      const langSelect = document.getElementById("pushTargetLangSelect");
-      const targetLangs = langSelect
-        ? Array.from(langSelect.selectedOptions).map((o) => o.value).filter(Boolean)
-        : ["all"];
+      const targetLangs = pushSelectedLangs.size > 0 ? Array.from(pushSelectedLangs) : ["all"];
       const submitBtn = document.getElementById("btnPushSubmit");
 
       submitBtn.disabled = true;
@@ -3376,7 +3552,7 @@ Issuing Authority: Grievance Officer, HASHGANG SOLUTIONS PRIVATE LIMITED`;
         appendPushLog(`❌ Network error while broadcasting: ${err.message}`, "error");
       } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> Send Broadcast Notification`;
+        updatePushAudienceUI();
       }
     }
 
