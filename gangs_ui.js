@@ -188,7 +188,10 @@ window.switchToGlobalHashGang = function () {
   window.currentGangCode = null;
   window.currentGangMeta = null;
   if (typeof renderProfileEditorChips === "function") renderProfileEditorChips();
-  if (typeof socket !== "undefined" && socket && socket.connected) {
+  lastGroupJoinEmitTime = 0;
+  if (typeof joinGroupChatOnConnect === "function") {
+    joinGroupChatOnConnect();
+  } else if (typeof socket !== "undefined" && socket && socket.connected) {
     const profForJoin = typeof getSavedUserProfile === "function" ? getSavedUserProfile() : { languages: [] };
     socket.emit("join_group_chat", {
       nickname: typeof currentNickname !== "undefined" ? currentNickname : "Stranger",
@@ -440,7 +443,7 @@ function renderPublicGangsList(gangs, officialRegional = null) {
   const q = (document.getElementById("v2-gangs-search-input")?.value || "").trim().toLowerCase();
   const showOfficialFirst = !q || "hashgang".includes(q) || "lounge".includes(q);
   const officialCardHtml = showOfficialFirst ? `
-    <div class="v2-gang-card" onclick="switchToPublicLounge(); closeV2GangsModal();" style="border-color:rgba(52,211,153,0.4); background:linear-gradient(135deg, rgba(16,185,129,0.12), rgba(15,23,42,0.75));">
+    <div class="v2-gang-card" onclick="switchToGlobalHashGang(); closeV2GangsModal();" style="border-color:rgba(52,211,153,0.4); background:linear-gradient(135deg, rgba(16,185,129,0.12), rgba(15,23,42,0.75));">
       <div class="v2-gang-card-left">
         <img src="logo-sm.webp" alt="HashGANG" class="v2-gang-card-logo" />
         <div class="v2-gang-card-info">
