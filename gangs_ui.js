@@ -163,16 +163,6 @@ function updateGangNudgeBarUI() {
       timerEl.textContent = `⏳ ${exp.text} • ${window.t ? window.t("gangs.only_invited", "Only invited friends can join") : "Only invited friends can join"}`;
       timerEl.style.color = exp.urgent ? "#fcd34d" : "#cbd5e1";
     }
-  } else if (meta && meta.isOfficialRegionalGang && meta.autoJoinedRegional) {
-    bar.classList.remove("hidden");
-    if (invitePill) invitePill.classList.add("hidden");
-    if (shareBtn) shareBtn.classList.add("hidden");
-    if (timerEl) {
-      const joinedLbl = window.t ? window.t("gangs.auto_joined_pill", "📍 Joined {{name}}", { name: meta.gangName || meta.gangCode }) : `📍 Joined ${meta.gangName || meta.gangCode}`;
-      const switchLbl = window.t ? window.t("gangs.switch_global_btn", "Switch to Global") : "Switch to Global";
-      timerEl.innerHTML = `<span>${_gangEsc(joinedLbl)}</span> <button type="button" class="v2-nudge-switch-btn" onclick="switchToGlobalHashGang()">${_gangEsc(switchLbl)}</button>`;
-      timerEl.style.color = "#e2e8f0";
-    }
   } else {
     bar.classList.add("hidden");
   }
@@ -184,13 +174,26 @@ window.filterCreateGangLangChips = function (val) {
 };
 
 window.switchToGlobalHashGang = function () {
-  try { localStorage.setItem("hg_explicit_global_choice", "1"); } catch (e) {}
+  try {
+    localStorage.setItem("hg_explicit_global_choice", "1");
+    localStorage.setItem("hg_launch_gang", "GLOBAL");
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("gang")) {
+      url.searchParams.delete("gang");
+      window.history.replaceState({}, "", url.toString());
+    }
+  } catch (e) {}
   window.currentGangCode = null;
   window.currentGangMeta = null;
+  if (typeof renderProfileEditorChips === "function") renderProfileEditorChips();
   if (typeof socket !== "undefined" && socket && socket.connected) {
+    const profForJoin = typeof getSavedUserProfile === "function" ? getSavedUserProfile() : { languages: [] };
     socket.emit("join_group_chat", {
       nickname: typeof currentNickname !== "undefined" ? currentNickname : "Stranger",
       anonUserId: typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : "",
+      browserLangs: Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : (navigator.language ? [navigator.language] : []),
+      appLang: typeof window.getAppLanguage === "function" ? window.getAppLanguage() : "en",
+      profileLangs: Array.isArray(profForJoin.languages) ? profForJoin.languages : [],
       explicitGlobal: true,
     });
   }
@@ -657,6 +660,17 @@ function reportCurrentGang() {
 function joinCustomGangByCode(code) {
   const clean = String(code || "").trim().toUpperCase();
   if (!clean) return;
+  try {
+    const isRegional = typeof PROFILE_LANGUAGE_OPTIONS !== "undefined" &&
+      PROFILE_LANGUAGE_OPTIONS.some((l) => l && l !== "English" && l.toUpperCase() === clean);
+    if (isRegional) {
+      localStorage.removeItem("hg_explicit_global_choice");
+      if (localStorage.getItem("hg_launch_gang") === "GLOBAL") {
+        localStorage.setItem("hg_launch_gang", "auto");
+      }
+      if (typeof renderProfileEditorChips === "function") renderProfileEditorChips();
+    }
+  } catch (e) {}
   window.currentGangCode = clean;
   try {
     const url = new URL(window.location.href);

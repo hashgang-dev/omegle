@@ -534,7 +534,7 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v498";
+const APP_CLIENT_VERSION = "v502";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -1686,6 +1686,8 @@ function initSocketConnection() {
         socket.emit("register_user_session", {
           anonUserId: myUid,
           nickname: currentNickname || "Stranger",
+          browserLangs: Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : (navigator.language ? [navigator.language] : []),
+          appLang: typeof window.getAppLanguage === "function" ? window.getAppLanguage() : "en",
           hardware: (typeof getClientHardwareTelemetry === "function") ? getClientHardwareTelemetry() : null
         });
         if (typeof syncSavedProfileOnConnect === "function") {
@@ -7226,9 +7228,17 @@ function confirmAgeAndEnter() {
   localStorage.setItem("hg_18_confirmed", "true");
   if (!window.currentGangCode && window._ageGateSuggestedGang && window._ageGateSuggestedGang.gangCode) {
     if (window._ageGateRoomChoice === "global") {
-      try { localStorage.setItem("hg_explicit_global_choice", "1"); } catch (e) {}
+      try {
+        localStorage.setItem("hg_explicit_global_choice", "1");
+        localStorage.setItem("hg_launch_gang", "GLOBAL");
+      } catch (e) {}
     } else {
-      try { localStorage.removeItem("hg_explicit_global_choice"); } catch (e) {}
+      try {
+        localStorage.removeItem("hg_explicit_global_choice");
+        if (localStorage.getItem("hg_launch_gang") === "GLOBAL") {
+          localStorage.setItem("hg_launch_gang", "auto");
+        }
+      } catch (e) {}
       window.currentGangCode = window._ageGateSuggestedGang.gangCode;
     }
   }
@@ -7408,11 +7418,12 @@ function joinGroupChatOnConnect() {
   if (window.currentGangCode) {
     payload.gangCode = window.currentGangCode;
   } else {
-    try {
-      if (localStorage.getItem("hg_explicit_global_choice") === "1") {
-        payload.explicitGlobal = true;
-      }
-    } catch (e) {}
+    const launchPref = typeof getLaunchGangPreference === "function" ? getLaunchGangPreference() : "auto";
+    if (launchPref === "GLOBAL") {
+      payload.explicitGlobal = true;
+    } else if (launchPref && launchPref !== "auto" && !window.pendingV2RequestedRoom) {
+      payload.launchGangCode = launchPref;
+    }
     if (window.pendingV2RequestedRoom) {
       payload.requestedRoomNumber = window.pendingV2RequestedRoom;
     }
@@ -8971,12 +8982,21 @@ function renderWelcomeKnowledgeCard(roomNumber = 1) {
         <i class="fa-solid fa-comment-dots"></i> <span>${window.t ? window.t("drawer.text_chat", "Text Chat") : "Text Chat"}</span>
       </button>
     </div>
-    ${!(window.currentGangMeta && window.currentGangMeta.isCustomGang) ? `
+    ${window.currentGangMeta && window.currentGangMeta.isOfficialRegionalGang ? `
+      <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+        <button type="button" onclick="switchToGlobalHashGang()" style="flex:1; min-width:130px; display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 12px; border-radius:10px; background:linear-gradient(135deg, rgba(56,189,248,0.14), rgba(99,102,241,0.14)); border:1px solid rgba(56,189,248,0.32); color:#e0f2fe; font-size:0.78rem; font-weight:600; cursor:pointer;">
+          <span>🌐 ${window.t ? window.t("gangs.switch_global_btn", "Switch to Global") : "Switch to Global"}</span>
+        </button>
+        <button type="button" onclick="openV2GangsModal()" style="flex:1; min-width:130px; display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 12px; border-radius:10px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.14); color:#cbd5e1; font-size:0.78rem; font-weight:600; cursor:pointer;">
+          <span>${window.t ? window.t("welcome.explore_local", "Explore Local #GANGs") : "Explore Local #GANGs"}</span>
+        </button>
+      </div>
+    ` : (!(window.currentGangMeta && window.currentGangMeta.isCustomGang) ? `
       <button type="button" onclick="openV2GangsModal()" style="margin-top:8px; width:100%; display:flex; align-items:center; justify-content:space-between; padding:9px 12px; border-radius:10px; background:linear-gradient(135deg, rgba(56,189,248,0.12), rgba(99,102,241,0.12)); border:1px solid rgba(56,189,248,0.28); color:#e0f2fe; font-size:0.78rem; font-weight:600; cursor:pointer;">
         <span>🌐 ${window.t ? window.t("welcome.explore_local", "Explore Local #GANGs") : "Explore Local #GANGs"}</span>
         <span style="font-size:0.72rem; color:#7dd3fc; font-weight:500;"><span id="v2-welcome-local-lang-label">${escapeHtml(getWelcomeLocalLanguageLabel())}</span> <i class="fa-solid fa-chevron-right" style="font-size:0.65rem; margin-left:3px;"></i></span>
       </button>
-    ` : ""}
+    ` : "")}
     ${window.currentGangMeta && window.currentGangMeta.isCustomGang && !window.currentGangMeta.isOfficialRegionalGang ? `
       <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
         <button type="button" class="v2-gang-mini-btn" style="flex:1; justify-content:center; padding:8px;" onclick="copyCurrentGangInviteLink()">
@@ -13514,6 +13534,8 @@ function openV2SettingsModal(e) {
 
   const modal = document.getElementById("v2-settings-modal");
   if (!modal) return;
+  window._settingsInitialLaunchPref = typeof getLaunchGangPreference === "function" ? getLaunchGangPreference() : "auto";
+  window._settingsLaunchPrefDirty = false;
 
   // 1. Sync Handle / Nickname
   const nickInput = document.getElementById("v2-settings-nick-input");
@@ -13611,6 +13633,39 @@ function openV2SettingsModal(e) {
   }
 }
 
+function applyPendingLaunchGangOnSettingsExit() {
+  if (!window._settingsLaunchPrefDirty) return;
+  const nextPref = typeof getLaunchGangPreference === "function" ? getLaunchGangPreference() : "auto";
+  const prevPref = window._settingsInitialLaunchPref || "auto";
+  window._settingsLaunchPrefDirty = false;
+  window._settingsInitialLaunchPref = nextPref;
+  if (nextPref === prevPref) return;
+  if (typeof inCall !== "undefined" && inCall) return;
+
+  const curCode = window.currentGangCode ? String(window.currentGangCode).trim().toUpperCase() : "";
+  const isOfficialRegional = curCode && typeof PROFILE_LANGUAGE_OPTIONS !== "undefined" &&
+    PROFILE_LANGUAGE_OPTIONS.some((l) => l && l !== "English" && l.toUpperCase() === curCode);
+  const isInPublicOrRegional = !curCode || isOfficialRegional;
+
+  if (!isInPublicOrRegional) {
+    v2ShowToast(`🚀 ${getLaunchGangDisplayLabel()}`, 2200);
+    return;
+  }
+  if (nextPref === "GLOBAL") {
+    if (curCode && typeof switchToGlobalHashGang === "function") {
+      switchToGlobalHashGang();
+    }
+  } else if (nextPref && nextPref !== "auto") {
+    if (curCode !== nextPref && typeof joinCustomGangByCode === "function") {
+      joinCustomGangByCode(nextPref);
+    }
+  } else {
+    if (typeof switchToPublicLounge === "function") {
+      switchToPublicLounge();
+    }
+  }
+}
+
 function closeV2SettingsModal(e) {
   const modal = document.getElementById("v2-settings-modal");
   if (modal) modal.classList.add("hidden");
@@ -13624,6 +13679,7 @@ function closeV2SettingsModal(e) {
       history.replaceState(null, "", window.location.pathname + window.location.search);
     } catch (e) {}
   }
+  applyPendingLaunchGangOnSettingsExit();
 }
 
 // Native Hardware Back Button & Hash Routing Support
@@ -13642,13 +13698,21 @@ window.addEventListener("popstate", () => {
     return;
   }
 
+  // 2b. If Profile Picker modal is open, close it cleanly on Back
+  const pickerModal = document.getElementById("v2-profile-picker-modal");
+  if (pickerModal && !pickerModal.classList.contains("hidden")) {
+    closeProfilePickerModal();
+  }
+
   // 3. Settings modal back routing
   const modal = document.getElementById("v2-settings-modal");
   if (modal) {
     if (window.location.hash === "#settings") {
       openV2SettingsModal();
     } else {
+      const wasOpen = !modal.classList.contains("hidden");
       modal.classList.add("hidden");
+      if (wasOpen) applyPendingLaunchGangOnSettingsExit();
     }
   }
   if (window.location.hash === "#banner" || window.location.hash === "#notifications") {
@@ -14820,15 +14884,33 @@ function openProfilePickerModal(mode) {
   activeProfilePickerMode = mode;
   const modal = document.getElementById("v2-profile-picker-modal");
   if (!modal) return;
+  modal.classList.toggle("is-fullscreen", mode === "languages");
+  if (mode === "languages") {
+    const settingsModal = document.getElementById("v2-settings-modal");
+    if (!settingsModal || settingsModal.classList.contains("hidden")) {
+      window._settingsInitialLaunchPref = typeof getLaunchGangPreference === "function" ? getLaunchGangPreference() : "auto";
+      window._settingsLaunchPrefDirty = false;
+    }
+  }
   renderProfilePickerModalBody();
   modal.classList.remove("hidden");
 }
 
 function closeProfilePickerModal(event) {
   if (event && event.target && event.currentTarget && event.target !== event.currentTarget) return;
+  const prevMode = activeProfilePickerMode;
   activeProfilePickerMode = null;
   const modal = document.getElementById("v2-profile-picker-modal");
-  if (modal) modal.classList.add("hidden");
+  if (modal) {
+    modal.classList.add("hidden");
+    modal.classList.remove("is-fullscreen");
+  }
+  if (prevMode === "languages") {
+    const settingsModal = document.getElementById("v2-settings-modal");
+    if (!settingsModal || settingsModal.classList.contains("hidden")) {
+      applyPendingLaunchGangOnSettingsExit();
+    }
+  }
 }
 
 function renderProfilePickerModalBody() {
@@ -14884,10 +14966,54 @@ function renderProfilePickerModalBody() {
   } else if (activeProfilePickerMode === "languages") {
     if (titleEl) titleEl.textContent = window.t ? window.t("profile.languages_spoken", "Languages Spoken") : "Languages Spoken";
     if (subEl) subEl.textContent = window.t ? window.t("profile.select_up_to_5", "Select up to 5 ({{n}}/5 selected)", { n: prof.languages.length }) : `Select up to 5 (${prof.languages.length}/5 selected)`;
+    const existingSearch = document.getElementById("v2-lang-picker-search");
+    const prevQuery = existingSearch ? existingSearch.value : "";
+    const curPref = getLaunchGangPreference();
     const searchPh = window.t ? window.t("profile.search_languages", "Search languages...") : "Search languages...";
-    bodyEl.innerHTML = `<input type="search" id="v2-lang-picker-search" class="v2-lang-search-input" placeholder="${escapeHtml(searchPh)}" oninput="filterProfileLanguageChips(this.value)" autocomplete="off" /><div class="v2-editor-chips-wrap" id="v2-lang-picker-chips">${PROFILE_LANGUAGE_OPTIONS.map(l =>
-      `<button type="button" class="v2-editor-chip ${prof.languages.includes(l) ? "active" : ""}" data-lang-label="${escapeHtml(l.toLowerCase())}" onclick="toggleProfileLanguage('${escapeHtml(l)}')">${escapeHtml(l)}</button>`
-    ).join("")}</div>`;
+    const autoLabel = window.t ? window.t("profile.launch_auto", "✨ Auto") : "✨ Auto";
+    const globalLabel = window.t ? window.t("profile.launch_global", "🌐 Global (#GANG)") : "🌐 Global (#GANG)";
+    const launchBtnLabel = window.t ? window.t("profile.launch_gang", "Launch #GANG") : "Launch #GANG";
+    const selectedLangs = PROFILE_LANGUAGE_OPTIONS.filter((l) => prof.languages.includes(l));
+    const otherLangs = PROFILE_LANGUAGE_OPTIONS.filter((l) => !prof.languages.includes(l));
+    const orderedLangs = [...selectedLangs, ...otherLangs];
+
+    const rowsHtml = orderedLangs.map((l) => {
+      const isSpoken = prof.languages.includes(l);
+      const isEn = l === "English";
+      const targetCode = isEn ? "GLOBAL" : l.toUpperCase();
+      const isLaunch = curPref === targetCode;
+      return `<div class="v2-lang-list-row ${isSpoken ? "is-spoken" : ""} ${isLaunch ? "is-launch" : ""}" data-lang-label="${escapeHtml(l.toLowerCase())}">
+        <button type="button" class="v2-lang-check-btn" onclick="toggleProfileLanguage('${escapeHtml(l)}')">
+          <span class="v2-lang-check-box ${isSpoken ? "checked" : ""}">${isSpoken ? '<i class="fa-solid fa-check"></i>' : ""}</span>
+          <span>${escapeHtml(l)}</span>
+        </button>
+        <button type="button" class="v2-lang-launch-radio ${isLaunch ? "active" : ""}" onclick="selectLaunchGangForLanguage('${escapeHtml(l)}')">
+          <span class="v2-lang-radio-dot"></span>
+          <span>🚀</span>
+        </button>
+      </div>`;
+    }).join("");
+
+    bodyEl.innerHTML = `<div class="v2-lang-list-wrap">
+      <input type="search" id="v2-lang-picker-search" class="v2-lang-search-input" value="${escapeHtml(prevQuery)}" placeholder="${escapeHtml(searchPh)}" oninput="filterProfileLanguageChips(this.value)" autocomplete="off" />
+      <div class="v2-lang-list-row ${curPref === "auto" ? "is-launch" : ""}" data-lang-label="auto">
+        <div class="v2-lang-check-btn" style="cursor:default;"><span>${escapeHtml(autoLabel)}</span></div>
+        <button type="button" class="v2-lang-launch-radio ${curPref === "auto" ? "active" : ""}" onclick="selectLaunchGangPreference('auto')">
+          <span class="v2-lang-radio-dot"></span>
+          <span>${escapeHtml(launchBtnLabel)}</span>
+        </button>
+      </div>
+      <div class="v2-lang-list-row ${curPref === "GLOBAL" ? "is-launch" : ""}" data-lang-label="global">
+        <div class="v2-lang-check-btn" style="cursor:default;"><span>${escapeHtml(globalLabel)}</span></div>
+        <button type="button" class="v2-lang-launch-radio ${curPref === "GLOBAL" ? "active" : ""}" onclick="selectLaunchGangPreference('GLOBAL')">
+          <span class="v2-lang-radio-dot"></span>
+          <span>${escapeHtml(launchBtnLabel)}</span>
+        </button>
+      </div>
+      <div class="v2-lang-list-colhead"><span>${escapeHtml(window.t ? window.t("profile.languages", "Languages") : "Languages")}</span><span>${escapeHtml(launchBtnLabel)}</span></div>
+      <div id="v2-lang-picker-chips" style="display:flex;flex-direction:column;gap:8px;">${rowsHtml}</div>
+    </div>`;
+    if (prevQuery) filterProfileLanguageChips(prevQuery);
   } else if (activeProfilePickerMode === "interests") {
     if (titleEl) titleEl.textContent = window.t ? window.t("profile.interests", "Interests") : "Interests";
     if (subEl) subEl.textContent = window.t ? window.t("profile.select_up_to_5", "Select up to 5 ({{n}}/5 selected)", { n: prof.interests.length }) : `Select up to 5 (${prof.interests.length}/5 selected)`;
@@ -14896,6 +15022,65 @@ function renderProfilePickerModalBody() {
     ).join("")}</div>`;
   }
 }
+
+function getLaunchGangPreference() {
+  try {
+    const raw = String(localStorage.getItem("hg_launch_gang") || "").trim().toUpperCase();
+    if (raw && raw !== "AUTO") return raw;
+    if (localStorage.getItem("hg_explicit_global_choice") === "1") return "GLOBAL";
+  } catch (e) {}
+  return "auto";
+}
+
+function getLaunchGangDisplayLabel() {
+  const pref = getLaunchGangPreference();
+  if (pref === "GLOBAL") {
+    return window.t ? window.t("profile.launch_global", "🌐 Global (#GANG)") : "🌐 Global (#GANG)";
+  }
+  if (pref && pref !== "auto") {
+    const matchLang = PROFILE_LANGUAGE_OPTIONS.find((l) => l && l.toUpperCase() === pref);
+    return matchLang ? `🚀 ${matchLang} (#${pref})` : `🚀 #${pref}`;
+  }
+  const prof = typeof getSavedUserProfile === "function" ? getSavedUserProfile() : { languages: [] };
+  const regional = (prof.languages || []).filter((l) => l && l !== "English");
+  const autoBase = window.t ? window.t("profile.launch_auto", "✨ Auto") : "✨ Auto";
+  return regional.length > 0 ? `${autoBase} (${regional[0]})` : autoBase;
+}
+
+function selectLaunchGangPreference(val) {
+  const norm = String(val || "auto").trim();
+  const upper = norm.toUpperCase();
+  const finalVal = (upper === "AUTO" || !norm) ? "auto" : upper;
+  try {
+    localStorage.setItem("hg_launch_gang", finalVal);
+    if (finalVal === "GLOBAL") {
+      localStorage.setItem("hg_explicit_global_choice", "1");
+    } else {
+      localStorage.removeItem("hg_explicit_global_choice");
+    }
+  } catch (e) {}
+  window._settingsLaunchPrefDirty = true;
+  renderProfileEditorChips();
+  v2ShowToast(`🚀 ${getLaunchGangDisplayLabel()}`, 1800);
+}
+
+function selectLaunchGangForLanguage(lang) {
+  const prof = getSavedUserProfile();
+  if (!prof.languages.includes(lang)) {
+    if (prof.languages.length >= 5) {
+      v2ShowToast(window.t ? window.t("profile.max_langs", "You can select up to 5 languages.") : "You can select up to 5 languages.", 2000);
+      return;
+    }
+    prof.languages.push(lang);
+    saveUserProfileLocalAndSync(prof);
+    if (typeof refreshMyAndJoinedGangs === "function") refreshMyAndJoinedGangs();
+  }
+  const target = lang === "English" ? "GLOBAL" : lang.toUpperCase();
+  selectLaunchGangPreference(target);
+}
+window.getLaunchGangPreference = getLaunchGangPreference;
+window.selectLaunchGangPreference = selectLaunchGangPreference;
+window.selectLaunchGangForLanguage = selectLaunchGangForLanguage;
 
 function renderProfileEditorChips() {
   const prof = getSavedUserProfile();
@@ -14906,6 +15091,7 @@ function renderProfileEditorChips() {
   const sumAvatarTxt = document.getElementById("v2-summary-avatar-text");
   const sumMoodTxt = document.getElementById("v2-summary-mood-text");
   const sumLangsTxt = document.getElementById("v2-summary-langs-text");
+  const sumLaunchGangTxt = document.getElementById("v2-summary-launch-gang-text");
   const sumIntTxt = document.getElementById("v2-summary-interests-text");
 
   if (sumAvatarEl) {
@@ -14923,10 +15109,11 @@ function renderProfileEditorChips() {
     sumMoodTxt.textContent = prof.mood ? translateProfileMoodLabel(prof.mood) : (window.t ? window.t("profile.none", "None") : "None");
   }
   if (sumLangsTxt) {
+    const launchBadge = `<span class="v2-summary-mini-chip launch-badge">${escapeHtml(getLaunchGangDisplayLabel())}</span>`;
     if (prof.languages.length > 0) {
-      sumLangsTxt.innerHTML = `<div class="v2-summary-chips-wrap">${prof.languages.map(l => `<span class="v2-summary-mini-chip lang">${escapeHtml(l)}</span>`).join("")}</div>`;
+      sumLangsTxt.innerHTML = `<div class="v2-summary-chips-wrap">${prof.languages.map(l => `<span class="v2-summary-mini-chip lang">${escapeHtml(l)}</span>`).join("")}${launchBadge}</div>`;
     } else {
-      sumLangsTxt.textContent = window.t ? window.t("profile.none", "None") : "None";
+      sumLangsTxt.innerHTML = `<div class="v2-summary-chips-wrap">${launchBadge}</div>`;
     }
   }
   if (sumIntTxt) {
@@ -14963,11 +15150,11 @@ function toggleProfileMood(moodKey) {
 
 function filterProfileLanguageChips(val) {
   const q = (val || "").trim().toLowerCase();
-  const wrap = document.getElementById("v2-lang-picker-chips");
-  if (!wrap) return;
-  wrap.querySelectorAll(".v2-editor-chip").forEach((btn) => {
-    const lbl = (btn.getAttribute("data-lang-label") || btn.textContent || "").toLowerCase();
-    btn.style.display = !q || lbl.includes(q) ? "" : "none";
+  const body = document.getElementById("v2-profile-picker-body");
+  if (!body) return;
+  body.querySelectorAll(".v2-editor-chip, .v2-lang-list-row").forEach((el) => {
+    const lbl = (el.getAttribute("data-lang-label") || el.textContent || "").toLowerCase();
+    el.style.display = !q || lbl.includes(q) ? "" : "none";
   });
 }
 window.filterProfileLanguageChips = filterProfileLanguageChips;
@@ -14977,6 +15164,15 @@ function toggleProfileLanguage(lang) {
   const idx = prof.languages.indexOf(lang);
   if (idx >= 0) {
     prof.languages.splice(idx, 1);
+    const curLaunch = getLaunchGangPreference();
+    const removedCode = lang === "English" ? "GLOBAL" : lang.toUpperCase();
+    if (curLaunch === removedCode) {
+      try {
+        localStorage.setItem("hg_launch_gang", "auto");
+        localStorage.removeItem("hg_explicit_global_choice");
+      } catch (e) {}
+      window._settingsLaunchPrefDirty = true;
+    }
   } else {
     if (prof.languages.length >= 5) {
       v2ShowToast(window.t ? window.t("profile.max_langs", "You can select up to 5 languages.") : "You can select up to 5 languages.", 2000);
