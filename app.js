@@ -534,12 +534,12 @@ function initV2App() {
   }, 30000);
 }
 
-const APP_CLIENT_VERSION = "v510";
+const APP_CLIENT_VERSION = "v511";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
   const _gangParam = new URLSearchParams(window.location.search).get("gang");
-  if (_gangParam && /^[a-z0-9]{4,8}$/i.test(_gangParam.trim())) {
+  if (_gangParam && /^[a-z0-9]{4,16}$/i.test(_gangParam.trim())) {
     window.currentGangCode = _gangParam.trim().toUpperCase();
   }
 } catch (e) {}
@@ -13568,6 +13568,7 @@ function openV2SettingsModal(e) {
   const modal = document.getElementById("v2-settings-modal");
   if (!modal) return;
   window._settingsInitialLaunchPref = typeof getLaunchGangPreference === "function" ? getLaunchGangPreference() : "auto";
+  window._settingsInitialAutoLang = typeof getAutoEffectiveSpokenLang === "function" ? getAutoEffectiveSpokenLang() : null;
   window._settingsLaunchPrefDirty = false;
 
   // 1. Sync Handle / Nickname
@@ -13666,13 +13667,25 @@ function openV2SettingsModal(e) {
   }
 }
 
+function getAutoEffectiveSpokenLang() {
+  const prof = typeof getSavedUserProfile === "function" ? getSavedUserProfile() : { languages: [] };
+  const regional = (prof.languages || []).filter((l) => l && l !== "English");
+  return regional.length > 0 ? regional[0] : null;
+}
+
 function applyPendingLaunchGangOnSettingsExit() {
-  if (!window._settingsLaunchPrefDirty) return;
   const nextPref = typeof getLaunchGangPreference === "function" ? getLaunchGangPreference() : "auto";
   const prevPref = window._settingsInitialLaunchPref || "auto";
+  const nextAutoLang = getAutoEffectiveSpokenLang();
+  const prevAutoLang = window._settingsInitialAutoLang || null;
+  const prefChanged = !!(window._settingsLaunchPrefDirty && nextPref !== prevPref);
+  const autoLangChanged = nextPref === "auto" && nextAutoLang !== prevAutoLang;
+
   window._settingsLaunchPrefDirty = false;
   window._settingsInitialLaunchPref = nextPref;
-  if (nextPref === prevPref) return;
+  window._settingsInitialAutoLang = nextAutoLang;
+
+  if (!prefChanged && !autoLangChanged) return;
   if (typeof inCall !== "undefined" && inCall) return;
 
   const curCode = window.currentGangCode ? String(window.currentGangCode).trim().toUpperCase() : "";
@@ -14897,6 +14910,7 @@ function openProfilePickerModal(mode) {
     const settingsModal = document.getElementById("v2-settings-modal");
     if (!settingsModal || settingsModal.classList.contains("hidden")) {
       window._settingsInitialLaunchPref = typeof getLaunchGangPreference === "function" ? getLaunchGangPreference() : "auto";
+      window._settingsInitialAutoLang = typeof getAutoEffectiveSpokenLang === "function" ? getAutoEffectiveSpokenLang() : null;
       window._settingsLaunchPrefDirty = false;
     }
   }
