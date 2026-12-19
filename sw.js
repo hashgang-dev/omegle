@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hashgang-v511';
+const CACHE_NAME = 'hashgang-v518';
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -9,9 +9,7 @@ const ASSETS_TO_CACHE = [
   '/bad_words_config.js',
   '/ludo_game.js',
   '/gangs_ui.js',
-  '/assets/dice-roll.mp3',
   '/rubberband-processor.js',
-  '/rubberband.wasm',
   '/soundtouch-processor.js',
   '/socket.io.min.js',
   '/ads.js',
@@ -21,7 +19,6 @@ const ASSETS_TO_CACHE = [
   '/favicon-32x32.png',
   '/favicon-48x48.png',
   '/favicon-192x192.png',
-  '/apple-touch-icon.png',
   '/apple-touch-icon.webp',
   '/assets/icons/icon-192x192.png',
   '/assets/icons/icon-512x512.png',
@@ -29,8 +26,6 @@ const ASSETS_TO_CACHE = [
   '/assets/icons/icon-maskable-512x512.png',
   '/logo.webp',
   '/logo-sm.webp',
-  '/og-image.webp',
-  '/logo.png',
   '/manifest.json'
 ];
 
@@ -106,7 +101,7 @@ self.addEventListener('fetch', (event) => {
           return networkResponse;
         }),
         new Promise((_, reject) => setTimeout(() => reject(new Error('sw_net_timeout')), 4000))
-      ]).catch(() => caches.match(event.request).then((cached) => cached || fetch(event.request)))
+      ]).catch(() => caches.match(event.request).then((cached) => cached || (typeof Response !== 'undefined' && Response.error ? Response.error() : new Response('', { status: 504 }))))
     );
   }
 });

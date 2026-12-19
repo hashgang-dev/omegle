@@ -945,31 +945,33 @@
       const dataArray = new Uint8Array(analyser.frequencyBinCount);
       function checkVolume() {
         if (!currentGame) return;
-        analyser.getByteFrequencyData(dataArray);
-        let sum = 0;
-        for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
-        const avg = sum / dataArray.length;
+        if (document.visibilityState !== "hidden") {
+          analyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+          const avg = sum / dataArray.length;
 
-        // Find corresponding player card
-        let targetColor = null;
-        if (id === "self") {
-          targetColor = currentGame.myColor;
-        } else {
-          const p = currentGame.players.find(x => x.socketId === id);
-          if (p) targetColor = p.color;
-        }
+          // Find corresponding player card
+          let targetColor = null;
+          if (id === "self") {
+            targetColor = currentGame.myColor;
+          } else {
+            const p = currentGame.players.find(x => x.socketId === id);
+            if (p) targetColor = p.color;
+          }
 
-        if (targetColor) {
-          const card = document.getElementById(`v2-ludo-p-${targetColor}`);
-          if (card) {
-            if (avg > 18) {
-              card.classList.add("speaking");
-            } else {
-              card.classList.remove("speaking");
+          if (targetColor) {
+            const card = document.getElementById(`v2-ludo-p-${targetColor}`);
+            if (card) {
+              if (avg > 18) {
+                card.classList.add("speaking");
+              } else {
+                card.classList.remove("speaking");
+              }
             }
           }
         }
-        requestAnimationFrame(checkVolume);
+        setTimeout(checkVolume, 100);
       }
       checkVolume();
     } catch (e) {}

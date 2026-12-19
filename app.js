@@ -528,13 +528,25 @@ function initV2App() {
   fetchActiveUsersBackend();
   fetchSelfBrandAdsFromBackend();
   setTimeout(prefetchV2AdsterraAd, 1200);
-  setInterval(fetchActiveUsersBackend, 15000);
   setInterval(() => {
-    recordSessionTimeBackend(30);
+    if (document.visibilityState !== "hidden") fetchActiveUsersBackend();
+  }, 15000);
+  setInterval(() => {
+    if (document.visibilityState !== "hidden") recordSessionTimeBackend(30);
   }, 30000);
+
+  if (typeof updatePwaInstallStateUI === "function") {
+    updatePwaInstallStateUI();
+  }
+  if (window.location.hash === "#banner" || window.location.hash === "#notifications") {
+    if (typeof showPeakNotificationPrompt === "function") showPeakNotificationPrompt();
+  }
+  setTimeout(() => {
+    if (typeof checkPeakNotificationReEngagement === "function") checkPeakNotificationReEngagement();
+  }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v511";
+const APP_CLIENT_VERSION = "v518";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -879,7 +891,9 @@ function registerV2ServiceWorker() {
 
       // Background Static Version Checks (initial check + periodic heartbeat every 5 mins)
       setTimeout(checkFrontendVersion, 6000);
-      setInterval(checkFrontendVersion, 300000);
+      setInterval(() => {
+        if (document.visibilityState !== "hidden") checkFrontendVersion();
+      }, 300000);
     });
   }
 }
@@ -912,6 +926,7 @@ function startBrandTitleAnimation() {
   };
 
   window._brandAnimTimer = setInterval(() => {
+    if (document.visibilityState === "hidden") return;
     const activeTitles = (window.currentGangMeta && window.currentGangMeta.isCustomGang && window.currentGangMeta.gangName)
       ? [window.currentGangMeta.gangName, "#GANG"]
       : defaultTitles;
@@ -1497,9 +1512,7 @@ function handleStrangerDisconnected(force = false) {
     }
     skippedPeersCooldownMapV2.delete(leavingPeerId);
   }
-  if (typeof inChatHeartbeatInterval !== "undefined" && inChatHeartbeatInterval) {
-    clearInterval(inChatHeartbeatInterval);
-  }
+  stopInChatHeartbeat();
   dismissV2AudioSharedMedia();
   dismissV2VideoSharedMedia();
   if (typeof dismiss1v1GameDock === "function") dismiss1v1GameDock(false);
@@ -1778,7 +1791,7 @@ function initSocketConnection() {
 
     socket.on("disconnect", (reason) => {
       console.warn("🔌 [Socket.io v2] Disconnected from Signaling Server. Reason:", reason);
-      if (inChatHeartbeatInterval) clearInterval(inChatHeartbeatInterval);
+      stopInChatHeartbeat();
 
       if (inCall && currentMatchTargetId) {
         // Update header indicator during grace window
@@ -1919,9 +1932,7 @@ function initSocketConnection() {
         acquireScreenWakeLock(); // Hold wake lock during 1v1 chat so mobile screen does not sleep
 
         // Start lightweight in-chat keepalive heartbeat (every 15s)
-        if (typeof inChatHeartbeatInterval !== "undefined" && inChatHeartbeatInterval) {
-          clearInterval(inChatHeartbeatInterval);
-        }
+        stopInChatHeartbeat();
         inChatHeartbeatInterval = setInterval(() => {
           if (inCall && currentMatchTargetId && socket && socket.connected) {
             socket.emit("signal", {
@@ -1930,7 +1941,7 @@ function initSocketConnection() {
               clientVersion: "v2"
             });
           } else if (!inCall) {
-            clearInterval(inChatHeartbeatInterval);
+            stopInChatHeartbeat();
           }
         }, 15000);
 
@@ -2724,6 +2735,12 @@ function initSocketConnection() {
           }
           if (liveGroupMsgCounter % 15 === 0) {
             handleInFeedPacingInjection(feed, liveGroupMsgCounter);
+          }
+        }
+
+        if (isNearBottom) {
+          while (feed.children.length > 100 && feed.firstElementChild) {
+            feed.removeChild(feed.firstElementChild);
           }
         }
 
@@ -4099,10 +4116,15 @@ async function createWebRTCPeerConnection(targetId, isInitiator) {
   }
 }
 
-function cleanupPeerConnection(isStrangerSkip = false) {
+function stopInChatHeartbeat() {
   if (typeof inChatHeartbeatInterval !== "undefined" && inChatHeartbeatInterval) {
     clearInterval(inChatHeartbeatInterval);
+    inChatHeartbeatInterval = null;
   }
+}
+
+function cleanupPeerConnection(isStrangerSkip = false) {
+  stopInChatHeartbeat();
   dismissV2AudioSharedMedia();
   dismissV2VideoSharedMedia();
   const startTs = currentCallStartTime || window.currentCallStartTime || 0;
@@ -4123,6 +4145,10 @@ function cleanupPeerConnection(isStrangerSkip = false) {
   }
   if (currentPeerConnection) {
     try {
+      currentPeerConnection.ontrack = null;
+      currentPeerConnection.onicecandidate = null;
+      currentPeerConnection.onconnectionstatechange = null;
+      currentPeerConnection.oniceconnectionstatechange = null;
       currentPeerConnection.close();
     } catch (e) {}
     currentPeerConnection = null;
@@ -4875,7 +4901,12 @@ function stopLocalMedia() {
     try { localStream.getTracks().forEach(track => track.stop()); } catch (e) {}
     localStream = null;
   }
+  if (el.localVideo) el.localVideo.srcObject = null;
+  if (el.remoteAudio) el.remoteAudio.srcObject = null;
   voiceDestinationNode = null;
+  if (voiceAudioCtx && voiceAudioCtx.state === "running") {
+    voiceAudioCtx.suspend().catch(() => {});
+  }
   resetMediaControlStates();
 }
 
@@ -11573,12 +11604,19 @@ let balloonGameState = {
 
 let balloonAudioCtx = null;
 function getBalloonAudioContext() {
+  if (typeof getSharedAudioContext === "function") {
+    const shared = getSharedAudioContext();
+    if (shared) {
+      if (shared.state === "suspended") shared.resume().catch(() => {});
+      return shared;
+    }
+  }
   if (!balloonAudioCtx) {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (AudioContextClass) balloonAudioCtx = new AudioContextClass();
   }
   if (balloonAudioCtx && balloonAudioCtx.state === "suspended") {
-    balloonAudioCtx.resume();
+    balloonAudioCtx.resume().catch(() => {});
   }
   return balloonAudioCtx;
 }
@@ -12081,79 +12119,17 @@ function drawBalloon(ctx, b) {
   ctx.fillStyle = b.color.hex;
   ctx.fill();
 
-  // Balloon Body Oval
+  // Balloon Body Oval with glossy radial gradient
+  const grad = ctx.createRadialGradient(x - rx * 0.35, y - ry * 0.35, 2, x, y, ry * 1.1);
+  grad.addColorStop(0, "#ffffff");
+  grad.addColorStop(0.25, b.color.hex);
+  grad.addColorStop(1, b.color.hex);
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  ctx.fillStyle = b.color.hex;
+  ctx.fillStyle = grad;
   ctx.shadowColor = b.color.hex;
-  ctx.shadowBlur = 8;
+  ctx.shadowBlur = 10;
   ctx.fill();
-
-  // Glossy Specular Highlight
-  ctx.beginPath();
-  ctx.ellipse(x - (rx * 0.35), y - (ry * 0.35), rx * 0.3, ry * 0.4, -0.4, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
-  ctx.shadowBlur = 0;
-  ctx.fill();
-
-  ctx.restore();
-}
-
-function drawLevelDivider(ctx, d, height) {
-  ctx.save();
-  const x = d.x;
-
-  // 1. Vertical glowing laser ribbon beam
-  const grad = ctx.createLinearGradient(x, 0, x, height);
-  grad.addColorStop(0, "rgba(255, 255, 255, 0)");
-  grad.addColorStop(0.2, d.colorHex);
-  grad.addColorStop(0.5, "#ffffff");
-  grad.addColorStop(0.8, d.colorHex);
-  grad.addColorStop(1, "rgba(255, 255, 255, 0)");
-
-  ctx.strokeStyle = grad;
-  ctx.lineWidth = 2.5;
-  ctx.shadowColor = d.colorHex;
-  ctx.shadowBlur = 12;
-
-  ctx.beginPath();
-  ctx.moveTo(x, 2);
-  ctx.lineTo(x, height - 2);
-  ctx.stroke();
-
-  // 2. Floating High-Contrast Pill Banner
-  const pillW = 146;
-  const pillH = 24;
-  const pillX = x - (pillW / 2);
-  const pillY = (height / 2) - (pillH / 2);
-  const radius = 12;
-
-  ctx.shadowBlur = 14;
-  ctx.shadowColor = d.colorHex;
-  ctx.fillStyle = "rgba(12, 8, 22, 0.94)";
-  ctx.strokeStyle = d.colorHex;
-  ctx.lineWidth = 1.5;
-
-  ctx.beginPath();
-  if (typeof ctx.roundRect === "function") {
-    ctx.roundRect(pillX, pillY, pillW, pillH, radius);
-  } else {
-    ctx.rect(pillX, pillY, pillW, pillH);
-  }
-  ctx.fill();
-  ctx.stroke();
-
-  // 3. Text: 🏁 LVL X • POP COLOR 🎯
-  ctx.shadowBlur = 0;
-  ctx.font = "bold 11px Inter, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-
-  ctx.fillStyle = "#ffffff";
-  ctx.fillText(`🏁 LVL ${d.level} • POP `, pillX + 52, pillY + (pillH / 2));
-
-  ctx.fillStyle = d.colorHex;
-  ctx.fillText(`${d.targetColor}!`, pillX + 115, pillY + (pillH / 2));
 
   ctx.restore();
 }
@@ -14255,22 +14231,6 @@ function dismissPeakNotificationPrompt() {
 function showPeakNotificationPrompt() {
   const banner = document.getElementById("v2-peak-notif-banner");
   if (banner) banner.classList.remove("hidden");
-}
-
-// Initialize on App Load
-if (typeof window !== "undefined") {
-  window.addEventListener("DOMContentLoaded", () => {
-    updatePwaInstallStateUI();
-
-    if (window.location.hash === "#banner" || window.location.hash === "#notifications") {
-      showPeakNotificationPrompt();
-    }
-
-    // Trigger Re-engagement prompt after 100s of active browsing
-    setTimeout(() => {
-      checkPeakNotificationReEngagement();
-    }, 100000);
-  });
 }
 
 // ============================================================================

@@ -121,6 +121,7 @@ function updateGangNameCounter() {
 }
 
 function _gangEsc(str) {
+  if (typeof escapeHtml === "function") return escapeHtml(str);
   return String(str || "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
