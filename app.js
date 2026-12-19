@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v518";
+const APP_CLIENT_VERSION = "v519";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -9005,12 +9005,32 @@ function renderLudoInviteCard(invite) {
   return card;
 }
 
+function hasSeenWelcomeMotiveToday() {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    return localStorage.getItem("hg_welcome_motive_seen_date") === today;
+  } catch (e) {
+    return false;
+  }
+}
+
+function markWelcomeMotiveSeenToday() {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    localStorage.setItem("hg_welcome_motive_seen_date", today);
+  } catch (e) {}
+}
+
 function renderWelcomeKnowledgeCard(roomNumber = 1) {
   const card = document.createElement("div");
   card.className = "v2-feed-welcome-card inline-welcome";
   card.id = "v2-feed-welcome-card";
   const nick = escapeHtml(currentNickname || "Anonymous");
   const remaining = typeof getActiveInviteCooldownRemaining === "function" ? getActiveInviteCooldownRemaining() : 0;
+  const showMotiveToday = !hasSeenWelcomeMotiveToday();
+  if (showMotiveToday) {
+    markWelcomeMotiveSeenToday();
+  }
 
   card.innerHTML = `
     <div class="v2-welcome-top">
@@ -9019,6 +9039,7 @@ function renderWelcomeKnowledgeCard(roomNumber = 1) {
           <h4>👋 ${window.t ? window.t("welcome.title", "Welcome to {{name}}", { name: window.currentGangMeta && window.currentGangMeta.isCustomGang ? _gangEsc(window.currentGangMeta.gangName) : "HashGANG" }) : ("Welcome to " + (window.currentGangMeta && window.currentGangMeta.isCustomGang ? _gangEsc(window.currentGangMeta.gangName) : "HashGANG"))} ✨</h4>
           <span class="v2-welcome-cooldown-badge ${remaining > 0 ? '' : 'hidden'}" id="v2-welcome-cooldown-indicator">${remaining > 0 ? '<i class="fa-solid fa-hourglass-half"></i> ' + (window.t ? window.t("welcome.wait_s", "Wait {{n}}s", { n: remaining }) : ("Wait " + remaining + "s")) : ''}</span>
         </div>
+        ${showMotiveToday ? `
         <div class="v2-welcome-motive-list">
           <div class="v2-motive-item">
             <span class="v2-motive-emoji">🫂</span>
@@ -9033,6 +9054,7 @@ function renderWelcomeKnowledgeCard(roomNumber = 1) {
             <span>${window.t ? window.t("welcome.motive3", "Be 100% Anonymous, 100% Respectful") : "Be 100% Anonymous, 100% Respectful"}</span>
           </div>
         </div>
+        ` : ""}
       </div>
     </div>
     <div class="v2-welcome-modes-strip">
@@ -13495,9 +13517,312 @@ function v21v1BalloonLoop(timestamp) {
     ctx.shadowBlur = 8;
     ctx.fill();
 
+    // Glossy Specular Highlight
+    ctx.beginPath();
+    ctx.ellipse(x - (rx * 0.35), y - (ry * 0.35), rx * 0.3, ry * 0.4, -0.4, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.shadowBlur = 0;
+    ctx.fill();
+
+    ctx.restore();
+
+    // Remove if floated past left edge
+    if (b.x < -40) {
+      v21v1BalloonGame.balloons.splice(i, 1);
+    }
+  }
+
+  // Update & Draw Pop Particles
+  for (let i = v21v1BalloonGame.particles.length - 1; i >= 0; i--) {
+    const p = v21v1BalloonGame.particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+    if (p.life <= 0) {
+      v21v1BalloonGame.particles.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * (p.life / 0.4), 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = Math.max(0, p.life / 0.4);
+    ctx.fill();
     ctx.restore();
   }
+
+  // Update & Draw Floating Score Texts (+10, -5)
+  if (v21v1BalloonGame.floatingTexts) {
+    for (let i = v21v1BalloonGame.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = v21v1BalloonGame.floatingTexts[i];
+      ft.y -= 30 * dt;
+      ft.alpha -= 1.5 * dt;
+
+      if (ft.alpha <= 0) {
+        v21v1BalloonGame.floatingTexts.splice(i, 1);
+      } else {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.fillStyle = ft.color;
+        ctx.font = "bold 13px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+    }
+  }
+
+  v21v1BalloonGame.animFrameId = requestAnimationFrame(v21v1BalloonLoop);
 }
+
+function handle1v1BalloonCanvasTap(e) {
+  if (!v21v1BalloonGame.active || v21v1BalloonGame.secondsLeft <= 0) return;
+
+  const canvas = v21v1BalloonGame.canvas;
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const clickX = e.clientX - rect.left;
+  const clickY = e.clientY - rect.top;
+
+  for (let i = v21v1BalloonGame.balloons.length - 1; i >= 0; i--) {
+    const b = v21v1BalloonGame.balloons[i];
+    const drawY = b.y + Math.sin(b.wobble || 0) * 4;
+    const dx = clickX - b.x;
+    const dy = clickY - drawY;
+    const distSq = dx * dx + dy * dy;
+
+    if (distSq <= (b.radiusX + 12) * (b.radiusX + 12)) {
+      const isTarget = b.colorName === v21v1BalloonGame.targetColor;
+
+      if (isTarget) {
+        v21v1BalloonGame.localScore += 10;
+        v21v1BalloonGame.targetPopsCount++;
+        if (typeof playBalloonSynthSound === "function") {
+          playBalloonSynthSound("pop_correct");
+        } else if (typeof playAudioChime === "function") {
+          playAudioChime("pop");
+        }
+        if (v21v1BalloonGame.floatingTexts) {
+          v21v1BalloonGame.floatingTexts.push({
+            x: b.x,
+            y: drawY,
+            text: "+10",
+            color: "#34d399",
+            alpha: 1.0,
+          });
+        }
+        for (let k = 0; k < 10; k++) {
+          const angle = Math.random() * Math.PI * 2;
+          const spd = 60 + Math.random() * 80;
+          v21v1BalloonGame.particles.push({
+            x: b.x,
+            y: drawY,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            size: 3 + Math.random() * 3,
+            color: b.colorHex,
+            life: 0.4,
+          });
+        }
+        if (v21v1BalloonGame.targetPopsCount % 5 === 0) {
+          rotate1v1TargetColor();
+        }
+      } else {
+        v21v1BalloonGame.localScore = Math.max(0, v21v1BalloonGame.localScore - 5);
+        if (typeof playBalloonSynthSound === "function") {
+          playBalloonSynthSound("pop_wrong");
+        } else if (typeof playAudioChime === "function") {
+          playAudioChime("disconnect");
+        }
+        if (v21v1BalloonGame.floatingTexts) {
+          v21v1BalloonGame.floatingTexts.push({
+            x: b.x,
+            y: drawY,
+            text: "-5",
+            color: "#ef4444",
+            alpha: 1.0,
+          });
+        }
+      }
+
+      v21v1BalloonGame.balloons.splice(i, 1);
+
+      const scoreEl = document.getElementById("v2-1v1-score-me");
+      if (scoreEl) scoreEl.textContent = v21v1BalloonGame.localScore;
+
+      const now = Date.now();
+      if ((now - v21v1BalloonGame.lastSyncTime > 200 || isTarget) && socket && socket.connected && currentMatchTargetId) {
+        v21v1BalloonGame.lastSyncTime = now;
+        socket.emit("signal", {
+          targetId: currentMatchTargetId,
+          signal: {
+            type: "1v1_game_balloon_score",
+            score: v21v1BalloonGame.localScore,
+          },
+          clientVersion: "v2",
+        });
+      }
+      break;
+    }
+  }
+}
+
+function handleRemote1v1BalloonScore(signal) {
+  if (!v21v1BalloonGame.active) return;
+  v21v1BalloonGame.remoteScore = signal.score || 0;
+  const peerEl = document.getElementById("v2-1v1-score-peer");
+  if (peerEl) peerEl.textContent = v21v1BalloonGame.remoteScore;
+}
+
+function finish1v1BalloonGame(fromRemote = false) {
+  if (!v21v1BalloonGame.active) return;
+  v21v1BalloonGame.active = false;
+
+  if (v21v1BalloonGame.timerInterval) {
+    clearInterval(v21v1BalloonGame.timerInterval);
+    v21v1BalloonGame.timerInterval = null;
+  }
+  if (v21v1BalloonGame.animFrameId) {
+    cancelAnimationFrame(v21v1BalloonGame.animFrameId);
+    v21v1BalloonGame.animFrameId = null;
+  }
+
+  if (!fromRemote && inCall && currentMatchTargetId && socket && socket.connected) {
+    socket.emit("signal", {
+      targetId: currentMatchTargetId,
+      signal: {
+        type: "1v1_game_balloon_finish",
+        score: v21v1BalloonGame.localScore,
+      },
+      clientVersion: "v2",
+    });
+  }
+
+  const dock = document.getElementById("v2-1v1-game-dock");
+  const myName = typeof currentNickname !== "undefined" && currentNickname ? currentNickname : "You";
+  const partnerName = currentStrangerPartnerName || "Stranger";
+
+  let finalTitle = "";
+  let resultMsg = "";
+
+  if (v21v1BalloonGame.localScore > v21v1BalloonGame.remoteScore) {
+    finalTitle = `🏆 YOU WIN! (${v21v1BalloonGame.localScore} vs ${v21v1BalloonGame.remoteScore} pts) 🎉`;
+    resultMsg = `🎈 Game Result: ${myName} won Balloon Pop with ${v21v1BalloonGame.localScore} pts against ${partnerName} (${v21v1BalloonGame.remoteScore} pts)! 🏆`;
+  } else if (v21v1BalloonGame.localScore < v21v1BalloonGame.remoteScore) {
+    finalTitle = `👏 Stranger Wins! (${v21v1BalloonGame.remoteScore} vs ${v21v1BalloonGame.localScore} pts)`;
+    resultMsg = `🎈 Game Result: ${partnerName} won Balloon Pop with ${v21v1BalloonGame.remoteScore} pts against ${myName} (${v21v1BalloonGame.localScore} pts)! 👏`;
+  } else {
+    finalTitle = `🤝 Epic Tie! (${v21v1BalloonGame.localScore} pts each)`;
+    resultMsg = `🤝 Game Result: Balloon Pop ended in an Epic Tie (${v21v1BalloonGame.localScore} pts each)!`;
+  }
+
+  if (!v21v1BalloonResultPosted) {
+    if (!fromRemote) {
+      v21v1BalloonResultPosted = true;
+      broadcast1v1GameResult(resultMsg);
+    } else {
+      setTimeout(() => {
+        if (!v21v1BalloonResultPosted) {
+          v21v1BalloonResultPosted = true;
+          broadcast1v1GameResult(resultMsg);
+        }
+      }, 350);
+    }
+  }
+
+  if (dock) {
+    dock.innerHTML = `
+      <div class="v2-1v1-balloon-game">
+        <div class="v2-1v1-balloon-header">
+          <span class="v2-rps-badge">🏆 Match Complete</span>
+          <button class="v2-rps-close-btn" onclick="dismiss1v1GameDock(false)">&times;</button>
+        </div>
+        <div style="text-align: center; font-weight: 800; font-size: 0.88rem; color: #facc15; margin: 12px 0;">
+          ${finalTitle}
+        </div>
+        <div style="text-align: center; font-size: 0.74rem; color: rgba(216, 180, 254, 0.8);">
+          Match finished • Back to chatting 👋
+        </div>
+      </div>
+    `;
+
+    setTimeout(() => {
+      if (dock && !dock.classList.contains("hidden")) {
+        dismiss1v1GameDock(false);
+      }
+    }, 5000);
+  }
+}
+
+function handleBrandLogoClick(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  if ((typeof inCall !== "undefined" && inCall) || (typeof ludoState !== "undefined" && ludoState && ludoState.active)) {
+    if (typeof v2ShowToast === "function") {
+      v2ShowToast("Finish your current call or game first", 2200);
+    }
+    return;
+  }
+
+  // Close open popovers/modals cleanly
+  const popover = document.getElementById("v2-popover-menu");
+  if (popover) popover.classList.add("hidden");
+  if (typeof closeV2SettingsModal === "function") {
+    const sm = document.getElementById("v2-settings-modal");
+    if (sm && !sm.classList.contains("hidden")) closeV2SettingsModal();
+  }
+  if (typeof closeV2GangsModal === "function") {
+    const gm = document.getElementById("v2-gangs-modal");
+    if (gm && !gm.classList.contains("hidden")) closeV2GangsModal();
+  }
+
+  const scrollFeedBottom = () => {
+    const feed = document.getElementById("v2-group-messages");
+    if (feed) feed.scrollTo({ top: feed.scrollHeight, behavior: "smooth" });
+  };
+
+  // Private / Custom #GANG: stay inside the Private GANG
+  if (window.currentGangMeta && window.currentGangMeta.isCustomGang && !window.currentGangMeta.isOfficialRegionalGang) {
+    scrollFeedBottom();
+    return;
+  }
+
+  const pref = typeof getLaunchGangPreference === "function" ? getLaunchGangPreference() : "auto";
+  const curCode = window.currentGangCode ? String(window.currentGangCode).trim().toUpperCase() : "";
+
+  if (pref === "GLOBAL") {
+    if (curCode && typeof switchToGlobalHashGang === "function") {
+      switchToGlobalHashGang();
+    } else {
+      scrollFeedBottom();
+    }
+    return;
+  }
+
+  if (pref && pref !== "auto") {
+    if (curCode !== pref && typeof joinCustomGangByCode === "function") {
+      joinCustomGangByCode(pref);
+    } else {
+      scrollFeedBottom();
+    }
+    return;
+  }
+
+  // Auto launch mode: return to configured auto gang if browsing elsewhere, else scroll to bottom
+  const autoLang = typeof getAutoEffectiveSpokenLang === "function" ? getAutoEffectiveSpokenLang() : null;
+  const expectedAutoCode = autoLang ? String(autoLang).trim().toUpperCase() : "";
+  const isAwayFromAuto = Boolean(
+    window._sessionExplicitGlobal ||
+    (expectedAutoCode && curCode !== expectedAutoCode) ||
+    (!expectedAutoCode && curCode)
+  );
+
+  if (isAwayFromAuto && typeof switchToPublicLounge === "function") {
+    switchToPublicLounge();
+  } else {
+    scrollFeedBottom();
+  }
+}
+window.handleBrandLogoClick = handleBrandLogoClick;
 
 /* ==========================================================================
    Comprehensive Settings & Privacy Center Controller
