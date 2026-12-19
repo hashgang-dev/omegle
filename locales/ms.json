@@ -361,7 +361,7 @@
   "chat.connecting": "Menyambung ke Lounge Langsung...",
   "chat.replying_to": "Membalas kepada",
   "chat.strike_warning": "⚠️ Amaran: Pastikan perbualan sentiasa sopan",
-  "gangs.invite_only_pill": "🔒 Jemputan Sahaja",
+  "gangs.invite_only_pill": "🔒 Peribadi",
   "gangs.keeps_alive": "⏳ Kekal aktif dengan sembang aktif",
   "gangs.invite_friends_btn": "Jemput Rakan",
   "gangs.exp_active": "Aktif mengekalkannya hidup",
@@ -589,7 +589,7 @@
   "gangs.share_link": "Kongsi Pautan GANG",
   "gangs.edit_gang": "Edit GANG",
   "gangs.leave_gang": "Keluar GANG",
-  "gangs.invite_only": "Jemputan Sahaja",
+  "gangs.invite_only": "Peribadi",
   "gangs.rename_prompt": "Namakan semula GANG \"{{name}}\" (maks 25 aksara, tempoh bertenang 24j):",
   "call.invite_voice_title": "Jemput Orang Asing ke Panggilan Suara",
   "call.in_group_chat": "Dalam Sembang Kumpulan",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Membuka Instagram... Pautan disalin! Tampal dalam Story/DM 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Membuka Snapchat... Pautan disalin! Tampal dalam Snap/Story 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 Menyambung terus ke panggilan peribadi rakan anda..."
-  }
+  },
+  "gangs.private_label": "Peribadi",
+  "gangs.gate_title": "#GANG peribadi anda kosong! Jemput rakan untuk buka kunci sembang:",
+  "gangs.invite_wa": "Jemput di WhatsApp",
+  "gangs.share_link_btn": "Kongsi / Salin Pautan",
+  "gangs.share_invite_msg": "🔥 Sertai #GANG Peribadi \"{{name}}\" di HashGANG! Sembang dengan rakan tanpa log masuk 👇",
+  "gangs.gate_unlocked": "✅ Sembang dibuka! Rakan boleh sertai melalui pautan anda.",
+  "gangs.gate_toast": "🔒 Jemput sekurang-kurangnya 1 rakan dahulu untuk buka kunci sembang!"
 }

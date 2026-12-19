@@ -361,7 +361,7 @@
   "chat.connecting": "Conectando à Sala ao Vivo...",
   "chat.replying_to": "Respondendo a",
   "chat.strike_warning": "⚠️ Aviso: mantenha as conversas respeitosas",
-  "gangs.invite_only_pill": "🔒 Apenas convite",
+  "gangs.invite_only_pill": "🔒 Privado",
   "gangs.keeps_alive": "⏳ Mantém ativo com chats frequentes",
   "gangs.invite_friends_btn": "Convidar amigos",
   "gangs.exp_active": "Atividade mantém ativo",
@@ -589,7 +589,7 @@
   "gangs.share_link": "Compartilhar link do GANG",
   "gangs.edit_gang": "Editar GANG",
   "gangs.leave_gang": "Sair do GANG",
-  "gangs.invite_only": "Apenas convite",
+  "gangs.invite_only": "Privado",
   "gangs.rename_prompt": "Renomear GANG \"{{name}}\" (máx. 25 caracteres, espera de 24h):",
   "call.invite_voice_title": "Convidar desconhecido para chamada de voz",
   "call.in_group_chat": "No chat em grupo",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Abrindo Instagram... Link copiado! Cole no Story/DM 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Abrindo Snapchat... Link copiado! Cole no Snap/Story 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 Conectando diretamente à chamada privada do seu amigo..."
-  }
+  },
+  "gangs.private_label": "Privado",
+  "gangs.gate_title": "Seu #GANG privado está vazio! Convide amigos para desbloquear o chat:",
+  "gangs.invite_wa": "Convidar no WhatsApp",
+  "gangs.share_link_btn": "Compartilhar / Copiar link",
+  "gangs.share_invite_msg": "🔥 Entre no #GANG privado \"{{name}}\" no HashGANG! Converse com amigos sem login 👇",
+  "gangs.gate_unlocked": "✅ Chat desbloqueado! Seus amigos podem entrar pelo seu link.",
+  "gangs.gate_toast": "🔒 Convide pelo menos 1 amigo primeiro para desbloquear o chat!"
 }

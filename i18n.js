@@ -134,8 +134,9 @@
       var payload = {
         lang: state.lang,
         push: {
-          "push.fav_title": t("push.fav_title", "⭐ Favorite Alert"),
-          "push.fav_body": t("push.fav_body", "Your favorite friend is active in HashGANG Group right now!"),
+          "push.fav_title": t("push.fav_title", "🟢 Online Follow Alert!"),
+          "push.fav_body": t("push.fav_body", "{{name}} is active in HashGANG right now. Tap to say hi!"),
+          "push.fav_body_gang": t("push.fav_body_gang", "{{name}} is active in {{gang}} right now. Tap to join!"),
           "push.default_body": t("push.default_body", "Active chat rooms are buzzing! Tap to connect with a stranger now.")
         }
       };

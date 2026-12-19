@@ -361,7 +361,7 @@
   "chat.connecting": "లైవ్ లాంజ్‌కి కనెక్ట్ అవుతోంది...",
   "chat.replying_to": "ప్రత్యుత్తరం:",
   "chat.strike_warning": "⚠️ హెచ్చరిక: మర్యాదగా మాట్లాడండి",
-  "gangs.invite_only_pill": "🔒 ఇన్వైట్-ఓన్లీ",
+  "gangs.invite_only_pill": "🔒 ప్రైవేట్",
   "gangs.keeps_alive": "⏳ యాక్టివ్ చాట్స్‌తో లైవ్‌లో ఉంటుంది",
   "gangs.invite_friends_btn": "స్నేహితులను పిలవండి",
   "gangs.exp_active": "యాక్టివ్‌గా ఉంటుంది",
@@ -589,7 +589,7 @@
   "gangs.share_link": "#GANG లింక్ షేర్ చేయండి",
   "gangs.edit_gang": "#GANG ఎడిట్ చేయండి",
   "gangs.leave_gang": "#GANG నుండి వెళ్లండి",
-  "gangs.invite_only": "ఆహ్వానం ద్వారా మాత్రమే",
+  "gangs.invite_only": "ప్రైవేట్",
   "gangs.rename_prompt": "#GANG \"{{name}}\" పేరు మార్చండి (గరిష్టంగా 25 అక్షరాలు, 24 గం. కూల్‌డౌన్):",
   "call.invite_voice_title": "వాయిస్ కాల్‌కి ఆహ్వానించండి",
   "call.in_group_chat": "గ్రూప్ చాట్‌లో ఉన్నారు",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Instagram తెరవబడుతోంది... లింక్ కాపీ చేయబడింది! స్టోరీ/DM లో పేస్ట్ చేయండి 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Snapchat తెరవబడుతోంది... లింక్ కాపీ చేయబడింది! Snap/స్టోరీలో పేస్ట్ చేయండి 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 మీ స్నేహితుడి ప్రైవేట్ కాల్‌కు నేరుగా కనెక్ట్ అవుతోంది..."
-  }
+  },
+  "gangs.private_label": "ప్రైవేట్",
+  "gangs.gate_title": "మీ ప్రైవేట్ #GANG ఖాళీగా ఉంది! చాట్ అన్‌లాక్ చేయడానికి స్నేహితులను ఆహ్వానించండి:",
+  "gangs.invite_wa": "WhatsApp లో ఆహ్వానించండి",
+  "gangs.share_link_btn": "షేర్ / లింక్ కాపీ చేయండి",
+  "gangs.share_invite_msg": "🔥 HashGANG లో ప్రైవేట్ \"{{name}}\" #GANG లో చేరండి! లాగిన్ లేకుండా స్నేహితులతో చాట్ చేయండి 👇",
+  "gangs.gate_unlocked": "✅ చాట్ అన్‌లాక్ అయింది! మీ లింక్‌తో స్నేహితులు చేరవచ్చు.",
+  "gangs.gate_toast": "🔒 చాట్ అన్‌లాక్ చేయడానికి ముందుగా కనీసం 1 స్నేహితుడిని ఆహ్వానించండి!"
 }

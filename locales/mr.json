@@ -361,7 +361,7 @@
   "chat.connecting": "लाइव्ह लाउंजशी कनेक्ट होत आहे...",
   "chat.replying_to": "उत्तर देत आहे",
   "chat.strike_warning": "⚠️ चेतावणी: संभाषण आदरपूर्वक ठेवा",
-  "gangs.invite_only_pill": "🔒 फक्त आमंत्रणाने",
+  "gangs.invite_only_pill": "🔒 खाजगी",
   "gangs.keeps_alive": "⏳ सक्रिय चॅट्समुळे जिवंत राहते",
   "gangs.invite_friends_btn": "मित्रांना आमंत्रित करा",
   "gangs.exp_active": "सक्रिय राहिल्यास चालू राहील",
@@ -589,7 +589,7 @@
   "gangs.share_link": "GANG लिंक शेअर करा",
   "gangs.edit_gang": "GANG संपादित करा",
   "gangs.leave_gang": "GANG सोडा",
-  "gangs.invite_only": "फक्त आमंत्रणाने",
+  "gangs.invite_only": "खाजगी",
   "gangs.rename_prompt": "GANG \"{{name}}\" चे नाव बदला (कमाल २५ अक्षरे, २४ तास कूलडाउन):",
   "call.invite_voice_title": "अनोळखी व्यक्तीला व्हॉइस कॉलवर आमंत्रित करा",
   "call.in_group_chat": "ग्रुप चॅटमध्ये",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Instagram उघडत आहे... लिंक कॉपी केली! स्टोरी/DM मध्ये पेस्ट करा 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Snapchat उघडत आहे... लिंक कॉपी केली! स्नॅप/स्टोरीमध्ये पेस्ट करा 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 थेट तुमच्या मित्राच्या खाजगी कॉलशी कनेक्ट होत आहे..."
-  }
+  },
+  "gangs.private_label": "खाजगी",
+  "gangs.gate_title": "तुमचा खाजगी #GANG रिकामा आहे! चॅट अनलॉक करण्यासाठी मित्रांना आमंत्रित करा:",
+  "gangs.invite_wa": "WhatsApp वर आमंत्रित करा",
+  "gangs.share_link_btn": "शेअर / लिंक कॉपी करा",
+  "gangs.share_invite_msg": "🔥 HashGANG वर खाजगी \"{{name}}\" #GANG मध्ये सामील व्हा! लॉगिनशिवाय मित्रांशी चॅट करा 👇",
+  "gangs.gate_unlocked": "✅ चॅट अनलॉक झाले! तुमचे मित्र लिंकद्वारे सामील होऊ शकतात.",
+  "gangs.gate_toast": "🔒 चॅट अनलॉक करण्यासाठी आधी किमान १ मित्राला आमंत्रित करा!"
 }

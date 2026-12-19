@@ -361,7 +361,7 @@
   "chat.connecting": "正在连接实时大厅...",
   "chat.replying_to": "回复",
   "chat.strike_warning": "⚠️ 警告：请保持文明交流",
-  "gangs.invite_only_pill": "🔒 仅限邀请",
+  "gangs.invite_only_pill": "🔒 私密",
   "gangs.keeps_alive": "⏳ 活跃聊天可保持不过期",
   "gangs.invite_friends_btn": "邀请好友",
   "gangs.exp_active": "活跃即不过期",
@@ -589,7 +589,7 @@
   "gangs.share_link": "分享 #GANG 链接",
   "gangs.edit_gang": "编辑 #GANG",
   "gangs.leave_gang": "退出 #GANG",
-  "gangs.invite_only": "仅限受邀",
+  "gangs.invite_only": "私密",
   "gangs.rename_prompt": "重命名 #GANG \"{{name}}\"（最多 25 个字符，24 小时冷却）：",
   "call.invite_voice_title": "邀请陌生人语音通话",
   "call.in_group_chat": "正在群聊中",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "正在打开 Instagram... 链接已复制！请粘贴到故事/私信 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "正在打开 Snapchat... 链接已复制！请粘贴到 Snap/故事 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 正在直接连接到好友的私密通话..."
-  }
+  },
+  "gangs.private_label": "私密",
+  "gangs.gate_title": "你的私密 #GANG 还是空的！邀请好友即可解锁聊天：",
+  "gangs.invite_wa": "通过 WhatsApp 邀请",
+  "gangs.share_link_btn": "分享 / 复制链接",
+  "gangs.share_invite_msg": "🔥 加入 HashGANG 上的私密 \"{{name}}\" #GANG！无需登录即可与好友畅聊 👇",
+  "gangs.gate_unlocked": "✅ 聊天已解锁！好友可通过你的链接加入。",
+  "gangs.gate_toast": "🔒 请先至少邀请 1 位好友以解锁聊天！"
 }

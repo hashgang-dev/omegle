@@ -361,7 +361,7 @@
   "chat.connecting": "Verbinde mit Live-Lounge...",
   "chat.replying_to": "Antwort an",
   "chat.strike_warning": "⚠️ Warnung: Bleib respektvoll im Gespräch",
-  "gangs.invite_only_pill": "🔒 Nur mit Einladung",
+  "gangs.invite_only_pill": "🔒 Privat",
   "gangs.keeps_alive": "⏳ Bleibt durch aktive Chats bestehen",
   "gangs.invite_friends_btn": "Freunde einladen",
   "gangs.exp_active": "Aktivität hält sie am Leben",
@@ -589,7 +589,7 @@
   "gangs.share_link": "GANG-Link teilen",
   "gangs.edit_gang": "GANG bearbeiten",
   "gangs.leave_gang": "GANG verlassen",
-  "gangs.invite_only": "Nur mit Einladung",
+  "gangs.invite_only": "Privat",
   "gangs.rename_prompt": "GANG \"{{name}}\" umbenennen (max. 25 Zeichen, 24h Abklingzeit):",
   "call.invite_voice_title": "Fremden zum Sprachanruf einladen",
   "call.in_group_chat": "Im Gruppenchat",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Instagram wird geöffnet... Link kopiert! In Story/DM einfügen 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Snapchat wird geöffnet... Link kopiert! In Snap/Story einfügen 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 Verbinde direkt mit dem Privatanruf deines Freundes..."
-  }
+  },
+  "gangs.private_label": "Privat",
+  "gangs.gate_title": "Deine private #GANG ist leer! Lade Freunde ein, um den Chat freizuschalten:",
+  "gangs.invite_wa": "Auf WhatsApp einladen",
+  "gangs.share_link_btn": "Link teilen / kopieren",
+  "gangs.share_invite_msg": "🔥 Tritt der privaten \"{{name}}\" #GANG auf HashGANG bei! Chatte mit Freunden ohne Login 👇",
+  "gangs.gate_unlocked": "✅ Chat freigeschaltet! Freunde können über deinen Link beitreten.",
+  "gangs.gate_toast": "🔒 Lade zuerst mindestens 1 Freund ein, um den Chat freizuschalten!"
 }

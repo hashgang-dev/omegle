@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hashgang-v519';
+const CACHE_NAME = 'hashgang-v520';
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -173,7 +173,11 @@ self.addEventListener('push', (event) => {
         title = interp(pushDict[data.i18nTitleKey], data.i18nParams);
       }
       if (data.i18nBodyKey && pushDict[data.i18nBodyKey]) {
-        body = interp(pushDict[data.i18nBodyKey], data.i18nParams);
+        const tpl = String(pushDict[data.i18nBodyKey]);
+        const missingNameParam = !!(data.i18nParams && data.i18nParams.name && !tpl.includes('{{name}}'));
+        if (!missingNameParam) {
+          body = interp(tpl, data.i18nParams);
+        }
       } else if (!event.data && pushDict['push.default_body']) {
         body = pushDict['push.default_body'];
       }

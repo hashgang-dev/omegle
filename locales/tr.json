@@ -361,7 +361,7 @@
   "chat.connecting": "Canlı Sohbet Odasına Bağlanılıyor...",
   "chat.replying_to": "Yanıtlanan:",
   "chat.strike_warning": "⚠️ Uyarı: Sohbeti saygılı tut",
-  "gangs.invite_only_pill": "🔒 Sadece Davetle",
+  "gangs.invite_only_pill": "🔒 Özel",
   "gangs.keeps_alive": "⏳ Aktif sohbetlerle canlı kalır",
   "gangs.invite_friends_btn": "Arkadaş Davet Et",
   "gangs.exp_active": "Aktiflik canlı tutar",
@@ -589,7 +589,7 @@
   "gangs.share_link": "GANG Bağlantısını Paylaş",
   "gangs.edit_gang": "GANG'i Düzenle",
   "gangs.leave_gang": "GANG'den Ayrıl",
-  "gangs.invite_only": "Sadece Davetle",
+  "gangs.invite_only": "Özel",
   "gangs.rename_prompt": "\"{{name}}\" GANG'ini yeniden adlandır (maks. 25 karakter, 24sa bekleme):",
   "call.invite_voice_title": "Yabancıyı Sesli Aramaya Davet Et",
   "call.in_group_chat": "Grup Sohbetinde",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Instagram açılıyor... Bağlantı kopyalandı! Hikaye/DM'e yapıştır 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Snapchat açılıyor... Bağlantı kopyalandı! Snap/Hikaye'ye yapıştır 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 Doğrudan arkadaşının özel aramasına bağlanılıyor..."
-  }
+  },
+  "gangs.private_label": "Özel",
+  "gangs.gate_title": "Özel #GANG'in boş! Sohbeti açmak için arkadaşlarını davet et:",
+  "gangs.invite_wa": "WhatsApp'ta Davet Et",
+  "gangs.share_link_btn": "Paylaş / Bağlantıyı Kopyala",
+  "gangs.share_invite_msg": "🔥 HashGANG'de özel \"{{name}}\" #GANG'ine katıl! Giriş yapmadan arkadaşlarınla sohbet et 👇",
+  "gangs.gate_unlocked": "✅ Sohbet açıldı! Arkadaşların bağlantınla katılabilir.",
+  "gangs.gate_toast": "🔒 Sohbeti açmak için önce en az 1 arkadaşını davet et!"
 }

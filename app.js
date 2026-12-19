@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v519";
+const APP_CLIENT_VERSION = "v520";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -2531,6 +2531,9 @@ function initSocketConnection() {
       const counter = document.getElementById("v2-group-online-count");
       if (counter && data && data.memberCount) {
         counter.textContent = data.memberCount;
+      }
+      if (data && typeof data.memberCount === "number" && typeof updatePrivateGangInviteGate === "function") {
+        updatePrivateGangInviteGate(data.memberCount, null);
       }
     });
 
@@ -9952,6 +9955,13 @@ window.containsUnparliamentaryWords = containsUnparliamentaryWords;
 window.normalizeForProfanity = normalizeForProfanity;
 
 function sendGroupMessage() {
+  const gate = document.getElementById("v2-gang-invite-gate");
+  if (gate && !gate.classList.contains("hidden")) {
+    if (typeof v2ShowToast === "function") {
+      v2ShowToast(window.t ? window.t("gangs.gate_toast", "🔒 Invite at least 1 friend first to unlock chat!") : "🔒 Invite at least 1 friend first to unlock chat!", 2600);
+    }
+    return;
+  }
   const input = document.getElementById("v2-group-input-field");
   if (!input) return;
   const rawText = input.value.trim();

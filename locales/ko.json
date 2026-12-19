@@ -361,7 +361,7 @@
   "chat.connecting": "라이브 라운지에 연결 중...",
   "chat.replying_to": "답장 대상",
   "chat.strike_warning": "⚠️ 경고: 서로 존중하는 대화를 유지해 주세요",
-  "gangs.invite_only_pill": "🔒 초대 전용",
+  "gangs.invite_only_pill": "🔒 비공개",
   "gangs.keeps_alive": "⏳ 활발한 대화가 있으면 유지됩니다",
   "gangs.invite_friends_btn": "친구 초대",
   "gangs.exp_active": "활동 중이면 유지됨",
@@ -589,7 +589,7 @@
   "gangs.share_link": "GANG 링크 공유",
   "gangs.edit_gang": "GANG 수정",
   "gangs.leave_gang": "GANG 나가기",
-  "gangs.invite_only": "초대 전용",
+  "gangs.invite_only": "비공개",
   "gangs.rename_prompt": "\"{{name}}\" GANG 이름 변경 (최대 25자, 24시간 쿨다운):",
   "call.invite_voice_title": "상대방을 음성 통화로 초대",
   "call.in_group_chat": "그룹 채팅 중",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Instagram 여는 중... 링크 복사됨! 스토리/DM에 붙여넣으세요 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Snapchat 여는 중... 링크 복사됨! 스냅/스토리에 붙여넣으세요 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 친구의 1:1 통화에 바로 연결하는 중..."
-  }
+  },
+  "gangs.private_label": "비공개",
+  "gangs.gate_title": "비공개 #GANG이 비어 있습니다! 친구를 초대해 채팅을 잠금 해제하세요:",
+  "gangs.invite_wa": "WhatsApp으로 초대",
+  "gangs.share_link_btn": "공유 / 링크 복사",
+  "gangs.share_invite_msg": "🔥 HashGANG의 비공개 \"{{name}}\" #GANG에 참여하세요! 로그인 없이 친구와 채팅 👇",
+  "gangs.gate_unlocked": "✅ 채팅이 잠금 해제되었습니다! 친구들이 링크로 참여할 수 있어요.",
+  "gangs.gate_toast": "🔒 채팅을 잠금 해제하려면 먼저 최소 1명의 친구를 초대하세요!"
 }

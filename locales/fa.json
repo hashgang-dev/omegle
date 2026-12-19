@@ -361,7 +361,7 @@
   "chat.connecting": "در حال اتصال به سالن زنده...",
   "chat.replying_to": "در حال پاسخ به",
   "chat.strike_warning": "⚠️ هشدار: گفتگو را محترمانه نگه دارید",
-  "gangs.invite_only_pill": "🔒 فقط با دعوت‌نامه",
+  "gangs.invite_only_pill": "🔒 خصوصی",
   "gangs.keeps_alive": "⏳ با چت‌های فعال زنده می‌ماند",
   "gangs.invite_friends_btn": "دعوت از دوستان",
   "gangs.exp_active": "فعالیت آن را زنده نگه می‌دارد",
@@ -589,7 +589,7 @@
   "gangs.share_link": "اشتراک لینک GANG",
   "gangs.edit_gang": "ویرایش GANG",
   "gangs.leave_gang": "خروج از GANG",
-  "gangs.invite_only": "فقط با دعوت‌نامه",
+  "gangs.invite_only": "خصوصی",
   "gangs.rename_prompt": "تغییر نام GANG «{{name}}» (حداکثر ۲۵ کاراکتر، محدودیت ۲۴ ساعته):",
   "call.invite_voice_title": "دعوت کاربر به تماس صوتی",
   "call.in_group_chat": "در چت گروهی",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "در حال باز کردن Instagram... لینک کپی شد! در استوری/دایرکت جای‌گذاری کنید 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "در حال باز کردن Snapchat... لینک کپی شد! در اسنپ/استوری جای‌گذاری کنید 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 در حال اتصال مستقیم به تماس خصوصی دوستتان..."
-  }
+  },
+  "gangs.private_label": "خصوصی",
+  "gangs.gate_title": "#GANG خصوصی شما خالی است! برای باز کردن چت دوستانتان را دعوت کنید:",
+  "gangs.invite_wa": "دعوت در واتساپ",
+  "gangs.share_link_btn": "اشتراک‌گذاری / کپی لینک",
+  "gangs.share_invite_msg": "🔥 به #GANG خصوصی \"{{name}}\" در HashGANG بپیوندید! چت با دوستان بدون نیاز به ورود 👇",
+  "gangs.gate_unlocked": "✅ چت باز شد! دوستان با لینک شما می‌توانند عضو شوند.",
+  "gangs.gate_toast": "🔒 ابتدا حداقل ۱ دوست را دعوت کنید تا چت باز شود!"
 }

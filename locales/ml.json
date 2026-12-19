@@ -361,7 +361,7 @@
   "chat.connecting": "ലൈവ് ലോഞ്ചിലേക്ക് കണക്റ്റ് ചെയ്യുന്നു...",
   "chat.replying_to": "മറുപടി നൽകുന്നത്",
   "chat.strike_warning": "⚠️ മുന്നറിയിപ്പ്: സംഭാഷണങ്ങൾ മാന്യമായി സൂക്ഷിക്കുക",
-  "gangs.invite_only_pill": "🔒 ക്ഷണം മാത്രം",
+  "gangs.invite_only_pill": "🔒 സ്വകാര്യം",
   "gangs.keeps_alive": "⏳ സജീവ ചാറ്റുകളിലൂടെ നിലനിൽക്കുന്നു",
   "gangs.invite_friends_btn": "സുഹൃത്തുക്കളെ ക്ഷണിക്കുക",
   "gangs.exp_active": "സജീവമായാൽ നിലനിൽക്കും",
@@ -589,7 +589,7 @@
   "gangs.share_link": "GANG ലിങ്ക് പങ്കിടുക",
   "gangs.edit_gang": "GANG എഡിറ്റ് ചെയ്യുക",
   "gangs.leave_gang": "GANG വിടുക",
-  "gangs.invite_only": "ക്ഷണം മാത്രം",
+  "gangs.invite_only": "സ്വകാര്യം",
   "gangs.rename_prompt": "GANG \"{{name}}\" പുനർനാമകരണം ചെയ്യുക (പരമാവധി 25 അക്ഷരങ്ങൾ, 24 മണിക്കൂർ കൂൾഡൗൺ):",
   "call.invite_voice_title": "അപരിചിതനെ വോയ്‌സ് കോളിലേക്ക് ക്ഷണിക്കുക",
   "call.in_group_chat": "ഗ്രൂപ്പ് ചാറ്റിൽ",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Instagram തുറക്കുന്നു... ലിങ്ക് പകർത്തി! സ്റ്റോറി/DM-ൽ ഒട്ടിക്കുക 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Snapchat തുറക്കുന്നു... ലിങ്ക് പകർത്തി! സ്നാപ്പ്/സ്റ്റോറിയിൽ ഒട്ടിക്കുക 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 നിങ്ങളുടെ സുഹൃത്തിന്റെ സ്വകാര്യ കോളിലേക്ക് നേരിട്ട് കണക്റ്റ് ചെയ്യുന്നു..."
-  }
+  },
+  "gangs.private_label": "സ്വകാര്യം",
+  "gangs.gate_title": "നിങ്ങളുടെ സ്വകാര്യ #GANG ശൂന്യമാണ്! ചാറ്റ് അൺലോക്ക് ചെയ്യാൻ സുഹൃത്തുക്കളെ ക്ഷണിക്കൂ:",
+  "gangs.invite_wa": "WhatsApp-ൽ ക്ഷണിക്കുക",
+  "gangs.share_link_btn": "ഷെയർ / ലിങ്ക് പകർത്തുക",
+  "gangs.share_invite_msg": "🔥 HashGANG-ലെ സ്വകാര്യ \"{{name}}\" #GANG-ൽ ചേരൂ! ലോഗിൻ ഇല്ലാതെ സുഹൃത്തുക്കളുമായി ചാറ്റ് ചെയ്യാം 👇",
+  "gangs.gate_unlocked": "✅ ചാറ്റ് അൺലോക്ക് ചെയ്തു! നിങ്ങളുടെ ലിങ്ക് വഴി സുഹൃത്തുക്കൾക്ക് ചേരാം.",
+  "gangs.gate_toast": "🔒 ചാറ്റ് അൺലോക്ക് ചെയ്യാൻ ആദ്യം കുറഞ്ഞത് 1 സുഹൃത്തിനെ ക്ഷണിക്കൂ!"
 }

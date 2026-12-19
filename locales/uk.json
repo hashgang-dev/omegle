@@ -361,7 +361,7 @@
   "chat.connecting": "Підключення до Live Lounge...",
   "chat.replying_to": "Відповідь для",
   "chat.strike_warning": "⚠️ Попередження: спілкуйтеся з повагою",
-  "gangs.invite_only_pill": "🔒 Лише за запрошенням",
+  "gangs.invite_only_pill": "🔒 Приватний",
   "gangs.keeps_alive": "⏳ Активні чати продовжують життя",
   "gangs.invite_friends_btn": "Запросити друзів",
   "gangs.exp_active": "Активність підтримує життя",
@@ -589,7 +589,7 @@
   "gangs.share_link": "Поділитися посиланням на GANG",
   "gangs.edit_gang": "Редагувати GANG",
   "gangs.leave_gang": "Вийти з GANG",
-  "gangs.invite_only": "Лише за запрошенням",
+  "gangs.invite_only": "Приватний",
   "gangs.rename_prompt": "Перейменувати GANG \"{{name}}\" (до 25 символів, інтервал 24 год):",
   "call.invite_voice_title": "Запросити співрозмовника у голосовий дзвінок",
   "call.in_group_chat": "У груповому чаті",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Відкриваємо Instagram... Посилання скопійовано! Вставте у сторіс/Direct 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Відкриваємо Snapchat... Посилання скопійовано! Вставте у Snap/Story 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 Пряме підключення до приватного дзвінка вашого друга..."
-  }
+  },
+  "gangs.private_label": "Приватний",
+  "gangs.gate_title": "Ваш приватний #GANG порожній! Запросіть друзів, щоб розблокувати чат:",
+  "gangs.invite_wa": "Запросити в WhatsApp",
+  "gangs.share_link_btn": "Поділитися / Копіювати",
+  "gangs.share_invite_msg": "🔥 Приєднуйся до приватного #GANG \"{{name}}\" на HashGANG! Спілкуйся з друзями без входу 👇",
+  "gangs.gate_unlocked": "✅ Чат розблоковано! Друзі можуть приєднатися за вашим посиланням.",
+  "gangs.gate_toast": "🔒 Спочатку запросіть хоча б 1 друга, щоб розблокувати чат!"
 }

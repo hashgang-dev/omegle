@@ -163,7 +163,7 @@ function updateGangNudgeBarUI() {
     if (shareBtn) shareBtn.classList.remove("hidden");
     if (timerEl) {
       const exp = formatGangExpiryMeta(meta.expiresAt);
-      timerEl.textContent = `⏳ ${exp.text} • ${window.t ? window.t("gangs.only_invited", "Only invited friends can join") : "Only invited friends can join"}`;
+      timerEl.textContent = `⏳ ${exp.text} • 🔒 ${window.t ? window.t("gangs.private_label", "Private") : "Private"}`;
       timerEl.style.color = exp.urgent ? "#fcd34d" : "#cbd5e1";
     }
   } else {
@@ -233,6 +233,9 @@ function updateActiveGangBannerUI(data) {
       watermark.textContent = `#${data.gangCode}`;
       watermark.classList.remove("hidden");
     }
+    if (typeof updatePrivateGangInviteGate === "function") {
+      updatePrivateGangInviteGate(data.memberCount, data.messages);
+    }
     if (manifestLink && typeof BACKEND_API_BASE === "string") {
       manifestLink.setAttribute(
         "href",
@@ -245,6 +248,9 @@ function updateActiveGangBannerUI(data) {
     _gangNudgeTimerInterval = setInterval(updateGangNudgeBarUI, 30000);
   } else {
     window.currentGangMeta = null;
+    if (typeof updatePrivateGangInviteGate === "function") {
+      updatePrivateGangInviteGate(0, null);
+    }
     clearInterval(_gangNudgeTimerInterval);
     _gangNudgeTimerInterval = null;
     if (typeof window.refreshBrandTitleNow === "function") window.refreshBrandTitleNow();
@@ -508,7 +514,7 @@ function renderPublicGangsList(gangs, officialRegional = null) {
           <img src="${logo}" alt="GANG" class="v2-gang-card-logo" />
           <div class="v2-gang-card-info">
             <div class="v2-gang-card-title" dir="auto">${name}${ownerBadge}</div>
-            <div class="v2-gang-card-sub">🔒 ${window.t ? window.t("gangs.invite_only", "Invite-Only") : "Invite-Only"} • 🔥 ${score} ${expPill}</div>
+            <div class="v2-gang-card-sub">🔒 ${window.t ? window.t("gangs.invite_only", "Private") : "Private"} • 🔥 ${score} ${expPill}</div>
             ${langBadges}
             ${creatorNudge}
           </div>
@@ -690,8 +696,110 @@ function switchToPublicLounge() {
   joinGroupChatOnConnect();
 }
 
+function isPrivateCustomGangMeta(meta) {
+  if (!meta || !meta.isCustomGang || !meta.gangCode || meta.isOfficialRegionalGang) return false;
+  const isOfficialCode = typeof PROFILE_LANGUAGE_OPTIONS !== "undefined" &&
+    PROFILE_LANGUAGE_OPTIONS.some((l) => l && l !== "English" && l.toUpperCase() === String(meta.gangCode).toUpperCase());
+  return !isOfficialCode;
+}
+
+function isGangInviteGateUnlocked(code) {
+  if (!code) return true;
+  try {
+    return localStorage.getItem(`hg_gang_invite_unlocked_${String(code).toUpperCase()}`) === "1";
+  } catch (e) {
+    return false;
+  }
+}
+
+function unlockGangInviteGate(code) {
+  if (!code) return;
+  try {
+    localStorage.setItem(`hg_gang_invite_unlocked_${String(code).toUpperCase()}`, "1");
+  } catch (e) {}
+  updatePrivateGangInviteGate(2, null);
+}
+
+function updatePrivateGangInviteGate(memberCount, messages) {
+  const gate = document.getElementById("v2-gang-invite-gate");
+  const pill = document.getElementById("v2-group-input-pill");
+  if (!gate || !pill) return;
+
+  const meta = window.currentGangMeta;
+  if (!isPrivateCustomGangMeta(meta)) {
+    gate.classList.add("hidden");
+    pill.classList.remove("hidden");
+    return;
+  }
+
+  const code = String(meta.gangCode || "").toUpperCase();
+  const hasRealMessages = Array.isArray(messages) && messages.some(
+    (m) => m && !m.isSystem && !m.inviteId &&
+      m.type !== "system_welcome" && m.type !== "system" &&
+      m.type !== "old_messages_notice" && m.type !== "house_promo_card" &&
+      m.type !== "ludo_invite" && m.type !== "poll" && m.type !== "viral_install"
+  );
+  if ((typeof memberCount === "number" && memberCount >= 2) || hasRealMessages) {
+    try {
+      localStorage.setItem(`hg_gang_invite_unlocked_${code}`, "1");
+    } catch (e) {}
+  }
+
+  if (isGangInviteGateUnlocked(code)) {
+    gate.classList.add("hidden");
+    pill.classList.remove("hidden");
+  } else {
+    gate.classList.remove("hidden");
+    pill.classList.add("hidden");
+  }
+}
+
+function shareGangExternally(channel = "whatsapp") {
+  const code = window.currentGangCode || (window.currentGangMeta && window.currentGangMeta.gangCode);
+  if (!code) return;
+  const gName = (window.currentGangMeta && window.currentGangMeta.gangName) || "My #GANG";
+  const link = `${window.location.origin}/?gang=${encodeURIComponent(code)}`;
+  const shareBody = window.t
+    ? window.t("gangs.share_invite_msg", '🔥 Join Private "{{name}}" #GANG on HashGANG! Chat with friends without login 👇', { name: gName })
+    : `🔥 Join Private "${gName}" #GANG on HashGANG! Chat with friends without login 👇`;
+  const fullText = `${shareBody}\n${link}`;
+
+  const onShared = () => {
+    unlockGangInviteGate(code);
+    if (typeof v2ShowToast === "function") {
+      v2ShowToast(window.t ? window.t("gangs.gate_unlocked", "✅ Chat unlocked! Friends can join using your link.") : "✅ Chat unlocked! Friends can join using your link.", 2800);
+    }
+  };
+
+  if (channel === "whatsapp") {
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(fullText)}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+    onShared();
+    return;
+  }
+
+  if (navigator.share) {
+    navigator.share({
+      title: `${gName} — HashGANG`,
+      text: shareBody,
+      url: link,
+    }).then(() => {
+      onShared();
+    }).catch((err) => {
+      if (err && err.name === "AbortError") return;
+      copyGangInviteLink(code);
+    });
+    return;
+  }
+
+  copyGangInviteLink(code);
+}
+
 function copyGangInviteLink(code) {
   const link = `${window.location.origin}/?gang=${encodeURIComponent(code)}`;
+  if (window.currentGangCode && String(window.currentGangCode).toUpperCase() === String(code).toUpperCase()) {
+    unlockGangInviteGate(code);
+  }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(link).then(() => {
       v2ShowToast(window.t ? window.t("gangs.copied_link", "🔗 Copied GANG invite link!") : `🔗 Copied GANG invite link!`, 2600);
@@ -812,6 +920,8 @@ window.joinCustomGangByCode = joinCustomGangByCode;
 window.switchToPublicLounge = switchToPublicLounge;
 window.copyGangInviteLink = copyGangInviteLink;
 window.copyCurrentGangInviteLink = copyCurrentGangInviteLink;
+window.updatePrivateGangInviteGate = updatePrivateGangInviteGate;
+window.shareGangExternally = shareGangExternally;
 window.installCurrentGangPwa = installCurrentGangPwa;
 window.selectDiscoverGangLang = selectDiscoverGangLang;
 window.toggleCreateGangLang = toggleCreateGangLang;

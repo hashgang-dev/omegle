@@ -361,7 +361,7 @@
   "chat.connecting": "Kumokonekta sa Live Lounge...",
   "chat.replying_to": "Sumasagot kay",
   "chat.strike_warning": "⚠️ Babala: Panatilihing magalang ang usapan",
-  "gangs.invite_only_pill": "🔒 Imbitado Lang",
+  "gangs.invite_only_pill": "🔒 Pribado",
   "gangs.keeps_alive": "⏳ Nananatiling buhay sa aktibong chat",
   "gangs.invite_friends_btn": "Mag-imbita ng Kaibigan",
   "gangs.exp_active": "Nananatiling buhay kapag aktibo",
@@ -589,7 +589,7 @@
   "gangs.share_link": "Ibahagi ang Link ng GANG",
   "gangs.edit_gang": "I-edit ang GANG",
   "gangs.leave_gang": "Umalis sa GANG",
-  "gangs.invite_only": "Imbitado Lang",
+  "gangs.invite_only": "Pribado",
   "gangs.rename_prompt": "Palitan ang pangalan ng GANG \"{{name}}\" (max 25 karakter, 24o cooldown):",
   "call.invite_voice_title": "Imbitahan ang Stranger sa Voice Call",
   "call.in_group_chat": "Nasa Group Chat",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Binubuksan ang Instagram... Nakopya ang link! I-paste sa Story/DM 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Binubuksan ang Snapchat... Nakopya ang link! I-paste sa Snap/Story 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 Direktang kumokonekta sa pribadong tawag ng kaibigan mo..."
-  }
+  },
+  "gangs.private_label": "Pribado",
+  "gangs.gate_title": "Walang laman ang iyong Pribadong #GANG! Mag-imbita ng mga kaibigan para ma-unlock ang chat:",
+  "gangs.invite_wa": "Imbitahan sa WhatsApp",
+  "gangs.share_link_btn": "I-share / Kopyahin ang Link",
+  "gangs.share_invite_msg": "🔥 Sumali sa Pribadong \"{{name}}\" #GANG sa HashGANG! Makipag-chat sa mga kaibigan nang walang login 👇",
+  "gangs.gate_unlocked": "✅ Na-unlock ang chat! Pwedeng sumali ang mga kaibigan gamit ang iyong link.",
+  "gangs.gate_toast": "🔒 Mag-imbita muna ng kahit 1 kaibigan para ma-unlock ang chat!"
 }

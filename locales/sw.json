@@ -361,7 +361,7 @@
   "chat.connecting": "Inaunganisha na Sebule ya Moja kwa Moja...",
   "chat.replying_to": "Unajibu",
   "chat.strike_warning": "⚠️ Onyo: Weka mazungumzo ya heshima",
-  "gangs.invite_only_pill": "🔒 Kwa Mwaliko Pekee",
+  "gangs.invite_only_pill": "🔒 Faragha",
   "gangs.keeps_alive": "⏳ Hubaki hai kwa gumzo amilifu",
   "gangs.invite_friends_btn": "Alika Marafiki",
   "gangs.exp_active": "Shughuli huiweka hai",
@@ -589,7 +589,7 @@
   "gangs.share_link": "Shiriki Kiungo cha GANG",
   "gangs.edit_gang": "Hariri GANG",
   "gangs.leave_gang": "Ondoka GANG",
-  "gangs.invite_only": "Kwa Mwaliko Pekee",
+  "gangs.invite_only": "Faragha",
   "gangs.rename_prompt": "Badilisha jina la GANG \"{{name}}\" (herufi 25 pekee, muda wa kusubiri saa 24):",
   "call.invite_voice_title": "Alika Mgeni kwenye Simu ya Sauti",
   "call.in_group_chat": "Kwenye Gumzo la Kikundi",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Inafungua Instagram... Kiungo kimenakiliwa! Bandika kwenye Story/DM 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Inafungua Snapchat... Kiungo kimenakiliwa! Bandika kwenye Snap/Story 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 Inaunganisha moja kwa moja kwenye simu ya faragha ya rafiki yako..."
-  }
+  },
+  "gangs.private_label": "Faragha",
+  "gangs.gate_title": "#GANG yako ya faragha haina mtu! Alika marafiki ili kufungua gumzo:",
+  "gangs.invite_wa": "Alika kwenye WhatsApp",
+  "gangs.share_link_btn": "Shiriki / Nakili Kiungo",
+  "gangs.share_invite_msg": "🔥 Jiunge na #GANG ya faragha \"{{name}}\" kwenye HashGANG! Piga soga na marafiki bila kuingia 👇",
+  "gangs.gate_unlocked": "✅ Gumzo limefunguliwa! Marafiki wanaweza kujiunga kupitia kiungo chako.",
+  "gangs.gate_toast": "🔒 Alika angalau rafiki 1 kwanza ili kufungua gumzo!"
 }

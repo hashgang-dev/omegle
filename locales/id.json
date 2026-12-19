@@ -361,7 +361,7 @@
   "chat.connecting": "Menghubungkan ke Live Lounge...",
   "chat.replying_to": "Membalas",
   "chat.strike_warning": "⚠️ Peringatan: Jaga percakapan tetap sopan",
-  "gangs.invite_only_pill": "🔒 Khusus Undangan",
+  "gangs.invite_only_pill": "🔒 Privat",
   "gangs.keeps_alive": "⏳ Tetap aktif selama ada obrolan",
   "gangs.invite_friends_btn": "Undang Teman",
   "gangs.exp_active": "Tetap aktif agar bertahan",
@@ -589,7 +589,7 @@
   "gangs.share_link": "Bagikan Tautan GANG",
   "gangs.edit_gang": "Edit GANG",
   "gangs.leave_gang": "Keluar dari GANG",
-  "gangs.invite_only": "Khusus Undangan",
+  "gangs.invite_only": "Privat",
   "gangs.rename_prompt": "Ubah nama GANG \"{{name}}\" (maks. 25 karakter, jeda 24 jam):",
   "call.invite_voice_title": "Undang Orang Asing ke Panggilan Suara",
   "call.in_group_chat": "Di Chat Grup",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Membuka Instagram... Tautan disalin! Tempel di Cerita/DM 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Membuka Snapchat... Tautan disalin! Tempel di Snap/Cerita 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 Menghubungkan langsung ke panggilan pribadi temanmu..."
-  }
+  },
+  "gangs.private_label": "Privat",
+  "gangs.gate_title": "#GANG privatmu masih kosong! Undang teman untuk membuka obrolan:",
+  "gangs.invite_wa": "Undang di WhatsApp",
+  "gangs.share_link_btn": "Bagikan / Salin Tautan",
+  "gangs.share_invite_msg": "🔥 Gabung #GANG Privat \"{{name}}\" di HashGANG! Chat dengan teman tanpa login 👇",
+  "gangs.gate_unlocked": "✅ Obrolan terbuka! Teman dapat bergabung lewat tautanmu.",
+  "gangs.gate_toast": "🔒 Undang minimal 1 teman dulu untuk membuka obrolan!"
 }

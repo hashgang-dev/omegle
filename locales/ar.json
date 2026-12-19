@@ -361,7 +361,7 @@
   "chat.connecting": "جارٍ الاتصال بالغرفة المباشرة...",
   "chat.replying_to": "رد على",
   "chat.strike_warning": "⚠️ تحذير: حافظ على احترام المحادثات",
-  "gangs.invite_only_pill": "🔒 للمدعوين فقط",
+  "gangs.invite_only_pill": "🔒 خاص",
   "gangs.keeps_alive": "⏳ تبقى نشطة مع المحادثات",
   "gangs.invite_friends_btn": "دعوة أصدقاء",
   "gangs.exp_active": "نشطة دائماً",
@@ -589,7 +589,7 @@
   "gangs.share_link": "مشاركة رابط #GANG",
   "gangs.edit_gang": "تعديل #GANG",
   "gangs.leave_gang": "مغادرة #GANG",
-  "gangs.invite_only": "بدعوة فقط",
+  "gangs.invite_only": "خاص",
   "gangs.rename_prompt": "إعادة تسمية #GANG \"{{name}}\" (بحد أقصى 25 حرفاً، كل 24 ساعة):",
   "call.invite_voice_title": "دعوة الغريب إلى مكالمة صوتية",
   "call.in_group_chat": "في الدردشة الجماعية",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "جارٍ فتح Instagram... تم نسخ الرابط! الصقه في القصة أو الرسائل 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "جارٍ فتح Snapchat... تم نسخ الرابط! الصقه في سناب أو القصة 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 جارٍ الاتصال مباشرة بمكالمة صديقك الخاصة..."
-  }
+  },
+  "gangs.private_label": "خاص",
+  "gangs.gate_title": "مجموعتك الخاصة فارغة! ادعُ أصدقاءك لفتح الدردشة:",
+  "gangs.invite_wa": "الدعوة عبر واتساب",
+  "gangs.share_link_btn": "مشاركة / نسخ الرابط",
+  "gangs.share_invite_msg": "🔥 انضم إلى #GANG الخاص \"{{name}}\" على HashGANG! دردش مع الأصدقاء بدون تسجيل دخول 👇",
+  "gangs.gate_unlocked": "✅ تم فتح الدردشة! يمكن للأصدقاء الانضمام عبر رابطك.",
+  "gangs.gate_toast": "🔒 ادعُ صديقاً واحداً على الأقل أولاً لفتح الدردشة!"
 }

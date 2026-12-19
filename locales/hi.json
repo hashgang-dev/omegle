@@ -361,7 +361,7 @@
   "chat.connecting": "लाइव लाउंज से कनेक्ट हो रहा है...",
   "chat.replying_to": "जवाब:",
   "chat.strike_warning": "⚠️ चेतावनी: बातचीत मर्यादित रखें",
-  "gangs.invite_only_pill": "🔒 केवल आमंत्रित",
+  "gangs.invite_only_pill": "🔒 प्राइवेट",
   "gangs.keeps_alive": "⏳ सक्रिय चैट से लाइव रहता है",
   "gangs.invite_friends_btn": "दोस्तों को बुलाएं",
   "gangs.exp_active": "सक्रिय रहने पर चालू",
@@ -589,7 +589,7 @@
   "gangs.share_link": "#GANG लिंक शेयर करें",
   "gangs.edit_gang": "#GANG संपादित करें",
   "gangs.leave_gang": "#GANG छोड़ें",
-  "gangs.invite_only": "केवल आमंत्रण",
+  "gangs.invite_only": "प्राइवेट",
   "gangs.rename_prompt": "#GANG \"{{name}}\" का नाम बदलें (अधिकतम 25 अक्षर, 24 घंटे कूलडाउन):",
   "call.invite_voice_title": "वॉइस कॉल के लिए आमंत्रित करें",
   "call.in_group_chat": "ग्रुप चैट में",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Instagram खुल रहा है... लिंक कॉपी हो गया! स्टोरी/DM में पेस्ट करें 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Snapchat खुल रहा है... लिंक कॉपी हो गया! स्नैप/स्टोरी में पेस्ट करें 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 सीधे आपके दोस्त की निजी कॉल से जुड़ रहे हैं..."
-  }
+  },
+  "gangs.private_label": "प्राइवेट",
+  "gangs.gate_title": "आपका प्राइवेट #GANG खाली है! चैट अनलॉक करने के लिए दोस्तों को आमंत्रित करें:",
+  "gangs.invite_wa": "WhatsApp पर आमंत्रित करें",
+  "gangs.share_link_btn": "लिंक शेयर / कॉपी करें",
+  "gangs.share_invite_msg": "🔥 HashGANG पर प्राइवेट \"{{name}}\" #GANG से जुड़ें! बिना लॉगिन दोस्तों से चैट करें 👇",
+  "gangs.gate_unlocked": "✅ चैट अनलॉक हो गई! दोस्त आपके लिंक से जुड़ सकते हैं।",
+  "gangs.gate_toast": "🔒 चैट अनलॉक करने के लिए पहले कम से कम 1 दोस्त को आमंत्रित करें!"
 }

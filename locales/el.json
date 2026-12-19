@@ -361,7 +361,7 @@
   "chat.connecting": "Σύνδεση στο Ζωντανό Σαλόνι...",
   "chat.replying_to": "Απάντηση στον/στην",
   "chat.strike_warning": "⚠️ Προειδοποίηση: Διατηρήστε τις συζητήσεις με σεβασμό",
-  "gangs.invite_only_pill": "🔒 Μόνο με πρόσκληση",
+  "gangs.invite_only_pill": "🔒 Ιδιωτικό",
   "gangs.keeps_alive": "⏳ Παραμένει ενεργό με συζητήσεις",
   "gangs.invite_friends_btn": "Πρόσκληση φίλων",
   "gangs.exp_active": "Η δραστηριότητα το κρατά ζωντανό",
@@ -589,7 +589,7 @@
   "gangs.share_link": "Κοινοποίηση συνδέσμου GANG",
   "gangs.edit_gang": "Επεξεργασία GANG",
   "gangs.leave_gang": "Αποχώρηση από GANG",
-  "gangs.invite_only": "Μόνο με πρόσκληση",
+  "gangs.invite_only": "Ιδιωτικό",
   "gangs.rename_prompt": "Μετονομασία GANG \"{{name}}\" (έως 25 χαρακτήρες, αναμονή 24ώ):",
   "call.invite_voice_title": "Πρόσκληση αγνώστου σε φωνητική κλήση",
   "call.in_group_chat": "Στην ομαδική συνομιλία",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Άνοιγμα Instagram... Ο σύνδεσμος αντιγράφηκε! Επικολλήστε σε Story/DM 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Άνοιγμα Snapchat... Ο σύνδεσμος αντιγράφηκε! Επικολλήστε σε Snap/Story 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 Απευθείας σύνδεση στην ιδιωτική κλήση του φίλου σας..."
-  }
+  },
+  "gangs.private_label": "Ιδιωτικό",
+  "gangs.gate_title": "Η ιδιωτική σου #GANG είναι άδεια! Προσκάλεσε φίλους για να ξεκλειδώσεις τη συνομιλία:",
+  "gangs.invite_wa": "Πρόσκληση στο WhatsApp",
+  "gangs.share_link_btn": "Κοινοποίηση / Αντιγραφή συνδέσμου",
+  "gangs.share_invite_msg": "🔥 Μπες στην ιδιωτική #GANG \"{{name}}\" στο HashGANG! Συνομίλησε με φίλους χωρίς σύνδεση 👇",
+  "gangs.gate_unlocked": "✅ Η συνομιλία ξεκλειδώθηκε! Οι φίλοι μπορούν να μπουν με τον σύνδεσμό σου.",
+  "gangs.gate_toast": "🔒 Προσκάλεσε πρώτα τουλάχιστον 1 φίλο για να ξεκλειδώσεις τη συνομιλία!"
 }

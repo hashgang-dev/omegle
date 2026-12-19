@@ -361,7 +361,7 @@
   "chat.connecting": "நேரலை அறையுடன் இணைகிறது...",
   "chat.replying_to": "பதில்:",
   "chat.strike_warning": "⚠️ எச்சரிக்கை: மரியாதையாக உரையாடுங்கள்",
-  "gangs.invite_only_pill": "🔒 அழைப்பு மட்டும்",
+  "gangs.invite_only_pill": "🔒 தனிப்பட்டது",
   "gangs.keeps_alive": "⏳ செயலில் உள்ள அரட்டைகளால் உயிர்ப்புடன் இருக்கும்",
   "gangs.invite_friends_btn": "நண்பர்களை அழை",
   "gangs.exp_active": "செயலில் இருந்தால் அழியாது",
@@ -589,7 +589,7 @@
   "gangs.share_link": "GANG இணைப்பைப் பகிர்",
   "gangs.edit_gang": "GANG திருத்து",
   "gangs.leave_gang": "GANG-இலிருந்து வெளியேறு",
-  "gangs.invite_only": "அழைப்பு மட்டும்",
+  "gangs.invite_only": "தனிப்பட்டது",
   "gangs.rename_prompt": "GANG \"{{name}}\" பெயரை மாற்று (அதிகபட்சம் 25 எழுத்துகள், 24 ம. இடைவெளி):",
   "call.invite_voice_title": "குரல் அழைப்பிற்கு அழைக்கவும்",
   "call.in_group_chat": "குழு அரட்டையில்",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Instagram திறக்கப்படுகிறது... இணைப்பு நகலெடுக்கப்பட்டது! கதை/DM-இல் ஒட்டவும் 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Snapchat திறக்கப்படுகிறது... இணைப்பு நகலெடுக்கப்பட்டது! Snap/கதையில் ஒட்டவும் 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 உங்கள் நண்பரின் தனிப்பட்ட அழைப்புடன் நேரடியாக இணைகிறது..."
-  }
+  },
+  "gangs.private_label": "தனிப்பட்டது",
+  "gangs.gate_title": "உங்கள் தனிப்பட்ட #GANG காலியாக உள்ளது! அரட்டையைத் திறக்க நண்பர்களை அழைக்கவும்:",
+  "gangs.invite_wa": "WhatsApp-இல் அழைக்கவும்",
+  "gangs.share_link_btn": "பகிர் / இணைப்பை நகலெடு",
+  "gangs.share_invite_msg": "🔥 HashGANG-இல் தனிப்பட்ட \"{{name}}\" #GANG-இல் சேருங்கள்! லாகின் இல்லாமல் நண்பர்களுடன் பேசுங்கள் 👇",
+  "gangs.gate_unlocked": "✅ அரட்டை திறக்கப்பட்டது! உங்கள் இணைப்பு மூலம் நண்பர்கள் சேரலாம்.",
+  "gangs.gate_toast": "🔒 அரட்டையைத் திறக்க முதலில் குறைந்தது 1 நண்பரையாவது அழைக்கவும்!"
 }

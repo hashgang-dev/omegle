@@ -361,7 +361,7 @@
   "chat.connecting": "লাইভ লাউঞ্জে সংযুক্ত হচ্ছে...",
   "chat.replying_to": "উত্তর দিচ্ছেন",
   "chat.strike_warning": "⚠️ সতর্কতা: কথোপকথন সম্মানজনক রাখুন",
-  "gangs.invite_only_pill": "🔒 শুধুমাত্র আমন্ত্রণে",
+  "gangs.invite_only_pill": "🔒 প্রাইভেট",
   "gangs.keeps_alive": "⏳ সক্রিয় চ্যাটের মাধ্যমে সচল থাকে",
   "gangs.invite_friends_btn": "বন্ধুদের আমন্ত্রণ জানান",
   "gangs.exp_active": "সক্রিয় থাকলে চালু থাকবে",
@@ -589,7 +589,7 @@
   "gangs.share_link": "GANG লিঙ্ক শেয়ার করুন",
   "gangs.edit_gang": "GANG সম্পাদনা করুন",
   "gangs.leave_gang": "GANG ছাড়ুন",
-  "gangs.invite_only": "শুধুমাত্র আমন্ত্রণে",
+  "gangs.invite_only": "প্রাইভেট",
   "gangs.rename_prompt": "GANG \"{{name}}\" পুনঃনামকরণ করুন (সর্বোচ্চ ২৫ অক্ষর, ২৪ ঘণ্টা কুলডাউন):",
   "call.invite_voice_title": "অপরিচিত ব্যক্তিকে ভয়েস কলে আমন্ত্রণ জানান",
   "call.in_group_chat": "গ্রুপ চ্যাটে",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Instagram খোলা হচ্ছে... লিঙ্ক কপি হয়েছে! স্টোরি/DM-এ পেস্ট করুন 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Snapchat খোলা হচ্ছে... লিঙ্ক কপি হয়েছে! স্ন্যাপ/স্টোরিতে পেস্ট করুন 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 সরাসরি আপনার বন্ধুর ব্যক্তিগত কলে সংযুক্ত হচ্ছে..."
-  }
+  },
+  "gangs.private_label": "প্রাইভেট",
+  "gangs.gate_title": "আপনার প্রাইভেট #GANG খালি! চ্যাট আনলক করতে বন্ধুদের আমন্ত্রণ জানান:",
+  "gangs.invite_wa": "হোয়াটসঅ্যাপে আমন্ত্রণ জানান",
+  "gangs.share_link_btn": "শেয়ার / লিঙ্ক কপি করুন",
+  "gangs.share_invite_msg": "🔥 HashGANG-এ প্রাইভেট \"{{name}}\" #GANG-এ যোগ দিন! লগইন ছাড়াই বন্ধুদের সাথে চ্যাট করুন 👇",
+  "gangs.gate_unlocked": "✅ চ্যাট আনলক হয়েছে! বন্ধুরা আপনার লিঙ্কে ক্লিক করে যোগ দিতে পারবে।",
+  "gangs.gate_toast": "🔒 চ্যাট আনলক করতে প্রথমে অন্তত ১ জন বন্ধুকে আমন্ত্রণ জানান!"
 }

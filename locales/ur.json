@@ -361,7 +361,7 @@
   "chat.connecting": "لائیو لاؤنج سے منسلک ہو رہا ہے...",
   "chat.replying_to": "جواب دیا جا رہا ہے",
   "chat.strike_warning": "⚠️ انتباہ: گفتگو کو باعزت رکھیں",
-  "gangs.invite_only_pill": "🔒 صرف دعوت پر",
+  "gangs.invite_only_pill": "🔒 پرائیویٹ",
   "gangs.keeps_alive": "⏳ فعال چیٹس سے زندہ رہتا ہے",
   "gangs.invite_friends_btn": "دوستوں کو مدعو کریں",
   "gangs.exp_active": "فعال رہنے سے جاری رہتا ہے",
@@ -589,7 +589,7 @@
   "gangs.share_link": "GANG لنک شیئر کریں",
   "gangs.edit_gang": "GANG میں ترمیم کریں",
   "gangs.leave_gang": "GANG چھوڑیں",
-  "gangs.invite_only": "صرف دعوت پر",
+  "gangs.invite_only": "پرائیویٹ",
   "gangs.rename_prompt": "GANG \"{{name}}\" کا نام بدلیں (زیادہ سے زیادہ 25 حروف، 24 گھنٹے کول ڈاؤن):",
   "call.invite_voice_title": "اجنبی کو وائس کال پر مدعو کریں",
   "call.in_group_chat": "گروپ چیٹ میں",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Instagram کھل رہا ہے... لنک کاپی ہو گیا! اسٹوری/DM میں پیسٹ کریں 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Snapchat کھل رہا ہے... لنک کاپی ہو گیا! سنیپ/اسٹوری میں پیسٹ کریں 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 براہ راست آپ کے دوست کی نجی کال سے جڑ رہے ہیں..."
-  }
+  },
+  "gangs.private_label": "پرائیویٹ",
+  "gangs.gate_title": "آپ کا پرائیویٹ #GANG خالی ہے! چیٹ ان لاک کرنے کے لیے دوستوں کو مدعو کریں:",
+  "gangs.invite_wa": "WhatsApp پر مدعو کریں",
+  "gangs.share_link_btn": "شیئر / لنک کاپی کریں",
+  "gangs.share_invite_msg": "🔥 HashGANG پر پرائیویٹ \"{{name}}\" #GANG میں شامل ہوں! لاگ ان کے بغیر دوستوں سے چیٹ کریں 👇",
+  "gangs.gate_unlocked": "✅ چیٹ ان لاک ہو گئی! دوست آپ کے لنک سے شامل ہو سکتے ہیں۔",
+  "gangs.gate_toast": "🔒 چیٹ ان لاک کرنے کے لیے پہلے کم از کم 1 دوست کو مدعو کریں!"
 }

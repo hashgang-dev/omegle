@@ -361,7 +361,7 @@
   "chat.connecting": "Đang kết nối Sảnh trực tiếp...",
   "chat.replying_to": "Đang trả lời",
   "chat.strike_warning": "⚠️ Cảnh báo: Hãy giữ cuộc trò chuyện lịch sự",
-  "gangs.invite_only_pill": "🔒 Chỉ dành cho người được mời",
+  "gangs.invite_only_pill": "🔒 Riêng tư",
   "gangs.keeps_alive": "⏳ Duy trì hoạt động bằng chat thường xuyên",
   "gangs.invite_friends_btn": "Mời bạn bè",
   "gangs.exp_active": "Hoạt động sẽ giữ nhóm tồn tại",
@@ -589,7 +589,7 @@
   "gangs.share_link": "Chia sẻ liên kết GANG",
   "gangs.edit_gang": "Chỉnh sửa GANG",
   "gangs.leave_gang": "Rời GANG",
-  "gangs.invite_only": "Chỉ dành cho người được mời",
+  "gangs.invite_only": "Riêng tư",
   "gangs.rename_prompt": "Đổi tên GANG \"{{name}}\" (tối đa 25 ký tự, chờ 24 giờ):",
   "call.invite_voice_title": "Mời người lạ gọi thoại",
   "call.in_group_chat": "Đang ở Chat nhóm",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Đang mở Instagram... Đã sao chép liên kết! Dán vào Story/DM 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Đang mở Snapchat... Đã sao chép liên kết! Dán vào Snap/Story 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 Đang kết nối trực tiếp vào cuộc gọi riêng tư của bạn bè..."
-  }
+  },
+  "gangs.private_label": "Riêng tư",
+  "gangs.gate_title": "#GANG riêng tư của bạn đang trống! Mời bạn bè để mở khóa trò chuyện:",
+  "gangs.invite_wa": "Mời qua WhatsApp",
+  "gangs.share_link_btn": "Chia sẻ / Sao chép liên kết",
+  "gangs.share_invite_msg": "🔥 Tham gia #GANG Riêng tư \"{{name}}\" trên HashGANG! Trò chuyện với bạn bè không cần đăng nhập 👇",
+  "gangs.gate_unlocked": "✅ Đã mở khóa trò chuyện! Bạn bè có thể tham gia qua liên kết của bạn.",
+  "gangs.gate_toast": "🔒 Hãy mời ít nhất 1 người bạn trước để mở khóa trò chuyện!"
 }

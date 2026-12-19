@@ -361,7 +361,7 @@
   "chat.connecting": "กำลังเชื่อมต่อห้องแชทสด...",
   "chat.replying_to": "กำลังตอบกลับ",
   "chat.strike_warning": "⚠️ คำเตือน: โปรดสนทนาอย่างสุภาพ",
-  "gangs.invite_only_pill": "🔒 เฉพาะผู้ได้รับเชิญ",
+  "gangs.invite_only_pill": "🔒 ส่วนตัว",
   "gangs.keeps_alive": "⏳ เปิดใช้งานต่อเนื่องเมื่อมีแชท",
   "gangs.invite_friends_btn": "ชวนเพื่อน",
   "gangs.exp_active": "แชทต่อเนื่องช่วยให้ห้องไม่หมดอายุ",
@@ -589,7 +589,7 @@
   "gangs.share_link": "แชร์ลิงก์ GANG",
   "gangs.edit_gang": "แก้ไข GANG",
   "gangs.leave_gang": "ออกจาก GANG",
-  "gangs.invite_only": "เฉพาะผู้ได้รับเชิญ",
+  "gangs.invite_only": "ส่วนตัว",
   "gangs.rename_prompt": "เปลี่ยนชื่อ GANG \"{{name}}\" (สูงสุด 25 ตัวอักษร, รอ 24 ชม.):",
   "call.invite_voice_title": "ชวนคนแปลกหน้าโทรด้วยเสียง",
   "call.in_group_chat": "อยู่ในแชทกลุ่ม",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "กำลังเปิด Instagram... คัดลอกลิงก์แล้ว! วางใน Story/DM ได้เลย 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "กำลังเปิด Snapchat... คัดลอกลิงก์แล้ว! วางใน Snap/Story ได้เลย 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 กำลังเชื่อมต่อโดยตรงไปยังสายส่วนตัวของเพื่อนคุณ..."
-  }
+  },
+  "gangs.private_label": "ส่วนตัว",
+  "gangs.gate_title": "#GANG ส่วนตัวของคุณว่างอยู่! ชวนเพื่อนเพื่อปลดล็อกแชท:",
+  "gangs.invite_wa": "ชวนผ่าน WhatsApp",
+  "gangs.share_link_btn": "แชร์ / คัดลอกลิงก์",
+  "gangs.share_invite_msg": "🔥 เข้าร่วม #GANG ส่วนตัว \"{{name}}\" บน HashGANG! แชทกับเพื่อนโดยไม่ต้องล็อกอิน 👇",
+  "gangs.gate_unlocked": "✅ ปลดล็อกแชทแล้ว! เพื่อนสามารถเข้าร่วมผ่านลิงก์ของคุณได้",
+  "gangs.gate_toast": "🔒 ชวนเพื่อนอย่างน้อย 1 คนก่อนเพื่อปลดล็อกแชท!"
 }

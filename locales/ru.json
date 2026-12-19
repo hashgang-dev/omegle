@@ -361,7 +361,7 @@
   "chat.connecting": "Подключение к живому чату...",
   "chat.replying_to": "Ответ для",
   "chat.strike_warning": "⚠️ Предупреждение: общайтесь уважительно",
-  "gangs.invite_only_pill": "🔒 Только по приглашению",
+  "gangs.invite_only_pill": "🔒 Приватный",
   "gangs.keeps_alive": "⏳ Живёт, пока есть активный чат",
   "gangs.invite_friends_btn": "Пригласить друзей",
   "gangs.exp_active": "Активность продлевает жизнь",
@@ -589,7 +589,7 @@
   "gangs.share_link": "Поделиться ссылкой GANG",
   "gangs.edit_gang": "Редактировать GANG",
   "gangs.leave_gang": "Выйти из GANG",
-  "gangs.invite_only": "По приглашению",
+  "gangs.invite_only": "Приватный",
   "gangs.rename_prompt": "Переименовать GANG «{{name}}» (макс. 25 символов, раз в 24ч):",
   "call.invite_voice_title": "Пригласить собеседника на голосовой звонок",
   "call.in_group_chat": "В групповом чате",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Открываем Instagram... Ссылка скопирована! Вставьте в историю/директ 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Открываем Snapchat... Ссылка скопирована! Вставьте в Snap/историю 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 Прямое подключение к приватному звонку друга..."
-  }
+  },
+  "gangs.private_label": "Приватный",
+  "gangs.gate_title": "Ваш приватный #GANG пуст! Пригласите друзей, чтобы открыть чат:",
+  "gangs.invite_wa": "Пригласить в WhatsApp",
+  "gangs.share_link_btn": "Поделиться / Копировать",
+  "gangs.share_invite_msg": "🔥 Присоединяйся к приватному #GANG \"{{name}}\" в HashGANG! Общайся с друзьями без входа 👇",
+  "gangs.gate_unlocked": "✅ Чат разблокирован! Друзья могут войти по вашей ссылке.",
+  "gangs.gate_toast": "🔒 Сначала пригласите хотя бы 1 друга, чтобы открыть чат!"
 }

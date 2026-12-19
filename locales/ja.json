@@ -361,7 +361,7 @@
   "chat.connecting": "ライブ・ラウンジに接続中...",
   "chat.replying_to": "返信先:",
   "chat.strike_warning": "⚠️ 警告：節度ある会話を心がけてください",
-  "gangs.invite_only_pill": "🔒 招待制",
+  "gangs.invite_only_pill": "🔒 プライベート",
   "gangs.keeps_alive": "⏳ チャットが続くと維持されます",
   "gangs.invite_friends_btn": "友達を招待",
   "gangs.exp_active": "アクティブなら維持されます",
@@ -589,7 +589,7 @@
   "gangs.share_link": "GANG リンクを共有",
   "gangs.edit_gang": "GANG を編集",
   "gangs.leave_gang": "GANG を退出",
-  "gangs.invite_only": "招待制",
+  "gangs.invite_only": "プライベート",
   "gangs.rename_prompt": "GANG「{{name}}」の名前を変更（最大25文字、24時間クールダウン）：",
   "call.invite_voice_title": "相手を音声通話に招待",
   "call.in_group_chat": "グループチャット中",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Instagram を開いています... リンクをコピーしました！ストーリーやDMに貼り付けてください 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Snapchat を開いています... リンクをコピーしました！Snapやストーリーに貼り付けてください 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 友達のプライベート通話に直接接続中..."
-  }
+  },
+  "gangs.private_label": "プライベート",
+  "gangs.gate_title": "プライベート #GANG は空です！友達を招待してチャットを解除しよう：",
+  "gangs.invite_wa": "WhatsAppで招待",
+  "gangs.share_link_btn": "共有 / リンクをコピー",
+  "gangs.share_invite_msg": "🔥 HashGANGのプライベート「{{name}}」#GANGに参加しよう！ログイン不要で友達とチャット 👇",
+  "gangs.gate_unlocked": "✅ チャットが解除されました！友達はリンクから参加できます。",
+  "gangs.gate_toast": "🔒 チャットを解除するにはまず1人以上友達を招待してください！"
 }

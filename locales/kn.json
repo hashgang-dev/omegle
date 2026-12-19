@@ -361,7 +361,7 @@
   "chat.connecting": "ಲೈವ್ ಲಾಂಜ್‌ಗೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ...",
   "chat.replying_to": "ಪ್ರತ್ಯುತ್ತರ:",
   "chat.strike_warning": "⚠️ ಎಚ್ಚರಿಕೆ: ಸಂಭಾಷಣೆಗಳನ್ನು ಗೌರವಯುತವಾಗಿರಿಸಿ",
-  "gangs.invite_only_pill": "🔒 ಆಹ್ವಾನ-ಮಾತ್ರ",
+  "gangs.invite_only_pill": "🔒 ಖಾಸಗಿ",
   "gangs.keeps_alive": "⏳ ಸಕ್ರಿಯ ಚಾಟ್‌ಗಳೊಂದಿಗೆ ಜೀವಂತವಾಗಿರುತ್ತದೆ",
   "gangs.invite_friends_btn": "ಸ್ನೇಹಿತರನ್ನು ಆಹ್ವಾನಿಸಿ",
   "gangs.exp_active": "ಸಕ್ರಿಯವಾಗಿದ್ದರೆ ಜೀವಂತವಾಗಿರುತ್ತದೆ",
@@ -589,7 +589,7 @@
   "gangs.share_link": "GANG ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ",
   "gangs.edit_gang": "GANG ಸಂಪಾದಿಸಿ",
   "gangs.leave_gang": "GANG ನಿಂದ ಹೊರನಡೆಯಿರಿ",
-  "gangs.invite_only": "ಆಹ್ವಾನ-ಮಾತ್ರ",
+  "gangs.invite_only": "ಖಾಸಗಿ",
   "gangs.rename_prompt": "GANG \"{{name}}\" ಮರುಹೆಸರಿಸಿ (ಗರಿಷ್ಠ 25 ಅಕ್ಷರಗಳು, 24 ಗಂ. ಕೂಲ್‌ಡೌನ್):",
   "call.invite_voice_title": "ಧ್ವನಿ ಕರೆಗೆ ಅಪರಿಚಿತರನ್ನು ಆಹ್ವಾನಿಸಿ",
   "call.in_group_chat": "ಗುಂಪು ಚಾಟ್‌ನಲ್ಲಿ",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Instagram ತೆರೆಯಲಾಗುತ್ತಿದೆ... ಲಿಂಕ್ ಕಾಪಿ ಮಾಡಲಾಗಿದೆ! ಸ್ಟೋರಿ/DM ನಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Snapchat ತೆರೆಯಲಾಗುತ್ತಿದೆ... ಲಿಂಕ್ ಕಾಪಿ ಮಾಡಲಾಗಿದೆ! Snap/ಸ್ಟೋರಿಯಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 ನಿಮ್ಮ ಸ್ನೇಹಿತರ ಖಾಸಗಿ ಕರೆಗೆ ನೇರವಾಗಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ..."
-  }
+  },
+  "gangs.private_label": "ಖಾಸಗಿ",
+  "gangs.gate_title": "ನಿಮ್ಮ ಖಾಸಗಿ #GANG ಖಾಲಿಯಾಗಿದೆ! ಚಾಟ್ ಅನ್‌ಲಾಕ್ ಮಾಡಲು ಸ್ನೇಹಿತರನ್ನು ಆಹ್ವಾನಿಸಿ:",
+  "gangs.invite_wa": "WhatsApp ನಲ್ಲಿ ಆಹ್ವಾನಿಸಿ",
+  "gangs.share_link_btn": "ಹಂಚಿಕೊಳ್ಳಿ / ಲಿಂಕ್ ನಕಲಿಸಿ",
+  "gangs.share_invite_msg": "🔥 HashGANG ನಲ್ಲಿ ಖಾಸಗಿ \"{{name}}\" #GANG ಗೆ ಸೇರಿ! ಲಾಗಿನ್ ಇಲ್ಲದೆ ಸ್ನೇಹಿತರೊಂದಿಗೆ ಚಾಟ್ ಮಾಡಿ 👇",
+  "gangs.gate_unlocked": "✅ ಚಾಟ್ ಅನ್‌ಲಾಕ್ ಆಗಿದೆ! ನಿಮ್ಮ ಲಿಂಕ್ ಮೂಲಕ ಸ್ನೇಹಿತರು ಸೇರಬಹುದು.",
+  "gangs.gate_toast": "🔒 ಚಾಟ್ ಅನ್‌ಲಾಕ್ ಮಾಡಲು ಮೊದಲು ಕನಿಷ್ಠ 1 ಸ್ನೇಹಿತರನ್ನು ಆಹ್ವಾನಿಸಿ!"
 }

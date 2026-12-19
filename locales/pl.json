@@ -361,7 +361,7 @@
   "chat.connecting": "Łączenie z pokojem na żywo...",
   "chat.replying_to": "Odpowiedź do",
   "chat.strike_warning": "⚠️ Ostrzeżenie: Prowadź rozmowę z szacunkiem",
-  "gangs.invite_only_pill": "🔒 Tylko na zaproszenie",
+  "gangs.invite_only_pill": "🔒 Prywatny",
   "gangs.keeps_alive": "⏳ Aktywne czaty utrzymują pokój",
   "gangs.invite_friends_btn": "Zaproś znajomych",
   "gangs.exp_active": "Aktywność utrzymuje pokój",
@@ -589,7 +589,7 @@
   "gangs.share_link": "Udostępnij link GANG",
   "gangs.edit_gang": "Edytuj GANG",
   "gangs.leave_gang": "Opuść GANG",
-  "gangs.invite_only": "Tylko na zaproszenie",
+  "gangs.invite_only": "Prywatny",
   "gangs.rename_prompt": "Zmień nazwę GANG „{{name}}” (maks. 25 znaków, limit 24h):",
   "call.invite_voice_title": "Zaproś nieznajomego na rozmowę głosową",
   "call.in_group_chat": "Na czacie grupowym",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Otwieranie Instagram... Link skopiowany! Wklej w relacji/wiadomości 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Otwieranie Snapchat... Link skopiowany! Wklej w Snapie/relacji 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 Bezpośrednie łączenie z prywatną rozmową znajomego..."
-  }
+  },
+  "gangs.private_label": "Prywatny",
+  "gangs.gate_title": "Twój prywatny #GANG jest pusty! Zaproś znajomych, aby odblokować czat:",
+  "gangs.invite_wa": "Zaproś na WhatsApp",
+  "gangs.share_link_btn": "Udostępnij / Kopiuj link",
+  "gangs.share_invite_msg": "🔥 Dołącz do prywatnego #GANG \"{{name}}\" na HashGANG! Rozmawiaj ze znajomymi bez logowania 👇",
+  "gangs.gate_unlocked": "✅ Czat odblokowany! Znajomi mogą dołączyć z Twojego linku.",
+  "gangs.gate_toast": "🔒 Zaproś najpierw co najmniej 1 znajomego, aby odblokować czat!"
 }

@@ -361,7 +361,7 @@
   "chat.connecting": "Verbinden met Live Lounge...",
   "chat.replying_to": "Antwoord op",
   "chat.strike_warning": "⚠️ Waarschuwing: houd gesprekken respectvol",
-  "gangs.invite_only_pill": "🔒 Alleen op uitnodiging",
+  "gangs.invite_only_pill": "🔒 Privé",
   "gangs.keeps_alive": "⏳ Blijft actief bij lopende chats",
   "gangs.invite_friends_btn": "Vrienden uitnodigen",
   "gangs.exp_active": "Activiteit houdt het actief",
@@ -589,7 +589,7 @@
   "gangs.share_link": "GANG-link delen",
   "gangs.edit_gang": "GANG bewerken",
   "gangs.leave_gang": "GANG verlaten",
-  "gangs.invite_only": "Alleen op uitnodiging",
+  "gangs.invite_only": "Privé",
   "gangs.rename_prompt": "Hernoem GANG \"{{name}}\" (max 25 tekens, 24u wachttijd):",
   "call.invite_voice_title": "Vreemde uitnodigen voor spraakgesprek",
   "call.in_group_chat": "In groepschat",
@@ -959,5 +959,12 @@
     "Opening Instagram... Link copied! Paste in Story/DM 📸": "Instagram openen... Link gekopieerd! Plak in Story/DM 📸",
     "Opening Snapchat... Link copied! Paste in Snap/Story 👻": "Snapchat openen... Link gekopieerd! Plak in Snap/Story 👻",
     "🤝 Connecting directly to your friend's private call...": "🤝 Direct verbinden met het privégesprek van je vriend..."
-  }
+  },
+  "gangs.private_label": "Privé",
+  "gangs.gate_title": "Je privé #GANG is leeg! Nodig vrienden uit om de chat te ontgrendelen:",
+  "gangs.invite_wa": "Uitnodigen via WhatsApp",
+  "gangs.share_link_btn": "Delen / Link kopiëren",
+  "gangs.share_invite_msg": "🔥 Word lid van de privé \"{{name}}\" #GANG op HashGANG! Chat met vrienden zonder inloggen 👇",
+  "gangs.gate_unlocked": "✅ Chat ontgrendeld! Vrienden kunnen meedoen via jouw link.",
+  "gangs.gate_toast": "🔒 Nodig eerst minimaal 1 vriend uit om de chat te ontgrendelen!"
 }
