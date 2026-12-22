@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v520";
+const APP_CLIENT_VERSION = "v521";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -1735,6 +1735,9 @@ function initSocketConnection() {
         });
         if (typeof syncSavedProfileOnConnect === "function") {
           syncSavedProfileOnConnect(myUid);
+        }
+        if (typeof syncFavoritesOnConnect === "function") {
+          syncFavoritesOnConnect(myUid);
         }
       } catch (e) {}
 
@@ -10512,7 +10515,7 @@ function loadFavoritesFromStorage() {
       const list = JSON.parse(saved);
       if (Array.isArray(list)) {
         myFavorites.clear();
-        list.slice(0, 5).forEach((item) => {
+        list.slice(0, 50).forEach((item) => {
           if (item && item.targetUid) {
             myFavorites.set(item.targetUid, item.targetNick || "Stranger");
           }
@@ -10527,6 +10530,42 @@ function loadFavoritesFromStorage() {
   updateFavoritesUI();
 }
 window.loadFavoritesFromStorage = loadFavoritesFromStorage;
+
+function syncFavoritesOnConnect(myUid) {
+  if (!myUid) return;
+  try {
+    const raw = localStorage.getItem("hg_favorites");
+    if (raw !== null) {
+      if (typeof socket !== "undefined" && socket && socket.connected) {
+        socket.emit("sync_favorites", {
+          anonUserId: myUid,
+          targetUids: Array.from(myFavorites.keys()),
+        });
+      }
+      return;
+    }
+    if (
+      (typeof Notification !== "undefined" && Notification.permission === "denied") ||
+      localStorage.getItem("hg_push_enabled") === "false"
+    ) {
+      return;
+    }
+    const hostOrigin = typeof getBackendOrigin === "function" ? getBackendOrigin() : "";
+    if (!hostOrigin) return;
+    fetch(`${hostOrigin}/api/v1/strangerchat/favorites?anonUserId=${encodeURIComponent(myUid)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => {
+        if (!res || !res.success || !Array.isArray(res.favorites)) return;
+        myFavorites.clear();
+        res.favorites.forEach((f) => {
+          if (f && f.targetUid) myFavorites.set(f.targetUid, f.targetNick || "Stranger");
+        });
+        saveFavoritesToStorage();
+      })
+      .catch(() => {});
+  } catch (e) {}
+}
+window.syncFavoritesOnConnect = syncFavoritesOnConnect;
 
 function saveFavoritesToStorage() {
   try {
@@ -10754,6 +10793,16 @@ function addFavorite(targetUid, targetNick, targetDeviceHash = null) {
 
   if (socket && socket.connected) {
     socket.emit("favorite_user", { targetUid, targetNick, targetDeviceHash, anonUserId: myUid });
+  } else {
+    try {
+      const hostOrigin = getBackendOrigin();
+      fetch(`${hostOrigin}/api/v1/strangerchat/favorites`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({ anonUserId: myUid, targetUid, targetNick, targetDeviceHash }),
+      }).catch(() => {});
+    } catch (e) {}
   }
 
   if (typeof trackV2Event === "function") {
@@ -10767,12 +10816,22 @@ window.addFavorite = addFavorite;
 
 function removeFavorite(targetUid, targetNick) {
   if (!targetUid) return;
+  const myUid = getOrCreateAnonUserId();
   myFavorites.delete(targetUid);
   saveFavoritesToStorage();
 
   if (socket && socket.connected) {
-    socket.emit("unfavorite_user", { targetUid, anonUserId: getOrCreateAnonUserId() });
+    socket.emit("unfavorite_user", { targetUid, anonUserId: myUid });
   }
+  try {
+    const hostOrigin = getBackendOrigin();
+    fetch(`${hostOrigin}/api/v1/strangerchat/favorites`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({ anonUserId: myUid, targetUid }),
+    }).catch(() => {});
+  } catch (e) {}
 
   if (typeof trackV2Event === "function") {
     trackV2Event("secret_star_removed", { total_favorites: myFavorites.size });
@@ -10818,7 +10877,7 @@ function clearAllFavoritesLocal() {
   const myUid = getOrCreateAnonUserId();
   myFavorites.clear();
   try {
-    localStorage.removeItem("hg_favorites");
+    localStorage.setItem("hg_favorites", "[]");
   } catch (e) {}
 
   updateFavoritesUI();
@@ -16003,15 +16062,15 @@ window.openMyPollsInSettings = openMyPollsInSettings;
 
 function toggleFavoriteFromProfileCard() {
   const d = window._activeProfileCardData;
-  if (!d || !d.targetUid || typeof socket === "undefined" || !socket || !socket.connected) return;
+  if (!d || !d.targetUid) return;
   const myUid = typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null;
   if (!myUid || d.targetUid === myUid) return;
   if (d.isFavoritedByMe) {
-    socket.emit("unfavorite_user", { anonUserId: myUid, targetUid: d.targetUid });
+    removeFavorite(d.targetUid, d.nickname || "Stranger");
     d.isFavoritedByMe = false;
     d.starCount = Math.max(0, Number(d.starCount || 0) - 1);
   } else {
-    socket.emit("favorite_user", { anonUserId: myUid, targetUid: d.targetUid, targetNick: d.nickname || "Stranger" });
+    addFavorite(d.targetUid, d.nickname || "Stranger");
     d.isFavoritedByMe = true;
     d.starCount = Number(d.starCount || 0) + 1;
   }
