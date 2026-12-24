@@ -1062,6 +1062,9 @@
       <button class="tab-btn" onclick="switchTab('pollModeration')">
         <i class="fa-solid fa-square-poll-vertical"></i> 9. Poll Requests
       </button>
+      <button class="tab-btn" onclick="switchTab('adManager')">
+        <i class="fa-solid fa-rectangle-ad"></i> 10. Ad Manager
+      </button>
     </nav>
 
     <main>
@@ -1987,6 +1990,149 @@
         </div>
       </section>
 
+      <!-- ==================== TAB 10: AD MANAGER (PARTNER & INTERNAL ADS) ==================== -->
+      <section id="adManager" class="tab-content">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:18px; margin-bottom:20px;">
+          <!-- Create / Edit Ad Studio -->
+          <div class="panel-card" style="padding:18px;">
+            <div class="panel-header" style="margin-bottom:12px;">
+              <h3 id="adminAdFormTitle"><i class="fa-solid fa-plus-circle text-info"></i> Create / Schedule Ad</h3>
+              <button type="button" class="btn" onclick="resetAdminAdForm()" style="font-size:0.78rem; padding:5px 10px;">Reset</button>
+            </div>
+            <input type="hidden" id="adminAdEditId" value="" />
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+              <div>
+                <label style="display:block; font-size:0.76rem; color:#cbd5e1; margin-bottom:4px;">Ad Type</label>
+                <select id="adminAdType" onchange="renderAdManagerPreview()" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-glass); background:#0f172a; color:#fff;">
+                  <option value="partner">Partner / Affiliate (Ad)</option>
+                  <option value="house">Internal / House (Featured)</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block; font-size:0.76rem; color:#cbd5e1; margin-bottom:4px;">Placement</label>
+                <select id="adminAdPlacement" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-glass); background:#0f172a; color:#fff;">
+                  <option value="both">Both (Group + 1v1)</option>
+                  <option value="group_feed">Group Chat Feed Only</option>
+                  <option value="1v1_search">1v1 Search Slot Only</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+              <div>
+                <label style="display:block; font-size:0.76rem; color:#cbd5e1; margin-bottom:4px;">Seller / Brand Name *</label>
+                <input type="text" id="adminAdSellerName" placeholder="e.g. Myntra, Flipkart, MyLeader" oninput="renderAdManagerPreview()" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-glass); background:#0f172a; color:#fff;" />
+              </div>
+              <div>
+                <label style="display:block; font-size:0.76rem; color:#cbd5e1; margin-bottom:4px;">Seller Logo URL</label>
+                <input type="url" id="adminAdSellerLogo" placeholder="https://.../logo.png" oninput="renderAdManagerPreview()" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-glass); background:#0f172a; color:#fff;" />
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:130px 1fr; gap:10px; margin-bottom:10px;">
+              <div>
+                <label style="display:block; font-size:0.76rem; color:#cbd5e1; margin-bottom:4px;">Media Type</label>
+                <select id="adminAdMediaType" onchange="renderAdManagerPreview()" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-glass); background:#0f172a; color:#fff;">
+                  <option value="image">Image (PNG/JPG/WebP)</option>
+                  <option value="gif">Animated GIF</option>
+                  <option value="video">Video (MP4/WebM)</option>
+                  <option value="none">No Banner Media</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block; font-size:0.76rem; color:#cbd5e1; margin-bottom:4px;">Banner Image / GIF / Video URL</label>
+                <input type="url" id="adminAdMediaUrl" placeholder="https://asset22.ckassets.com/...png" oninput="renderAdManagerPreview()" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-glass); background:#0f172a; color:#fff;" />
+              </div>
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <label style="display:block; font-size:0.76rem; color:#cbd5e1; margin-bottom:4px;">Ad Title (Optional)</label>
+              <input type="text" id="adminAdTitle" maxlength="90" placeholder="Optional headline (leave empty for pure banner)" oninput="renderAdManagerPreview()" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-glass); background:#0f172a; color:#fff;" />
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <label style="display:block; font-size:0.76rem; color:#cbd5e1; margin-bottom:4px;">Description (Optional)</label>
+              <input type="text" id="adminAdDesc" maxlength="180" placeholder="Optional 1-line offer details..." oninput="renderAdManagerPreview()" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-glass); background:#0f172a; color:#fff;" />
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 120px 80px; gap:10px; margin-bottom:10px;">
+              <div>
+                <label style="display:block; font-size:0.76rem; color:#cbd5e1; margin-bottom:4px;">Target Affiliate / Action Link *</label>
+                <input type="url" id="adminAdLinkUrl" placeholder="https://myntr.it/..." oninput="renderAdManagerPreview()" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-glass); background:#0f172a; color:#fff;" />
+              </div>
+              <div>
+                <label style="display:block; font-size:0.76rem; color:#cbd5e1; margin-bottom:4px;">CTA Text (Empty = No Button)</label>
+                <input type="text" id="adminAdCta" value="Shop Now" placeholder="Leave empty to hide" maxlength="40" oninput="renderAdManagerPreview()" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-glass); background:#0f172a; color:#fff;" />
+              </div>
+              <div>
+                <label style="display:block; font-size:0.76rem; color:#cbd5e1; margin-bottom:4px;">Btn Color</label>
+                <input type="color" id="adminAdColor" value="#2874F0" oninput="renderAdManagerPreview()" style="width:100%; height:36px; padding:2px; border-radius:8px; border:1px solid var(--border-glass); background:#0f172a; cursor:pointer;" />
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr 90px; gap:10px; margin-bottom:12px;">
+              <div>
+                <label style="display:block; font-size:0.76rem; color:#cbd5e1; margin-bottom:4px;">Start Date/Time (IST)</label>
+                <input type="datetime-local" id="adminAdStartAt" style="width:100%; padding:7px 8px; border-radius:8px; border:1px solid var(--border-glass); background:#0f172a; color:#fff; font-size:0.78rem;" />
+              </div>
+              <div>
+                <label style="display:block; font-size:0.76rem; color:#cbd5e1; margin-bottom:4px;">Expiry Date/Time (IST)</label>
+                <input type="datetime-local" id="adminAdExpiresAt" style="width:100%; padding:7px 8px; border-radius:8px; border:1px solid var(--border-glass); background:#0f172a; color:#fff; font-size:0.78rem;" />
+              </div>
+              <div>
+                <label style="display:block; font-size:0.76rem; color:#cbd5e1; margin-bottom:4px;">Weight (1-10)</label>
+                <input type="number" id="adminAdWeight" min="1" max="10" value="1" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-glass); background:#0f172a; color:#fff;" />
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <label style="display:flex; align-items:center; gap:7px; font-size:0.82rem; color:#e2e8f0; cursor:pointer;">
+                <input type="checkbox" id="adminAdIsActive" checked /> Active Immediately
+              </label>
+              <button type="button" class="btn btn-primary" id="adminAdSaveBtn" onclick="saveAdminPromoAd()">
+                <i class="fa-solid fa-floppy-disk"></i> Save Ad
+              </button>
+            </div>
+            <div id="adminAdFormStatus" style="margin-top:8px; font-size:0.8rem;"></div>
+          </div>
+
+          <!-- Live Adsterra-Style 300x250 Preview -->
+          <div class="panel-card" style="padding:18px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+            <div class="panel-header" style="width:100%; margin-bottom:12px;">
+              <h3><i class="fa-solid fa-eye text-accent"></i> Live Adsterra-Style Preview</h3>
+              <span style="font-size:0.74rem; color:#94a3b8;">Auto-rotates by least impressions</span>
+            </div>
+            <div id="adminAdLivePreviewBox" style="width:100%; max-width:340px; display:flex; justify-content:center;"></div>
+          </div>
+        </div>
+
+        <!-- Inventory & CTR Table -->
+        <div class="panel-card" style="padding:18px;">
+          <div class="panel-header" style="margin-bottom:12px;">
+            <h3><i class="fa-solid fa-chart-line text-success"></i> All Partner &amp; Internal Ads (<span id="adminAdsTotalCount">0</span>)</h3>
+            <button type="button" class="btn btn-primary" onclick="loadAdminPromoAds()">
+              <i class="fa-solid fa-rotate"></i> Refresh
+            </button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table" style="width:100%; border-collapse:collapse;">
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Brand &amp; Media</th>
+                  <th>Title &amp; Schedule</th>
+                  <th>Reach (Impr / Clicks / CTR)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminAdsTableBody">
+                <tr><td colspan="5" style="color:#94a3b8; text-align:center; padding:16px;">Click Refresh to load ads...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- Admin Edit GANG Modal (Name, Languages, Logo) -->
       <div id="adminEditGangModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:16px;">
         <div style="background:#0f172a; border:1px solid rgba(255,255,255,0.15); border-radius:14px; max-width:420px; width:100%; padding:18px; color:#f8fafc;">
@@ -2123,6 +2269,7 @@
       else if (tabId === "callOps") loadCallOpsData();
       else if (tabId === "gangLogos") loadGangLogosQueue();
       else if (tabId === "pollModeration") loadAdminPollsQueue();
+      else if (tabId === "adManager") { loadAdminPromoAds(); renderAdManagerPreview(); }
     }
 
     async function loadAdminPollsQueue() {
@@ -4035,6 +4182,262 @@ Issuing Authority: Grievance Officer, HASHGANG SOLUTIONS PRIVATE LIMITED`;
           alert(data.message || "Failed to ban peer.");
         }
       }).catch(() => alert("Error executing ban."));
+    }
+
+    // ==================== TAB 10: AD MANAGER CONTROLLER ====================
+    let _adminPromoAdsCache = [];
+
+    function toIstDatetimeValue(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return "";
+      const istMs = d.getTime() + 330 * 60 * 1000;
+      const ist = new Date(istMs);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${ist.getUTCFullYear()}-${pad(ist.getUTCMonth() + 1)}-${pad(ist.getUTCDate())}T${pad(ist.getUTCHours())}:${pad(ist.getUTCMinutes())}`;
+    }
+
+    function istDatetimeToIso(val) {
+      if (!val || typeof val !== "string") return null;
+      const clean = val.trim();
+      if (!clean) return null;
+      const normalized = clean.length === 16 ? `${clean}:00+05:30` : `${clean}+05:30`;
+      const d = new Date(normalized);
+      return isNaN(d.getTime()) ? null : d.toISOString();
+    }
+
+    function renderAdManagerPreview() {
+      const box = document.getElementById("adminAdLivePreviewBox");
+      if (!box) return;
+      const adType = document.getElementById("adminAdType")?.value || "partner";
+      const seller = (document.getElementById("adminAdSellerName")?.value || "Brand").trim();
+      const logo = (document.getElementById("adminAdSellerLogo")?.value || "").trim();
+      const mediaType = document.getElementById("adminAdMediaType")?.value || "image";
+      const mediaUrl = (document.getElementById("adminAdMediaUrl")?.value || "").trim();
+      const title = (document.getElementById("adminAdTitle")?.value || "").trim();
+      const desc = (document.getElementById("adminAdDesc")?.value || "").trim();
+      const cta = (document.getElementById("adminAdCta")?.value || "").trim();
+      const color = document.getElementById("adminAdColor")?.value || "#2874F0";
+      const badgeTxt = adType === "house" ? "Featured" : "Ad";
+
+      const logoBadgeHtml = logo
+        ? `<img src="${escapeHtml(logo)}" alt="${escapeHtml(seller)}" style="position:absolute; top:8px; left:8px; z-index:2; height:26px; width:auto; max-width:110px; object-fit:contain; background:rgba(255,255,255,0.92); padding:2px 6px; border-radius:5px; box-shadow:0 2px 6px rgba(0,0,0,0.18);" />`
+        : "";
+
+      const adPillHtml = `<span style="position:absolute; top:8px; right:8px; z-index:2; font-size:10px; font-weight:700; background:rgba(15,23,42,0.78); color:#fff; padding:2px 6px; border-radius:4px;">${badgeTxt}</span>`;
+
+      let mediaHtml = "";
+      if (mediaUrl && mediaType !== "none") {
+        if (mediaType === "video") {
+          mediaHtml = `<div style="position:relative; width:100%; flex:1; min-height:0; background:#0f172a; overflow:hidden;">
+            ${logoBadgeHtml}${adPillHtml}
+            <video src="${escapeHtml(mediaUrl)}" autoplay muted loop playsinline style="width:100%; height:100%; object-fit:cover; display:block;"></video>
+          </div>`;
+        } else {
+          mediaHtml = `<div style="position:relative; width:100%; flex:1; min-height:0; background:#f8fafc; overflow:hidden;">
+            ${logoBadgeHtml}${adPillHtml}
+            <img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(seller)}" style="width:100%; height:100%; object-fit:cover; display:block;" />
+          </div>`;
+        }
+      }
+
+      const copyHtml = (title || desc || !mediaHtml) ? `
+        <div style="padding:8px 10px; display:flex; flex-direction:column; gap:4px; background:#fff; flex-shrink:0;">
+          ${!mediaHtml ? `<div style="display:flex; align-items:center; justify-content:space-between; min-height:26px;">${logo ? `<img src="${escapeHtml(logo)}" style="height:26px; width:auto; max-width:110px; object-fit:contain;" />` : `<span></span>`}<span style="font-size:10px; font-weight:700; color:#64748b; background:#f1f5f9; border:1px solid #cbd5e1; padding:2px 6px; border-radius:4px;">${badgeTxt}</span></div>` : ""}
+          ${title ? `<div style="font-size:0.84rem; font-weight:700; color:#0f172a; line-height:1.2;">${escapeHtml(title)}</div>` : ""}
+          ${desc ? `<div style="font-size:0.72rem; color:#475569; line-height:1.25;">${escapeHtml(desc)}</div>` : ""}
+        </div>
+      ` : "";
+
+      const ctaHtml = cta ? `<div style="background:${escapeHtml(color)}; color:#fff; text-align:center; padding:9px 12px; font-size:0.8rem; font-weight:700; width:100%; flex-shrink:0;">${escapeHtml(cta)} ›</div>` : "";
+      const boxHeight = mediaHtml ? "height:250px;" : "height:auto;";
+
+      box.innerHTML = `
+        <div style="width:300px; ${boxHeight} background:#fff; color:#0f172a; border-radius:10px; overflow:hidden; border:1px solid #cbd5e1; box-shadow:0 8px 24px rgba(0,0,0,0.4); display:flex; flex-direction:column; position:relative; cursor:pointer;">
+          ${mediaHtml}
+          ${copyHtml}
+          ${ctaHtml}
+        </div>
+      `;
+    }
+
+    function resetAdminAdForm() {
+      document.getElementById("adminAdEditId").value = "";
+      document.getElementById("adminAdFormTitle").innerHTML = `<i class="fa-solid fa-plus-circle text-info"></i> Create / Schedule Ad`;
+      document.getElementById("adminAdType").value = "partner";
+      document.getElementById("adminAdPlacement").value = "both";
+      document.getElementById("adminAdSellerName").value = "";
+      document.getElementById("adminAdSellerLogo").value = "";
+      document.getElementById("adminAdMediaType").value = "image";
+      document.getElementById("adminAdMediaUrl").value = "";
+      document.getElementById("adminAdTitle").value = "";
+      document.getElementById("adminAdDesc").value = "";
+      document.getElementById("adminAdLinkUrl").value = "";
+      document.getElementById("adminAdCta").value = "Shop Now";
+      document.getElementById("adminAdColor").value = "#2874F0";
+      document.getElementById("adminAdStartAt").value = "";
+      document.getElementById("adminAdExpiresAt").value = "";
+      document.getElementById("adminAdWeight").value = "1";
+      document.getElementById("adminAdIsActive").checked = true;
+      document.getElementById("adminAdFormStatus").textContent = "";
+      renderAdManagerPreview();
+    }
+
+    function editAdminPromoAd(id) {
+      const ad = _adminPromoAdsCache.find((x) => x._id === id);
+      if (!ad) return;
+      document.getElementById("adminAdEditId").value = ad._id;
+      document.getElementById("adminAdFormTitle").innerHTML = `<i class="fa-solid fa-pen-to-square text-warning"></i> Edit Ad (${escapeHtml(ad.sellerName)})`;
+      document.getElementById("adminAdType").value = ad.adType || "partner";
+      document.getElementById("adminAdPlacement").value = ad.placement || "both";
+      document.getElementById("adminAdSellerName").value = ad.sellerName || "";
+      document.getElementById("adminAdSellerLogo").value = ad.sellerLogoUrl || "";
+      document.getElementById("adminAdMediaType").value = ad.mediaType || "image";
+      document.getElementById("adminAdMediaUrl").value = ad.mediaUrl || "";
+      document.getElementById("adminAdTitle").value = ad.title || "";
+      document.getElementById("adminAdDesc").value = ad.description || "";
+      document.getElementById("adminAdLinkUrl").value = ad.linkUrl || "";
+      document.getElementById("adminAdCta").value = ad.ctaText !== undefined ? ad.ctaText : "Shop Now";
+      document.getElementById("adminAdColor").value = ad.brandColor || "#2874F0";
+      document.getElementById("adminAdStartAt").value = toIstDatetimeValue(ad.startAt);
+      document.getElementById("adminAdExpiresAt").value = toIstDatetimeValue(ad.expiresAt);
+      document.getElementById("adminAdWeight").value = String(ad.weight || 1);
+      document.getElementById("adminAdIsActive").checked = ad.isActive !== false;
+      renderAdManagerPreview();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function saveAdminPromoAd() {
+      const statusEl = document.getElementById("adminAdFormStatus");
+      const editId = document.getElementById("adminAdEditId").value.trim();
+      const startVal = document.getElementById("adminAdStartAt").value;
+      const expVal = document.getElementById("adminAdExpiresAt").value;
+      const payload = {
+        adType: document.getElementById("adminAdType").value,
+        placement: document.getElementById("adminAdPlacement").value,
+        sellerName: document.getElementById("adminAdSellerName").value.trim(),
+        sellerLogoUrl: document.getElementById("adminAdSellerLogo").value.trim(),
+        mediaType: document.getElementById("adminAdMediaType").value,
+        mediaUrl: document.getElementById("adminAdMediaUrl").value.trim(),
+        title: document.getElementById("adminAdTitle").value.trim(),
+        description: document.getElementById("adminAdDesc").value.trim(),
+        linkUrl: document.getElementById("adminAdLinkUrl").value.trim(),
+        ctaText: document.getElementById("adminAdCta").value.trim(),
+        brandColor: document.getElementById("adminAdColor").value,
+        startAt: istDatetimeToIso(startVal),
+        expiresAt: istDatetimeToIso(expVal),
+        weight: Number(document.getElementById("adminAdWeight").value) || 1,
+        isActive: document.getElementById("adminAdIsActive").checked,
+      };
+      statusEl.style.color = "#38bdf8";
+      statusEl.textContent = "Saving...";
+      try {
+        const url = editId ? `${API_BASE}/admin/ads/${encodeURIComponent(editId)}` : `${API_BASE}/admin/ads`;
+        const method = editId ? "PUT" : "POST";
+        const res = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json", "x-admin-secret": getAdminSecret() },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || `HTTP ${res.status}`);
+        resetAdminAdForm();
+        statusEl.style.color = "#34d399";
+        statusEl.textContent = editId ? "✅ Ad updated!" : "✅ Ad created & live!";
+        loadAdminPromoAds();
+      } catch (err) {
+        statusEl.style.color = "#f87171";
+        statusEl.textContent = "❌ " + err.message;
+      }
+    }
+
+    async function toggleAdminPromoAd(id, nextState) {
+      try {
+        const res = await fetch(`${API_BASE}/admin/ads/${encodeURIComponent(id)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "x-admin-secret": getAdminSecret() },
+          body: JSON.stringify({ isActive: nextState }),
+        });
+        const data = await res.json();
+        if (data.success) loadAdminPromoAds();
+      } catch (e) {}
+    }
+
+    async function deleteAdminPromoAd(id) {
+      if (!confirm("Delete this ad permanently?")) return;
+      try {
+        const res = await fetch(`${API_BASE}/admin/ads/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          headers: { "x-admin-secret": getAdminSecret() },
+        });
+        const data = await res.json();
+        if (data.success) loadAdminPromoAds();
+      } catch (e) {}
+    }
+
+    async function loadAdminPromoAds() {
+      const tbody = document.getElementById("adminAdsTableBody");
+      const cntEl = document.getElementById("adminAdsTotalCount");
+      if (!tbody) return;
+      tbody.innerHTML = `<tr><td colspan="5" style="color:#94a3b8; text-align:center; padding:16px;">Loading ads...</td></tr>`;
+      try {
+        const res = await fetch(`${API_BASE}/admin/ads`, {
+          headers: { "x-admin-secret": getAdminSecret() },
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || `HTTP ${res.status}`);
+        _adminPromoAdsCache = data.ads || [];
+        if (cntEl) cntEl.textContent = String(_adminPromoAdsCache.length);
+        if (_adminPromoAdsCache.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="color:#94a3b8; text-align:center; padding:16px;">No DB ads yet. Create one above! (Fallback: ad_mediation_config.js)</td></tr>`;
+          return;
+        }
+        const now = Date.now();
+        tbody.innerHTML = _adminPromoAdsCache.map((ad) => {
+          const startMs = ad.startAt ? new Date(ad.startAt).getTime() : null;
+          const expMs = ad.expiresAt ? new Date(ad.expiresAt).getTime() : null;
+          let statusBadge = `<span style="color:#34d399; font-weight:700;">🟢 Live</span>`;
+          if (!ad.isActive) statusBadge = `<span style="color:#94a3b8; font-weight:700;">⏸️ Paused</span>`;
+          else if (startMs && startMs > now) statusBadge = `<span style="color:#38bdf8; font-weight:700;">⏳ Scheduled</span>`;
+          else if (expMs && expMs <= now) statusBadge = `<span style="color:#f87171; font-weight:700;">⚪ Expired</span>`;
+
+          const impr = Number(ad.impressions || 0);
+          const clks = Number(ad.clicks || 0);
+          const ctr = impr > 0 ? ((clks / impr) * 100).toFixed(2) : "0.00";
+          const fmtIst = (ms) => new Date(ms).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true }) + " IST";
+          const schedTxt = [
+            startMs ? `Start: ${fmtIst(startMs)}` : "Start: Now",
+            expMs ? `End: ${fmtIst(expMs)}` : "No Expiry"
+          ].join(" • ");
+
+          return `
+            <tr>
+              <td>${statusBadge}<br/><small style="color:#94a3b8;">${escapeHtml(ad.adType)} • w:${ad.weight || 1}</small></td>
+              <td>
+                <strong>${escapeHtml(ad.sellerName)}</strong><br/>
+                <small style="color:#38bdf8;">${escapeHtml(ad.mediaType || "none")}</small>
+              </td>
+              <td>
+                <div style="font-weight:600;">${escapeHtml(ad.title)}</div>
+                <small style="color:#94a3b8;">${escapeHtml(schedTxt)}</small>
+              </td>
+              <td>
+                <strong>${impr}</strong> impr • <strong>${clks}</strong> clicks<br/>
+                <small style="color:#facc15;">CTR: ${ctr}%</small>
+              </td>
+              <td>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn" onclick="editAdminPromoAd('${ad._id}')" style="padding:4px 8px; font-size:0.75rem;">✏️</button>
+                  <button type="button" class="btn" onclick="toggleAdminPromoAd('${ad._id}', ${!ad.isActive})" style="padding:4px 8px; font-size:0.75rem;">${ad.isActive ? "⏸️" : "▶️"}</button>
+                  <button type="button" class="btn" onclick="deleteAdminPromoAd('${ad._id}')" style="padding:4px 8px; font-size:0.75rem; color:#f87171;">🗑️</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#f87171; text-align:center; padding:16px;">Failed: ${escapeHtml(err.message)}</td></tr>`;
+      }
     }
   </script>
 

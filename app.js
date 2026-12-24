@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v521";
+const APP_CLIENT_VERSION = "v523";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -3663,18 +3663,11 @@ function renderSearchingAd() {
   const mediationConfig = window.AD_MEDIATION_CONFIG || {};
   const skipLocal = mediationConfig.settings && mediationConfig.settings.skipOnLocalhost;
 
-  // Step 1: ALWAYS render MyLeader AI Platform Internal Promotion Card immediately at 0ms (NO white box space!)
-  adBox.innerHTML = `
-    <div class="v2-self-brand-card" id="v2-internal-promo-card">
-      <span class="v2-self-brand-badge">FEATURED PROMOTION</span>
-      <h4 class="v2-self-brand-title">MyLeader AI Platform</h4>
-      <p class="v2-self-brand-desc">Streamline leadership workflows & team collaboration with AI.</p>
-      <a href="https://hashgang.com" target="_blank" rel="noopener noreferrer" class="v2-self-brand-cta" onclick="if(typeof trackV2Event==='function')trackV2Event('promo_card_clicked', { promo: 'myleader_banner' })">
-        <span>Explore MyLeader 🚀</span>
-        <i class="fa-solid fa-arrow-up-right-from-square"></i>
-      </a>
-    </div>
-  `;
+  // Step 1: ALWAYS render rotating Partner Brand Ad Banner immediately at 0ms (NO white box space!)
+  const promoOffer = typeof getNextHouseAd === "function" ? getNextHouseAd("1v1_search") : null;
+  adBox.innerHTML = typeof buildPartnerAdBannerHtml === "function"
+    ? buildPartnerAdBannerHtml(promoOffer, "1v1_search", true)
+    : "";
 
   // Rule: 1st connection of session ALWAYS shows MyLeader internal ad (0-delay instant connect!)
   if (sessionSearchCountV2 === 1) {
@@ -7142,10 +7135,28 @@ async function fetchActiveUsersBackend() {
 }
 
 async function fetchSelfBrandAdsFromBackend() {
+  const mergeMediationPreservingHouse = (incoming) => {
+    const cur = window.AD_MEDIATION_CONFIG || {};
+    const merged = Object.assign({}, cur, incoming || {});
+    if (incoming && incoming.hasDynamicAds && Array.isArray(incoming.houseAds) && incoming.houseAds.length > 0) {
+      merged.houseAds = incoming.houseAds;
+      if (incoming.selfBrandFallback) merged.selfBrandFallback = incoming.selfBrandFallback;
+    } else {
+      if (Array.isArray(cur.houseAds) && cur.houseAds.length) {
+        merged.houseAds = cur.houseAds;
+      }
+      if (cur.selfBrandFallback) {
+        merged.selfBrandFallback = cur.selfBrandFallback;
+      }
+    }
+    window.AD_MEDIATION_CONFIG = merged;
+    return merged;
+  };
+
   try {
     const cached = localStorage.getItem("v2_cached_ad_mediation_config");
     if (cached) {
-      window.AD_MEDIATION_CONFIG = JSON.parse(cached);
+      mergeMediationPreservingHouse(JSON.parse(cached));
     }
   } catch (e) {}
 
@@ -7155,9 +7166,9 @@ async function fetchSelfBrandAdsFromBackend() {
       .then((res) => res.json())
       .then((data) => {
         if (data && data.success && data.config) {
-          window.AD_MEDIATION_CONFIG = data.config;
+          const merged = mergeMediationPreservingHouse(data.config);
           try {
-            localStorage.setItem("v2_cached_ad_mediation_config", JSON.stringify(data.config));
+            localStorage.setItem("v2_cached_ad_mediation_config", JSON.stringify(merged));
           } catch (e) {}
           console.log("Ad mediation config synced dynamically from backend server & cached in localStorage");
         }
@@ -9367,35 +9378,122 @@ const ROTATIONAL_HOUSE_ADS = [
   }
 ];
 
-function getNextHouseAd() {
-  const ad = ROTATIONAL_HOUSE_ADS[houseAdRotationIndex % ROTATIONAL_HOUSE_ADS.length];
+function trackPromoAdEvent(adDbId, eventName) {
+  if (!adDbId || typeof BACKEND_API_BASE === "undefined") return;
+  try {
+    fetch(`${BACKEND_API_BASE}/ads/${encodeURIComponent(adDbId)}/track`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({ event: eventName === "click" ? "click" : "impression" }),
+    }).catch(() => {});
+  } catch (e) {}
+}
+window.trackPromoAdEvent = trackPromoAdEvent;
+
+function getNextHouseAd(slot = "group_feed") {
+  const allAds = window.AD_MEDIATION_CONFIG && Array.isArray(window.AD_MEDIATION_CONFIG.houseAds) && window.AD_MEDIATION_CONFIG.houseAds.length > 0
+    ? window.AD_MEDIATION_CONFIG.houseAds
+    : ROTATIONAL_HOUSE_ADS;
+  const filtered = allAds.filter((a) => !a.placement || a.placement === "both" || a.placement === slot);
+  const pool = filtered.length > 0 ? filtered : allAds;
+  if (!window._houseAdRandomSeeded && pool.length > 1) {
+    window._houseAdRandomSeeded = true;
+    houseAdRotationIndex = Math.floor(Math.random() * pool.length);
+  }
+  const ad = pool[houseAdRotationIndex % pool.length];
   houseAdRotationIndex++;
   return ad;
 }
 
-function renderHousePromoFeedCard() {
-  const ad = getNextHouseAd();
-  const card = document.createElement("div");
-  card.className = `v2-feed-house-card ${ad.typeClass}`;
-  card.innerHTML = `
-    <div class="v2-house-card-header">
-      <span class="v2-house-tag business"><i class="${ad.iconClass}"></i> ${ad.tagText}</span>
-      <span class="v2-house-ad-badge">Ad</span>
+function buildPartnerAdBannerHtml(ad, slot = "group_feed", is300x250 = false) {
+  const offer = ad || {};
+  const adId = escapeHtml(offer.id || "house_promo");
+  const dbId = offer._id ? escapeHtml(offer._id) : "";
+  const titleTxt = offer.title ? escapeHtml(offer.title) : "";
+  const descTxt = (offer.desc || offer.description) ? escapeHtml(offer.desc || offer.description) : "";
+  const rawCta = offer.ctaText !== undefined ? String(offer.ctaText).trim() : "Shop Now";
+  const ctaTxt = rawCta ? escapeHtml(rawCta) : "";
+  const badgeTxt = escapeHtml(offer.badgeText || "Ad");
+  const linkUrl = escapeHtml(offer.linkUrl || "#");
+  const brandColor = escapeHtml(offer.brandColor || "#2874F0");
+  const ctaTextColor = escapeHtml(offer.brandCtaTextColor || "#FFFFFF");
+  const mediaType = offer.mediaType || "image";
+  const mediaUrl = offer.mediaUrl || "";
+
+  const topLogoHtml = offer.sellerLogoUrl
+    ? `<img src="${escapeHtml(offer.sellerLogoUrl)}" alt="" class="v2-partner-top-logo" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />`
+    : (offer.brandLogoSvg ? `<div class="v2-partner-top-logo-svg">${offer.brandLogoSvg}</div>` : "");
+
+  const inlineLogoHtml = offer.sellerLogoUrl
+    ? `<img src="${escapeHtml(offer.sellerLogoUrl)}" alt="" class="v2-partner-inline-logo" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />`
+    : (offer.brandLogoSvg ? `<div style="height:26px;display:inline-flex;align-items:center;">${offer.brandLogoSvg}</div>` : `<span></span>`);
+
+  let mediaHtml = "";
+  if (mediaUrl && mediaType !== "none") {
+    if (mediaType === "video") {
+      mediaHtml = `<div class="v2-partner-media-box">
+        ${topLogoHtml}
+        <span class="v2-partner-media-overlay-pill">${badgeTxt}</span>
+        <video src="${escapeHtml(mediaUrl)}" autoplay muted loop playsinline preload="metadata" onerror="this.parentElement.style.display='none'"></video>
+      </div>`;
+    } else {
+      mediaHtml = `<div class="v2-partner-media-box">
+        ${topLogoHtml}
+        <span class="v2-partner-media-overlay-pill">${badgeTxt}</span>
+        <img src="${escapeHtml(mediaUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'" />
+      </div>`;
+    }
+  }
+
+  const boxCls = [
+    "v2-partner-banner",
+    is300x250 ? "is-300x250" : "",
+    !mediaHtml ? "no-media" : "",
+  ].filter(Boolean).join(" ");
+
+  if (dbId) {
+    trackPromoAdEvent(offer._id, "impression");
+  }
+
+  const copyHtml = (titleTxt || descTxt || !mediaHtml) ? `
+    <div class="v2-partner-banner-body">
+      ${!mediaHtml ? `<div class="v2-partner-banner-top">${inlineLogoHtml}<span class="v2-partner-ad-pill">${badgeTxt}</span></div>` : ""}
+      ${(titleTxt || descTxt) ? `
+        <div class="v2-partner-banner-copy">
+          ${titleTxt ? `<h5>${titleTxt}</h5>` : ""}
+          ${descTxt ? `<p>${descTxt}</p>` : ""}
+        </div>
+      ` : ""}
     </div>
-    <div class="v2-house-card-body">
-      <div class="v2-house-icon-wrap ${ad.typeClass}">
-        <i class="${ad.iconClass}"></i>
-      </div>
-      <div class="v2-house-card-text">
-        <h5>${escapeHtml(ad.title)}</h5>
-        <p>${escapeHtml(ad.desc)}</p>
-      </div>
+  ` : "";
+
+  const ctaHtml = ctaTxt ? `
+    <div class="v2-partner-banner-cta" style="background:${brandColor}; color:${ctaTextColor};">
+      <span>${ctaTxt}</span>
+      <i class="fa-solid fa-angle-right"></i>
     </div>
-    <a href="${ad.linkUrl}" target="_blank" rel="noopener noreferrer" class="v2-btn-house-action ${ad.typeClass}">
-      <span>${escapeHtml(ad.ctaText)}</span> <i class="fa-solid fa-arrow-up-right-from-square"></i>
+  ` : "";
+
+  const clickHandler = `if(typeof trackV2Event==='function')trackV2Event('promo_card_clicked', { promo: '${adId}', slot: '${escapeHtml(slot)}' });${dbId ? `if(typeof trackPromoAdEvent==='function')trackPromoAdEvent('${dbId}','click');` : ""}`;
+
+  return `
+    <a href="${linkUrl}" target="_blank" rel="noopener noreferrer sponsored" class="${boxCls}" onclick="${clickHandler}">
+      ${mediaHtml}
+      ${copyHtml}
+      ${ctaHtml}
     </a>
   `;
-  return card;
+}
+
+function renderHousePromoFeedCard() {
+  const ad = getNextHouseAd("group_feed");
+  const wrapper = document.createElement("div");
+  wrapper.style.display = "flex";
+  wrapper.style.justifyContent = "center";
+  wrapper.style.width = "100%";
+  wrapper.innerHTML = buildPartnerAdBannerHtml(ad, "group_feed", false);
+  return wrapper;
 }
 
 function injectAdSenseBanner(container, context = "group") {
