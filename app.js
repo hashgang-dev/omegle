@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v523";
+const APP_CLIENT_VERSION = "v524";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -7170,6 +7170,13 @@ async function fetchSelfBrandAdsFromBackend() {
           try {
             localStorage.setItem("v2_cached_ad_mediation_config", JSON.stringify(merged));
           } catch (e) {}
+          if (data.config.hasDynamicAds && typeof renderHousePromoFeedCard === "function") {
+            document
+              .querySelectorAll('#v2-group-messages-feed [data-house-promo-slot="group_feed"][data-is-fallback-ad="true"]')
+              .forEach((slotEl) => {
+                slotEl.replaceWith(renderHousePromoFeedCard());
+              });
+          }
           console.log("Ad mediation config synced dynamically from backend server & cached in localStorage");
         }
       })
@@ -9489,6 +9496,10 @@ function buildPartnerAdBannerHtml(ad, slot = "group_feed", is300x250 = false) {
 function renderHousePromoFeedCard() {
   const ad = getNextHouseAd("group_feed");
   const wrapper = document.createElement("div");
+  wrapper.setAttribute("data-house-promo-slot", "group_feed");
+  if (!ad || !ad._id) {
+    wrapper.setAttribute("data-is-fallback-ad", "true");
+  }
   wrapper.style.display = "flex";
   wrapper.style.justifyContent = "center";
   wrapper.style.width = "100%";
