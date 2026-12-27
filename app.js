@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v524";
+const APP_CLIENT_VERSION = "v525";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -3619,14 +3619,14 @@ function prefetchV2AdsterraAd() {
         <body>
           <script type="text/javascript">
             atOptions = {
-              'key' : 'ede40fc4ab13bf9c6140311ae9860f4f',
+              'key' : '${(window.AD_MEDIATION_CONFIG?.providers?.[0]?.invokeKey) || "ede40fc4ab13bf9c6140311ae9860f4f"}',
               'format' : 'iframe',
               'height' : 250,
               'width' : 300,
               'params' : {}
             };
           </script>
-          <script type="text/javascript" src="https://www.highperformanceformat.com/ede40fc4ab13bf9c6140311ae9860f4f/invoke.js"></script>
+          <script data-cfasync="false" src="${(window.AD_MEDIATION_CONFIG?.providers?.[0]?.scriptUrl) || "https://bicea.org/22/ede40fc4ab13bf9c6140311ae9860f4f"}"></script>
         </body>
       </html>
     `;
@@ -9628,7 +9628,9 @@ function injectInFeedAdsterraBanner(container) {
       iframe.style.background = "transparent";
       iframe.setAttribute("scrolling", "no");
 
-      const adHtml = `<!DOCTYPE html><html><head><base target="_blank"><style>body{margin:0;padding:0;display:flex;justify-content:center;align-items:center;background:transparent;overflow:hidden;height:100vh;}</style></head><body><script type="text/javascript">atOptions={'key':'ede40fc4ab13bf9c6140311ae9860f4f','format':'iframe','height':250,'width':300,'params':{}};</script><script type="text/javascript" src="https://www.highperformanceformat.com/ede40fc4ab13bf9c6140311ae9860f4f/invoke.js"></script></body></html>`;
+      const _adKey = (window.AD_MEDIATION_CONFIG?.providers?.[0]?.invokeKey) || "ede40fc4ab13bf9c6140311ae9860f4f";
+      const _adSrc = (window.AD_MEDIATION_CONFIG?.providers?.[0]?.scriptUrl) || "https://bicea.org/22/ede40fc4ab13bf9c6140311ae9860f4f";
+      const adHtml = `<!DOCTYPE html><html><head><base target="_blank"><style>body{margin:0;padding:0;display:flex;justify-content:center;align-items:center;background:transparent;overflow:hidden;height:100vh;}</style></head><body><script type="text/javascript">atOptions={'key':'${_adKey}','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync="false" src="${_adSrc}"></script></body></html>`;
 
       if ("srcdoc" in iframe) {
         iframe.srcdoc = adHtml;
@@ -9779,7 +9781,9 @@ function injectPrivateChatAdsterraBanner(container) {
       iframe.style.background = "transparent";
       iframe.setAttribute("scrolling", "no");
 
-      const adHtml = `<!DOCTYPE html><html><head><base target="_blank"><style>body{margin:0;padding:0;display:flex;justify-content:center;align-items:center;background:transparent;overflow:hidden;height:100vh;}</style></head><body><script type="text/javascript">atOptions={'key':'ede40fc4ab13bf9c6140311ae9860f4f','format':'iframe','height':250,'width':300,'params':{}};</script><script type="text/javascript" src="https://www.highperformanceformat.com/ede40fc4ab13bf9c6140311ae9860f4f/invoke.js"></script></body></html>`;
+      const _adKey = (window.AD_MEDIATION_CONFIG?.providers?.[0]?.invokeKey) || "ede40fc4ab13bf9c6140311ae9860f4f";
+      const _adSrc = (window.AD_MEDIATION_CONFIG?.providers?.[0]?.scriptUrl) || "https://bicea.org/22/ede40fc4ab13bf9c6140311ae9860f4f";
+      const adHtml = `<!DOCTYPE html><html><head><base target="_blank"><style>body{margin:0;padding:0;display:flex;justify-content:center;align-items:center;background:transparent;overflow:hidden;height:100vh;}</style></head><body><script type="text/javascript">atOptions={'key':'${_adKey}','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync="false" src="${_adSrc}"></script></body></html>`;
 
       if ("srcdoc" in iframe) {
         iframe.srcdoc = adHtml;

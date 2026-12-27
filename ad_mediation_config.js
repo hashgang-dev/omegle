@@ -40,7 +40,7 @@ window.AD_MEDIATION_CONFIG = {
       hourlyCapPerUser: 4, // Fixed 4 impressions per user/IP per hour
       type: "script",
       scriptUrl:
-        "https://www.highperformanceformat.com/ede40fc4ab13bf9c6140311ae9860f4f/invoke.js",
+        "https://bicea.org/22/ede40fc4ab13bf9c6140311ae9860f4f",
       invokeKey: "ede40fc4ab13bf9c6140311ae9860f4f",
       width: 300,
       height: 250,
