@@ -49,7 +49,8 @@ window.AD_MEDIATION_CONFIG = {
       id: "aads_300x250",
       name: "A-ADS",
       enabled: true,
-      hourlyCapPerUser: 4,
+      dailyCapPerUser: 1,
+      windowMs: 86400000, // 1 globally unique impression per 24h
       type: "iframe",
       unitId: "2467526",
       iframeUrl: "https://acceptable.a-ads.com/2467526/?size=300x250",

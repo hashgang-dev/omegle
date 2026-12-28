@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v528";
+const APP_CLIENT_VERSION = "v529";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -9323,11 +9323,12 @@ window.v2CopyFallback = v2CopyFallback;
 
 const GROUP_ADSTERRA_HOURLY_KEY = "v2_group_adsterra_hourly_tracker_v2";
 const MAX_GROUP_ADSTERRA_PER_HOUR = 4;
-const GROUP_AADS_HOURLY_KEY = "v2_group_aads_hourly";
-const MAX_GROUP_AADS_PER_HOUR = 4;
+const GROUP_AADS_DAILY_KEY = "v2_group_aads_daily";
+const MAX_GROUP_AADS_PER_DAY = 1;
+const AADS_WINDOW_MS = 86400000;
 let houseCardCycleIndex = 0;
 
-function getHourlyAdQuotaStatus(storageKey, maxPerHour) {
+function getHourlyAdQuotaStatus(storageKey, maxPerWindow, windowMs = 3600000) {
   try {
     const raw = localStorage.getItem(storageKey);
     const now = Date.now();
@@ -9336,26 +9337,26 @@ function getHourlyAdQuotaStatus(storageKey, maxPerHour) {
     if (!data || typeof data.count !== "number" || typeof data.windowStart !== "number") {
       return { canShow: true, count: 0 };
     }
-    if (now - data.windowStart > 3600000) {
+    if (now - data.windowStart > windowMs) {
       localStorage.removeItem(storageKey);
       return { canShow: true, count: 0 };
     }
-    return { canShow: data.count < maxPerHour, count: data.count };
+    return { canShow: data.count < maxPerWindow, count: data.count };
   } catch (e) {
     return { canShow: true, count: 0 };
   }
 }
 
-function incrementHourlyAdQuota(storageKey) {
+function incrementHourlyAdQuota(storageKey, windowMs = 3600000) {
   try {
     const now = Date.now();
-    const status = getHourlyAdQuotaStatus(storageKey, 999);
+    const status = getHourlyAdQuotaStatus(storageKey, 999, windowMs);
     const raw = localStorage.getItem(storageKey);
     let windowStart = now;
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.windowStart && (now - parsed.windowStart <= 3600000)) {
+        if (parsed && parsed.windowStart && (now - parsed.windowStart <= windowMs)) {
           windowStart = parsed.windowStart;
         }
       } catch (e) {}
@@ -9585,17 +9586,18 @@ function injectWaterfallAdBanner(container, context = "group") {
     return;
   }
 
-  // 3. A-ADS (Pure 300x250 CPM Banner Fallback, Capped at 4 impressions/hour)
+  // 3. A-ADS (Pure 300x250 Unique Impression Banner, Capped at 1 per 24h)
   const aadsProvider = Array.isArray(mediationConfig.providers)
     ? mediationConfig.providers.find((p) => p && p.id === "aads_300x250")
     : null;
   const aadsEnabled = !aadsProvider || aadsProvider.enabled !== false;
-  const aadsMax = (aadsProvider && Number(aadsProvider.hourlyCapPerUser)) || MAX_GROUP_AADS_PER_HOUR;
-  const aadsStatus = getHourlyAdQuotaStatus(GROUP_AADS_HOURLY_KEY, aadsMax);
+  const aadsMax = (aadsProvider && Number(aadsProvider.dailyCapPerUser)) || MAX_GROUP_AADS_PER_DAY;
+  const aadsWinMs = (aadsProvider && Number(aadsProvider.windowMs)) || AADS_WINDOW_MS;
+  const aadsStatus = getHourlyAdQuotaStatus(GROUP_AADS_DAILY_KEY, aadsMax, aadsWinMs);
   if (aadsEnabled && aadsStatus.canShow) {
     injectAadsBanner(container, context, aadsProvider);
-    incrementHourlyAdQuota(GROUP_AADS_HOURLY_KEY);
-    console.log(`🎯 [Ad Waterfall] Served A-ADS (${aadsStatus.count + 1}/${aadsMax}) in ${context}`);
+    incrementHourlyAdQuota(GROUP_AADS_DAILY_KEY, aadsWinMs);
+    console.log(`🎯 [Ad Waterfall] Served A-ADS (${aadsStatus.count + 1}/${aadsMax} per 24h) in ${context}`);
     return;
   }
 
