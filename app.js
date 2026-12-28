@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v525";
+const APP_CLIENT_VERSION = "v526";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -9323,11 +9323,13 @@ window.v2CopyFallback = v2CopyFallback;
 
 const GROUP_ADSTERRA_HOURLY_KEY = "v2_group_adsterra_hourly_tracker_v2";
 const MAX_GROUP_ADSTERRA_PER_HOUR = 4;
+const GROUP_AADS_HOURLY_KEY = "v2_group_aads_hourly";
+const MAX_GROUP_AADS_PER_HOUR = 4;
 let houseCardCycleIndex = 0;
 
-function getGroupHourlyAdsterraStatus() {
+function getHourlyAdQuotaStatus(storageKey, maxPerHour) {
   try {
-    const raw = localStorage.getItem(GROUP_ADSTERRA_HOURLY_KEY);
+    const raw = localStorage.getItem(storageKey);
     const now = Date.now();
     if (!raw) return { canShow: true, count: 0 };
     const data = JSON.parse(raw);
@@ -9335,20 +9337,20 @@ function getGroupHourlyAdsterraStatus() {
       return { canShow: true, count: 0 };
     }
     if (now - data.windowStart > 3600000) {
-      localStorage.removeItem(GROUP_ADSTERRA_HOURLY_KEY);
+      localStorage.removeItem(storageKey);
       return { canShow: true, count: 0 };
     }
-    return { canShow: data.count < MAX_GROUP_ADSTERRA_PER_HOUR, count: data.count };
+    return { canShow: data.count < maxPerHour, count: data.count };
   } catch (e) {
     return { canShow: true, count: 0 };
   }
 }
 
-function incrementGroupHourlyAdsterraCount() {
+function incrementHourlyAdQuota(storageKey) {
   try {
     const now = Date.now();
-    const status = getGroupHourlyAdsterraStatus();
-    const raw = localStorage.getItem(GROUP_ADSTERRA_HOURLY_KEY);
+    const status = getHourlyAdQuotaStatus(storageKey, 999);
+    const raw = localStorage.getItem(storageKey);
     let windowStart = now;
     if (raw) {
       try {
@@ -9358,9 +9360,16 @@ function incrementGroupHourlyAdsterraCount() {
         }
       } catch (e) {}
     }
-    const newCount = status.count + 1;
-    localStorage.setItem(GROUP_ADSTERRA_HOURLY_KEY, JSON.stringify({ count: newCount, windowStart }));
+    localStorage.setItem(storageKey, JSON.stringify({ count: status.count + 1, windowStart }));
   } catch (e) {}
+}
+
+function getGroupHourlyAdsterraStatus() {
+  return getHourlyAdQuotaStatus(GROUP_ADSTERRA_HOURLY_KEY, MAX_GROUP_ADSTERRA_PER_HOUR);
+}
+
+function incrementGroupHourlyAdsterraCount() {
+  incrementHourlyAdQuota(GROUP_ADSTERRA_HOURLY_KEY);
 }
 
 let houseAdRotationIndex = 0;
@@ -9576,13 +9585,44 @@ function injectWaterfallAdBanner(container, context = "group") {
     return;
   }
 
-  // 3. Rotational House Ads (Zero Wasted Space Fallback)
+  // 3. A-ADS (Pure 300x250 CPM Banner Fallback, Capped at 4 impressions/hour)
+  const aadsProvider = Array.isArray(mediationConfig.providers)
+    ? mediationConfig.providers.find((p) => p && p.id === "aads_300x250")
+    : null;
+  const aadsEnabled = !aadsProvider || aadsProvider.enabled !== false;
+  const aadsMax = (aadsProvider && Number(aadsProvider.hourlyCapPerUser)) || MAX_GROUP_AADS_PER_HOUR;
+  const aadsStatus = getHourlyAdQuotaStatus(GROUP_AADS_HOURLY_KEY, aadsMax);
+  if (aadsEnabled && aadsStatus.canShow) {
+    injectAadsBanner(container, context, aadsProvider);
+    incrementHourlyAdQuota(GROUP_AADS_HOURLY_KEY);
+    console.log(`🎯 [Ad Waterfall] Served A-ADS (${aadsStatus.count + 1}/${aadsMax}) in ${context}`);
+    return;
+  }
+
+  // 4. Rotational House / Admin DB Ads (Zero Wasted Space Fallback)
   if (context === "private") {
     container.appendChild(renderPrivateChatHouseInlineCard());
   } else {
     container.appendChild(renderHousePromoFeedCard());
   }
-  console.log(`💼 [Ad Waterfall] 4/hr Adsterra cap reached. Served Rotational House Ad in ${context}`);
+  console.log(`💼 [Ad Waterfall] Paid CPM caps reached. Served Rotational House/DB Ad in ${context}`);
+}
+
+function injectAadsBanner(container, context = "group", provider = null) {
+  inFeedAdSequence++;
+  const unitId = escapeHtml((provider && provider.unitId) || "2467526");
+  const iframeSrc = escapeHtml((provider && provider.iframeUrl) || "https://acceptable.a-ads.com/2467526/?size=300x250");
+  const wrapperClass = context === "private" ? "v2-chat-inline-card ad" : "v2-infeed-ad-wrapper";
+
+  const adBox = document.createElement("div");
+  adBox.className = wrapperClass;
+  adBox.innerHTML = `
+    <span class="v2-micro-ad-badge">Advertisement</span>
+    <div style="width:300px; height:250px; margin:auto; overflow:hidden; border-radius:8px;">
+      <iframe data-aa="${unitId}" src="${iframeSrc}" width="300" height="250" scrolling="no" style="border:0; padding:0; width:300px; height:250px; overflow:hidden; display:block; margin:auto; background:transparent;"></iframe>
+    </div>
+  `;
+  container.appendChild(adBox);
 }
 
 function handleInFeedPacingInjection(feed, currentCount) {

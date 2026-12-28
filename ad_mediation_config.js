@@ -45,6 +45,17 @@ window.AD_MEDIATION_CONFIG = {
       width: 300,
       height: 250,
     },
+    {
+      id: "aads_300x250",
+      name: "A-ADS",
+      enabled: true,
+      hourlyCapPerUser: 4,
+      type: "iframe",
+      unitId: "2467526",
+      iframeUrl: "https://acceptable.a-ads.com/2467526/?size=300x250",
+      width: 300,
+      height: 250,
+    },
   ],
 
   /**
