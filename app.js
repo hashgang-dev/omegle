@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v530";
+const APP_CLIENT_VERSION = "v531";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -9326,6 +9326,9 @@ const MAX_GROUP_ADSTERRA_PER_HOUR = 4;
 const GROUP_AADS_DAILY_KEY = "v2_group_aads_daily";
 const MAX_GROUP_AADS_PER_DAY = 1;
 const AADS_WINDOW_MS = 86400000;
+const GROUP_EZMOB_HOURLY_KEY = "v2_group_ezmob_hourly";
+const MAX_GROUP_EZMOB_PER_HOUR = 6;
+const AD_WATERFALL_RR_CURSOR_KEY = "v2_ad_waterfall_rr_cursor";
 let houseCardCycleIndex = 0;
 
 function getHourlyAdQuotaStatus(storageKey, maxPerWindow, windowMs = 3600000) {
@@ -9541,6 +9544,62 @@ function injectAdSenseBanner(container, context = "group") {
   }
 }
 
+function getAdProviderQuotaConfig(provider) {
+  if (!provider || !provider.id) return null;
+  if (provider.id === "adsterra_300x250") {
+    return {
+      storageKey: GROUP_ADSTERRA_HOURLY_KEY,
+      maxCount: Number(provider.hourlyCapPerUser) || MAX_GROUP_ADSTERRA_PER_HOUR,
+      windowMs: Number(provider.windowMs) || 3600000
+    };
+  }
+  if (provider.id === "aads_300x250") {
+    return {
+      storageKey: GROUP_AADS_DAILY_KEY,
+      maxCount: Number(provider.dailyCapPerUser) || MAX_GROUP_AADS_PER_DAY,
+      windowMs: Number(provider.windowMs) || AADS_WINDOW_MS
+    };
+  }
+  if (provider.id === "ezmob_300x250") {
+    return {
+      storageKey: GROUP_EZMOB_HOURLY_KEY,
+      maxCount: Number(provider.hourlyCapPerUser) || MAX_GROUP_EZMOB_PER_HOUR,
+      windowMs: Number(provider.windowMs) || 3600000
+    };
+  }
+  const hasDaily = Number(provider.dailyCapPerUser) > 0 && !Number(provider.hourlyCapPerUser);
+  return {
+    storageKey: provider.quotaKey || `v2_ad_quota_${provider.id}`,
+    maxCount: Number(provider.hourlyCapPerUser) || Number(provider.dailyCapPerUser) || 4,
+    windowMs: Number(provider.windowMs) || (hasDaily ? 86400000 : 3600000)
+  };
+}
+
+function injectMediationProviderBanner(provider, container, context = "group") {
+  if (!provider) return false;
+  if (provider.id === "adsterra_300x250") {
+    if (context === "private") {
+      injectPrivateChatAdsterraBanner(container);
+    } else {
+      injectInFeedAdsterraBanner(container);
+    }
+    return true;
+  }
+  if (provider.id === "aads_300x250") {
+    injectAadsBanner(container, context, provider);
+    return true;
+  }
+  if (provider.id === "ezmob_300x250") {
+    injectEzMobBanner(container, context, provider);
+    return true;
+  }
+  if (provider.type === "iframe" && provider.iframeUrl) {
+    injectAadsBanner(container, context, provider);
+    return true;
+  }
+  return false;
+}
+
 function injectWaterfallAdBanner(container, context = "group") {
   if (!container) return;
 
@@ -9573,35 +9632,39 @@ function injectWaterfallAdBanner(container, context = "group") {
     return;
   }
 
-  // 2. Adsterra (Capped at 4 impressions/hour)
-  const status = getGroupHourlyAdsterraStatus();
-  if (status.canShow) {
-    if (context === "private") {
-      injectPrivateChatAdsterraBanner(container);
-    } else {
-      injectInFeedAdsterraBanner(container);
+  // 2. Dynamic Round-Robin Paid CPM Providers (alternates across enabled providers with remaining quota)
+  const activeProviders = Array.isArray(mediationConfig.providers)
+    ? mediationConfig.providers.filter((p) => p && p.enabled !== false)
+    : [];
+
+  if (activeProviders.length > 0) {
+    let startIdx = 0;
+    try {
+      const savedCursor = parseInt(localStorage.getItem(AD_WATERFALL_RR_CURSOR_KEY) || "0", 10);
+      if (!Number.isNaN(savedCursor) && savedCursor >= 0) {
+        startIdx = savedCursor % activeProviders.length;
+      }
+    } catch (e) {}
+
+    for (let offset = 0; offset < activeProviders.length; offset++) {
+      const idx = (startIdx + offset) % activeProviders.length;
+      const provider = activeProviders[idx];
+      const quotaCfg = getAdProviderQuotaConfig(provider);
+      if (!quotaCfg) continue;
+
+      const status = getHourlyAdQuotaStatus(quotaCfg.storageKey, quotaCfg.maxCount, quotaCfg.windowMs);
+      if (status.canShow && injectMediationProviderBanner(provider, container, context)) {
+        incrementHourlyAdQuota(quotaCfg.storageKey, quotaCfg.windowMs);
+        try {
+          localStorage.setItem(AD_WATERFALL_RR_CURSOR_KEY, String((idx + 1) % activeProviders.length));
+        } catch (e) {}
+        console.log(`🎯 [Ad Waterfall] Served ${provider.name || provider.id} (${status.count + 1}/${quotaCfg.maxCount}) in ${context}`);
+        return;
+      }
     }
-    incrementGroupHourlyAdsterraCount();
-    console.log(`🎯 [Ad Waterfall] Served Adsterra (${status.count + 1}/${MAX_GROUP_ADSTERRA_PER_HOUR}) in ${context}`);
-    return;
   }
 
-  // 3. A-ADS (Pure 300x250 Unique Impression Banner, Capped at 1 per 24h)
-  const aadsProvider = Array.isArray(mediationConfig.providers)
-    ? mediationConfig.providers.find((p) => p && p.id === "aads_300x250")
-    : null;
-  const aadsEnabled = !aadsProvider || aadsProvider.enabled !== false;
-  const aadsMax = (aadsProvider && Number(aadsProvider.dailyCapPerUser)) || MAX_GROUP_AADS_PER_DAY;
-  const aadsWinMs = (aadsProvider && Number(aadsProvider.windowMs)) || AADS_WINDOW_MS;
-  const aadsStatus = getHourlyAdQuotaStatus(GROUP_AADS_DAILY_KEY, aadsMax, aadsWinMs);
-  if (aadsEnabled && aadsStatus.canShow) {
-    injectAadsBanner(container, context, aadsProvider);
-    incrementHourlyAdQuota(GROUP_AADS_DAILY_KEY, aadsWinMs);
-    console.log(`🎯 [Ad Waterfall] Served A-ADS (${aadsStatus.count + 1}/${aadsMax} per 24h) in ${context}`);
-    return;
-  }
-
-  // 4. Rotational House / Admin DB Ads (Zero Wasted Space Fallback)
+  // 3. Rotational House / Admin DB Ads (Zero Wasted Space Fallback)
   if (context === "private") {
     container.appendChild(renderPrivateChatHouseInlineCard());
   } else {
@@ -9625,6 +9688,65 @@ function injectAadsBanner(container, context = "group", provider = null) {
     </div>
   `;
   container.appendChild(adBox);
+}
+
+function injectEzMobBanner(container, context = "group", provider = null) {
+  inFeedAdSequence++;
+  const slotId = `v2-ezmob-slot-${inFeedAdSequence}`;
+  const wrapperClass = context === "private" ? "v2-chat-inline-card ad" : "v2-infeed-ad-wrapper";
+  const zoneId = escapeHtml((provider && provider.zoneId) || "438811");
+  const subId = escapeHtml((provider && provider.subId) || "DP438811");
+  const safeHost = escapeHtml((typeof window !== "undefined" && window.location && window.location.hostname) || "chat.hashgang.com");
+
+  const adBox = document.createElement("div");
+  adBox.className = wrapperClass;
+  adBox.innerHTML = `
+    <span class="v2-micro-ad-badge">Advertisement</span>
+    <div id="${slotId}" class="v2-infeed-ad-slot">
+      <div class="v2-infeed-ad-placeholder">
+        <span class="v2-ad-loading-text"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading Ad...</span>
+      </div>
+    </div>
+  `;
+  container.appendChild(adBox);
+
+  setTimeout(() => {
+    try {
+      const slot = document.getElementById(slotId);
+      if (!slot) return;
+      const iframe = document.createElement("iframe");
+      iframe.width = "300";
+      iframe.height = "250";
+      iframe.style.border = "none";
+      iframe.style.overflow = "hidden";
+      iframe.style.borderRadius = "8px";
+      iframe.style.background = "transparent";
+      iframe.setAttribute("scrolling", "no");
+
+      const adHtml = `<!DOCTYPE html><html><head><base target="_blank"><style>body{margin:0;padding:0;display:flex;justify-content:center;align-items:center;background:transparent;overflow:hidden;height:100vh;}</style></head><body><script type="text/javascript">var __jscp=function(){for(var b=0,a=window;a!=a.parent;)++b,a=a.parent;if(a=(window.parent==window?document.URL:document.referrer)||"${safeHost}"){var c=a.indexOf("://");0<=c&&(a=a.substring(c+3));c=a.indexOf("/");0<=c&&(a=a.substring(0,c))}var b={pu:a,"if":b,rn:new Number(Math.floor(99999999*Math.random())+1)},a=[],d;for(d in b)a.push(d+"="+encodeURIComponent(b[d]));return encodeURIComponent(a.join("&"))};document.write('<S'+'CRIPT TYPE="text/javascript" SRC="https://cpm.ezmob.com/tag?zone_id=${zoneId}&size=300x250&subid=${subId}&j='+__jscp()+'"></S'+'CRIPT>');</script></body></html>`;
+
+      if ("srcdoc" in iframe) {
+        iframe.srcdoc = adHtml;
+      } else if (iframe.contentWindow) {
+        try {
+          const doc = iframe.contentWindow.document;
+          doc.open();
+          doc.write(adHtml);
+          doc.close();
+        } catch (e) {}
+      }
+      iframe.onload = () => {
+        if (slot) slot.classList.add("loaded");
+      };
+      setTimeout(() => {
+        if (slot) slot.classList.add("loaded");
+      }, 1200);
+
+      slot.appendChild(iframe);
+    } catch (e) {
+      console.warn("⚠️ [EZMob Ad] Notice:", e);
+    }
+  }, 350);
 }
 
 function handleInFeedPacingInjection(feed, currentCount) {

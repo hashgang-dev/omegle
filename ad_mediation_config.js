@@ -57,6 +57,18 @@ window.AD_MEDIATION_CONFIG = {
       width: 300,
       height: 250,
     },
+    {
+      id: "ezmob_300x250",
+      name: "EZMob",
+      enabled: true,
+      hourlyCapPerUser: 6, // Balanced 6/hr cap to protect eCPM & fill rate
+      windowMs: 3600000,
+      type: "script_iframe",
+      zoneId: "438811",
+      subId: "DP438811",
+      width: 300,
+      height: 250,
+    },
   ],
 
   /**
