@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "ಹಂಚಿಕೊಳ್ಳಿ / ಲಿಂಕ್ ನಕಲಿಸಿ",
   "gangs.share_invite_msg": "🔥 HashGANG ನಲ್ಲಿ ಖಾಸಗಿ \"{{name}}\" #GANG ಗೆ ಸೇರಿ! ಲಾಗಿನ್ ಇಲ್ಲದೆ ಸ್ನೇಹಿತರೊಂದಿಗೆ ಚಾಟ್ ಮಾಡಿ 👇",
   "gangs.gate_unlocked": "✅ ಚಾಟ್ ಅನ್‌ಲಾಕ್ ಆಗಿದೆ! ನಿಮ್ಮ ಲಿಂಕ್ ಮೂಲಕ ಸ್ನೇಹಿತರು ಸೇರಬಹುದು.",
-  "gangs.gate_toast": "🔒 ಚಾಟ್ ಅನ್‌ಲಾಕ್ ಮಾಡಲು ಮೊದಲು ಕನಿಷ್ಠ 1 ಸ್ನೇಹಿತರನ್ನು ಆಹ್ವಾನಿಸಿ!"
+  "gangs.gate_toast": "🔒 ಚಾಟ್ ಅನ್‌ಲಾಕ್ ಮಾಡಲು ಮೊದಲು ಕನಿಷ್ಠ 1 ಸ್ನೇಹಿತರನ್ನು ಆಹ್ವಾನಿಸಿ!",
+  "invite.looking_video": "ಖಾಸಗಿ ವೀಡಿಯೊ ಕರೆಗಾಗಿ ಕಾಯುತ್ತಿದ್ದೇನೆ!",
+  "invite.looking_audio": "ಖಾಸಗಿ ಧ್ವನಿ ಕರೆಗಾಗಿ ಕಾಯುತ್ತಿದ್ದೇನೆ!",
+  "invite.looking_text": "ಖಾಸಗಿ ಪಠ್ಯ ಚಾಟ್‌ಗಾಗಿ ಕಾಯುತ್ತಿದ್ದೇನೆ!",
+  "invite.waiting_short": "ಕಾಯುತ್ತಿದೆ",
+  "invite.join_short": "{{mode}} ಸೇರಿ",
+  "invite.resend_btn": "ಮತ್ತೆ ಕಳುಹಿಸಿ",
+  "invite.joined_by_badge": "{{name}} ಸೇರಿದ್ದಾರೆ"
 }

@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "लिंक शेयर / कॉपी करें",
   "gangs.share_invite_msg": "🔥 HashGANG पर प्राइवेट \"{{name}}\" #GANG से जुड़ें! बिना लॉगिन दोस्तों से चैट करें 👇",
   "gangs.gate_unlocked": "✅ चैट अनलॉक हो गई! दोस्त आपके लिंक से जुड़ सकते हैं।",
-  "gangs.gate_toast": "🔒 चैट अनलॉक करने के लिए पहले कम से कम 1 दोस्त को आमंत्रित करें!"
+  "gangs.gate_toast": "🔒 चैट अनलॉक करने के लिए पहले कम से कम 1 दोस्त को आमंत्रित करें!",
+  "invite.looking_video": "प्राइवेट वीडियो कॉल के लिए जुड़ें!",
+  "invite.looking_audio": "प्राइवेट वॉइस कॉल के लिए जुड़ें!",
+  "invite.looking_text": "प्राइवेट टेक्स्ट चैट के लिए जुड़ें!",
+  "invite.waiting_short": "प्रतीक्षा में",
+  "invite.join_short": "{{mode}} जुड़ें",
+  "invite.resend_btn": "फिर भेजें",
+  "invite.joined_by_badge": "{{name}} जुड़ गए"
 }

@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "共有 / リンクをコピー",
   "gangs.share_invite_msg": "🔥 HashGANGのプライベート「{{name}}」#GANGに参加しよう！ログイン不要で友達とチャット 👇",
   "gangs.gate_unlocked": "✅ チャットが解除されました！友達はリンクから参加できます。",
-  "gangs.gate_toast": "🔒 チャットを解除するにはまず1人以上友達を招待してください！"
+  "gangs.gate_toast": "🔒 チャットを解除するにはまず1人以上友達を招待してください！",
+  "invite.looking_video": "プライベートビデオ通話を募集中！",
+  "invite.looking_audio": "プライベート音声通話を募集中！",
+  "invite.looking_text": "プライベートチャットを募集中！",
+  "invite.waiting_short": "待機中",
+  "invite.join_short": "{{mode}}に参加",
+  "invite.resend_btn": "再送信",
+  "invite.joined_by_badge": "{{name}} が参加しました"
 }

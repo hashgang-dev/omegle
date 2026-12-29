@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "Link teilen / kopieren",
   "gangs.share_invite_msg": "🔥 Tritt der privaten \"{{name}}\" #GANG auf HashGANG bei! Chatte mit Freunden ohne Login 👇",
   "gangs.gate_unlocked": "✅ Chat freigeschaltet! Freunde können über deinen Link beitreten.",
-  "gangs.gate_toast": "🔒 Lade zuerst mindestens 1 Freund ein, um den Chat freizuschalten!"
+  "gangs.gate_toast": "🔒 Lade zuerst mindestens 1 Freund ein, um den Chat freizuschalten!",
+  "invite.looking_video": "Suche privaten Videoanruf!",
+  "invite.looking_audio": "Suche privaten Sprachanruf!",
+  "invite.looking_text": "Suche privaten Text-Chat!",
+  "invite.waiting_short": "Warten",
+  "invite.join_short": "{{mode}} beitreten",
+  "invite.resend_btn": "Erneut senden",
+  "invite.joined_by_badge": "{{name}} ist beigetreten"
 }

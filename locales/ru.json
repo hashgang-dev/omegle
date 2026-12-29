@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "Поделиться / Копировать",
   "gangs.share_invite_msg": "🔥 Присоединяйся к приватному #GANG \"{{name}}\" в HashGANG! Общайся с друзьями без входа 👇",
   "gangs.gate_unlocked": "✅ Чат разблокирован! Друзья могут войти по вашей ссылке.",
-  "gangs.gate_toast": "🔒 Сначала пригласите хотя бы 1 друга, чтобы открыть чат!"
+  "gangs.gate_toast": "🔒 Сначала пригласите хотя бы 1 друга, чтобы открыть чат!",
+  "invite.looking_video": "Ищу приватный видеозвонок!",
+  "invite.looking_audio": "Ищу приватный аудиозвонок!",
+  "invite.looking_text": "Ищу приватный текстовый чат!",
+  "invite.waiting_short": "Ожидание",
+  "invite.join_short": "Войти {{mode}}",
+  "invite.resend_btn": "Повторить",
+  "invite.joined_by_badge": "{{name}} присоединился(ась)"
 }

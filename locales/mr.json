@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "शेअर / लिंक कॉपी करा",
   "gangs.share_invite_msg": "🔥 HashGANG वर खाजगी \"{{name}}\" #GANG मध्ये सामील व्हा! लॉगिनशिवाय मित्रांशी चॅट करा 👇",
   "gangs.gate_unlocked": "✅ चॅट अनलॉक झाले! तुमचे मित्र लिंकद्वारे सामील होऊ शकतात.",
-  "gangs.gate_toast": "🔒 चॅट अनलॉक करण्यासाठी आधी किमान १ मित्राला आमंत्रित करा!"
+  "gangs.gate_toast": "🔒 चॅट अनलॉक करण्यासाठी आधी किमान १ मित्राला आमंत्रित करा!",
+  "invite.looking_video": "खाजगी व्हिडिओ कॉलसाठी शोधत आहे!",
+  "invite.looking_audio": "खाजगी व्हॉइस कॉलसाठी शोधत आहे!",
+  "invite.looking_text": "खाजगी टेक्स्ट चॅटसाठी शोधत आहे!",
+  "invite.waiting_short": "प्रतीक्षेत",
+  "invite.join_short": "{{mode}} सामील व्हा",
+  "invite.resend_btn": "पुन्हा पाठवा",
+  "invite.joined_by_badge": "{{name}} सामील झाले"
 }

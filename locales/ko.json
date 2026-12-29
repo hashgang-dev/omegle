@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "공유 / 링크 복사",
   "gangs.share_invite_msg": "🔥 HashGANG의 비공개 \"{{name}}\" #GANG에 참여하세요! 로그인 없이 친구와 채팅 👇",
   "gangs.gate_unlocked": "✅ 채팅이 잠금 해제되었습니다! 친구들이 링크로 참여할 수 있어요.",
-  "gangs.gate_toast": "🔒 채팅을 잠금 해제하려면 먼저 최소 1명의 친구를 초대하세요!"
+  "gangs.gate_toast": "🔒 채팅을 잠금 해제하려면 먼저 최소 1명의 친구를 초대하세요!",
+  "invite.looking_video": "비공개 영상 통화를 원해요!",
+  "invite.looking_audio": "비공개 음성 통화를 원해요!",
+  "invite.looking_text": "비공개 문자 채팅을 원해요!",
+  "invite.waiting_short": "대기 중",
+  "invite.join_short": "{{mode}} 참여",
+  "invite.resend_btn": "재전송",
+  "invite.joined_by_badge": "{{name}} 님이 참여함"
 }

@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "شیئر / لنک کاپی کریں",
   "gangs.share_invite_msg": "🔥 HashGANG پر پرائیویٹ \"{{name}}\" #GANG میں شامل ہوں! لاگ ان کے بغیر دوستوں سے چیٹ کریں 👇",
   "gangs.gate_unlocked": "✅ چیٹ ان لاک ہو گئی! دوست آپ کے لنک سے شامل ہو سکتے ہیں۔",
-  "gangs.gate_toast": "🔒 چیٹ ان لاک کرنے کے لیے پہلے کم از کم 1 دوست کو مدعو کریں!"
+  "gangs.gate_toast": "🔒 چیٹ ان لاک کرنے کے لیے پہلے کم از کم 1 دوست کو مدعو کریں!",
+  "invite.looking_video": "پرائیویٹ ویڈیو کال کی تلاش ہے!",
+  "invite.looking_audio": "پرائیویٹ وائس کال کی تلاش ہے!",
+  "invite.looking_text": "پرائیویٹ ٹیکسٹ چیٹ کی تلاش ہے!",
+  "invite.waiting_short": "انتظار",
+  "invite.join_short": "شامل ہوں {{mode}}",
+  "invite.resend_btn": "دوبارہ بھیجیں",
+  "invite.joined_by_badge": "{{name}} شامل ہو گئے"
 }

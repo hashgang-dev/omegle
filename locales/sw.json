@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "Shiriki / Nakili Kiungo",
   "gangs.share_invite_msg": "🔥 Jiunge na #GANG ya faragha \"{{name}}\" kwenye HashGANG! Piga soga na marafiki bila kuingia 👇",
   "gangs.gate_unlocked": "✅ Gumzo limefunguliwa! Marafiki wanaweza kujiunga kupitia kiungo chako.",
-  "gangs.gate_toast": "🔒 Alika angalau rafiki 1 kwanza ili kufungua gumzo!"
+  "gangs.gate_toast": "🔒 Alika angalau rafiki 1 kwanza ili kufungua gumzo!",
+  "invite.looking_video": "Natafuta Simu ya Video ya Faragha!",
+  "invite.looking_audio": "Natafuta Simu ya Sauti ya Faragha!",
+  "invite.looking_text": "Natafuta Gumzo la Maandishi la Faragha!",
+  "invite.waiting_short": "Inasubiri",
+  "invite.join_short": "Jiunge {{mode}}",
+  "invite.resend_btn": "Tuma tena",
+  "invite.joined_by_badge": "{{name}} amejiunga"
 }

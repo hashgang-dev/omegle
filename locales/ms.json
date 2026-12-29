@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "Kongsi / Salin Pautan",
   "gangs.share_invite_msg": "🔥 Sertai #GANG Peribadi \"{{name}}\" di HashGANG! Sembang dengan rakan tanpa log masuk 👇",
   "gangs.gate_unlocked": "✅ Sembang dibuka! Rakan boleh sertai melalui pautan anda.",
-  "gangs.gate_toast": "🔒 Jemput sekurang-kurangnya 1 rakan dahulu untuk buka kunci sembang!"
+  "gangs.gate_toast": "🔒 Jemput sekurang-kurangnya 1 rakan dahulu untuk buka kunci sembang!",
+  "invite.looking_video": "Mencari Panggilan Video Peribadi!",
+  "invite.looking_audio": "Mencari Panggilan Suara Peribadi!",
+  "invite.looking_text": "Mencari Sembang Teks Peribadi!",
+  "invite.waiting_short": "Menunggu",
+  "invite.join_short": "Sertai {{mode}}",
+  "invite.resend_btn": "Hantar semula",
+  "invite.joined_by_badge": "{{name}} menyertai"
 }

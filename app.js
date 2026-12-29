@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v532";
+const APP_CLIENT_VERSION = "v534";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -2849,8 +2849,7 @@ function initSocketConnection() {
     socket.on("call_invite_taken", (data) => {
       const card = document.getElementById(`card-${data.inviteId}`);
       if (card) {
-        card.classList.add("fade-out");
-        setTimeout(() => { if (card.parentNode) card.remove(); }, 250);
+        markInviteBubbleAsJoined(card, data.takerName);
       }
       if (typeof isMyRecentInviteId === "function" && isMyRecentInviteId(data.inviteId)) {
         // Clear lingering mode/duration so 40s audio or 60s video does not carry over to return cooldown
@@ -2873,34 +2872,8 @@ function initSocketConnection() {
             if (mySaved && mySaved === data.inviteId) isSelf = true;
           } catch (e) {}
         }
-
-        const statusEl = document.getElementById(`status-${data.inviteId}`);
-        const btn = card.querySelector(".v2-btn-join-call-action");
-
-        if (isSelf) {
-          if (typeof clearActiveInviteCooldown === "function") {
-            clearActiveInviteCooldown();
-          }
-          card.className = "v2-feed-call-card expired";
-          if (statusEl) statusEl.textContent = `⚪ ${window.t ? window.t("invite.expired_short", "Expired") : "Expired"}`;
-          if (btn) {
-            btn.outerHTML = `<div class="v2-btn-join-call-action" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.4); cursor: default;"><i class="fa-solid fa-clock-rotate-left"></i> ${window.t ? window.t("invite.expired_title", "Invite Expired") : "Invite Expired"}</div>`;
-          }
-          // Retain for 10s for the sender, then smoothly fade out & remove from DOM
-          if (!card.hasAttribute("data-removal-scheduled")) {
-            card.setAttribute("data-removal-scheduled", "true");
-            setTimeout(() => {
-              card.classList.add("fade-out");
-              setTimeout(() => { if (card.parentNode) card.remove(); }, 400);
-            }, 10000);
-          }
-        } else {
-          // Other lobby members: Remove the expired card immediately with smooth fade-out (No fake connection)
-          if (!card.classList.contains("taken")) {
-            card.classList.add("fade-out");
-            setTimeout(() => { if (card.parentNode) card.remove(); }, 400);
-          }
-        }
+        const mode = card.getAttribute("data-invite-mode") || "text";
+        handleExpiredInviteBubble(card, data.inviteId, mode, isSelf);
       }
     });
 
@@ -8220,9 +8193,10 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
   const bubbleLeftBorder = isSelf ? "" : (isSticker ? "" : `style="border-left: 3.5px solid ${senderColor};"`);
 
   const hasAvatarBadge = Boolean(!canGroup && targetUid);
+  const connectedCls = msg.isCallConnectedMsg ? "v2-call-connected-bubble" : "";
   row.innerHTML = `
     ${senderLabel}
-    <div class="v2-msg-bubble ${hasMoodTag ? 'has-mood-tag' : ''} ${hasAvatarBadge ? 'has-avatar-badge' : ''}" ${bubbleLeftBorder}>
+    <div class="v2-msg-bubble ${connectedCls} ${hasMoodTag ? 'has-mood-tag' : ''} ${hasAvatarBadge ? 'has-avatar-badge' : ''}" ${bubbleLeftBorder}>
       ${moodTagHtml}
       ${replyHtml}
       ${bubbleContentHtml}
@@ -8702,93 +8676,158 @@ function syncInviteButtonsCooldown() {
   }
 }
 
+function buildInviteJoinedBadgeHtml(takerName) {
+  const taker = escapeHtml(takerName || (window.t ? window.t("invite.group_member", "Member") : "Member"));
+  const joinedLbl = window.t
+    ? window.t("invite.joined_by_badge", "{{name}} joined", { name: taker })
+    : `${taker} joined`;
+  return `<span class="v2-invite-joined-badge"><i class="fa-solid fa-circle-check"></i> ${joinedLbl}</span>`;
+}
+
+function markInviteBubbleAsJoined(cardEl, takerName) {
+  if (!cardEl) return;
+  cardEl.classList.remove("open", "expired");
+  cardEl.classList.add("taken");
+  const bubble = cardEl.querySelector(".v2-invite-msg-bubble");
+  if (bubble) bubble.classList.add("v2-call-connected-bubble");
+  const actionRow = cardEl.querySelector(".v2-invite-action-row");
+  if (actionRow) {
+    actionRow.innerHTML = buildInviteJoinedBadgeHtml(takerName);
+  }
+}
+
+function handleExpiredInviteBubble(cardEl, inviteId, mode = "text", isSelf = false) {
+  if (!cardEl || cardEl.classList.contains("taken")) return;
+  if (isSelf) {
+    if (typeof clearActiveInviteCooldown === "function") {
+      clearActiveInviteCooldown();
+    }
+    cardEl.classList.add("expired");
+    const actionRow = cardEl.querySelector(".v2-invite-action-row");
+    if (actionRow && !actionRow.hasAttribute("data-expired-rendered")) {
+      actionRow.setAttribute("data-expired-rendered", "true");
+      const expText = window.t ? window.t("invite.expired_title", "Invite expired") : "Invite expired";
+      const resendText = window.t ? window.t("invite.resend_btn", "Resend") : "Resend";
+      actionRow.innerHTML = `
+        <span class="v2-invite-expired-lbl">⚪ ${expText}</span>
+        <button type="button" class="v2-invite-resend-btn" onclick="resendExpiredCallInvite('${escapeHtml(inviteId)}', '${escapeHtml(mode)}')">
+          <i class="fa-solid fa-rotate-right"></i> ${resendText}
+        </button>
+      `;
+      if (typeof v2ShowToast === "function") {
+        v2ShowToast(`⚪ ${expText}`);
+      }
+    }
+    if (!cardEl.hasAttribute("data-removal-scheduled")) {
+      cardEl.setAttribute("data-removal-scheduled", "true");
+      setTimeout(() => {
+        cardEl.classList.add("fade-out");
+        setTimeout(() => { if (cardEl.parentNode) cardEl.remove(); }, 400);
+      }, 12000);
+    }
+  } else {
+    cardEl.classList.add("fade-out");
+    setTimeout(() => { if (cardEl.parentNode) cardEl.remove(); }, 400);
+  }
+}
+
+window.resendExpiredCallInvite = function (inviteId, mode) {
+  const cardEl = document.getElementById(`card-${inviteId}`);
+  if (cardEl && cardEl.parentNode) {
+    cardEl.remove();
+  }
+  if (typeof request1v1CallInvite === "function") {
+    request1v1CallInvite(mode || "text");
+  }
+};
+
 function renderCallInviteCard(invite) {
   let isSelf = (socket && socket.id && invite.inviterSocketId === socket.id);
   if (isMyRecentInviteId(invite.inviteId)) {
     isSelf = true;
   }
 
-  const modeDurationMs = (invite.mode && INVITE_MODE_CONFIG[invite.mode]) 
-    ? INVITE_MODE_CONFIG[invite.mode].durationMs 
+  const modeDurationMs = (invite.mode && INVITE_MODE_CONFIG[invite.mode])
+    ? INVITE_MODE_CONFIG[invite.mode].durationMs
     : DEFAULT_INVITE_COOLDOWN_MS;
-  const modeDurationSec = (invite.mode && INVITE_MODE_CONFIG[invite.mode]) 
-    ? INVITE_MODE_CONFIG[invite.mode].durationSec 
+  const modeDurationSec = (invite.mode && INVITE_MODE_CONFIG[invite.mode])
+    ? INVITE_MODE_CONFIG[invite.mode].durationSec
     : DEFAULT_INVITE_COOLDOWN_SECONDS;
 
-  const card = document.createElement("div");
-  const modeIcon = invite.mode === "video" ? "video" : (invite.mode === "audio" ? "microphone" : "comment-dots");
+  const row = document.createElement("div");
+  const mode = ["video", "audio", "text"].includes(invite.mode) ? invite.mode : "text";
+  const statusCls = invite.status === "open" ? "open" : (invite.status === "accepted" ? "taken" : "expired");
+  row.className = `v2-group-msg-row ${isSelf ? "self" : "other"} v2-invite-msg-row ${statusCls}`;
+  row.id = `card-${invite.inviteId}`;
+  row.setAttribute("data-invite-mode", mode);
 
-  let statusClass = invite.status;
-  let statusText = "";
-  let actionBtnHtml = "";
+  const inviterNickRaw = invite.inviterName || "Member";
+  const inviterNick = escapeHtml(inviterNickRaw);
+  const senderColor = isSelf ? "#38bdf8" : getUserAccentColor(inviterNickRaw);
+  const avatarInitial = escapeHtml((inviterNickRaw || "M").trim().charAt(0).toUpperCase() || "M");
+  const myLocalProf = isSelf && typeof getSavedUserProfile === "function" ? getSavedUserProfile() : null;
+  const rawAvatarChoice = invite.inviterAvatarEmoji || (myLocalProf && myLocalProf.avatarEmoji) || null;
+  const resolvedEmoji = rawAvatarChoice === "LETTER" ? null : (rawAvatarChoice || (typeof getDefaultAvatarEmoji === "function" ? getDefaultAvatarEmoji(inviterNickRaw) : null));
+  const avatarDisplay = resolvedEmoji ? escapeHtml(resolvedEmoji) : avatarInitial;
 
+  const sourceGangTag = invite.sourceGangName
+    ? `<span class="v2-invite-source-pill">📍 ${escapeHtml(invite.sourceGangName)}</span>`
+    : "";
+
+  const avatarBtnHtml = `
+    <span class="v2-msg-profile-btn ${resolvedEmoji ? "is-emoji" : ""}" style="--avatar-accent: ${senderColor}; cursor: default;">
+      <span class="v2-avatar-initial">${avatarDisplay}</span>
+    </span>
+  `;
+
+  const senderLabel = isSelf
+    ? `<div class="v2-msg-author-block self"><span class="v2-msg-sender-wrap"><span class="v2-msg-sender-name self"><span class="v2-you-pill">${window.t ? window.t("game.you_lbl", "You") : "You"}</span> ${inviterNick}</span>${avatarBtnHtml}</span></div>`
+    : `<div class="v2-msg-author-block"><span class="v2-msg-sender-wrap">${avatarBtnHtml}<span class="v2-msg-sender-name" style="color: ${senderColor};">${inviterNick}</span>${sourceGangTag}</span></div>`;
+
+  const modeEmoji = mode === "video" ? "📹" : (mode === "audio" ? "🎙️" : "💬");
+  const rawModeWord = window.t ? window.t("invite.mode_" + mode, mode) : mode;
+  const modeWord = rawModeWord ? rawModeWord.charAt(0).toUpperCase() + rawModeWord.slice(1) : mode.toUpperCase();
+  const promptText = mode === "video"
+    ? (window.t ? window.t("invite.looking_video", "Looking for a Private Video Call!") : "Looking for a Private Video Call!")
+    : (mode === "audio"
+      ? (window.t ? window.t("invite.looking_audio", "Looking for a Private Voice Call!") : "Looking for a Private Voice Call!")
+      : (window.t ? window.t("invite.looking_text", "Looking for a Private Text Chat!") : "Looking for a Private Text Chat!"));
+
+  let actionHtml = "";
+  let extraBubbleCls = "";
   if (invite.status === "open") {
-    statusClass = "open";
-    statusText = "🟢 " + (window.t ? window.t("invite.active_now", "Active Now") : "Active Now");
     if (isSelf) {
       const initialRemaining = Math.max(1, Math.min(modeDurationSec, Math.ceil((modeDurationMs - (Date.now() - (invite.createdAt || Date.now()))) / 1000)));
-      actionBtnHtml = `<div class="v2-btn-join-call-action" style="background: rgba(255,255,255,0.1); cursor: default;">
-        <i class="fa-solid fa-satellite-dish"></i> ${window.t ? window.t("invite.your_open", "Your Open Invite (Waiting... {{s}})", { s: `<span id="v2-timer-${invite.inviteId}">${initialRemaining}s</span>` }) : `Your Open Invite (Waiting... <span id="v2-timer-${invite.inviteId}">${initialRemaining}s</span>)`}
-      </div>`;
+      actionHtml = `<span class="v2-invite-wait-pill"><i class="fa-solid fa-hourglass-half"></i> ${window.t ? window.t("invite.waiting_short", "Waiting") : "Waiting"} <span id="v2-timer-${invite.inviteId}">${initialRemaining}s</span></span>`;
     } else {
-      const modeWord = window.t ? window.t("invite.mode_" + invite.mode, invite.mode.toUpperCase()) : invite.mode.toUpperCase();
-      actionBtnHtml = `<button class="v2-btn-join-call-action" onclick="acceptCallInvite('${invite.inviteId}', '${invite.mode}')">
-        <i class="fa-solid fa-bolt"></i> ${window.t ? window.t("invite.join_btn", "Join Private {{mode}} Chat ⚡", { mode: modeWord }) : `Join Private ${invite.mode.toUpperCase()} Chat ⚡`}
-      </button>`;
+      actionHtml = `<button type="button" class="v2-invite-join-pill mode-${mode}" onclick="acceptCallInvite('${invite.inviteId}', '${mode}')"><i class="fa-solid fa-bolt"></i> ${window.t ? window.t("invite.join_short", "Join {{mode}}", { mode: modeWord }) : `Join ${modeWord}`}</button>`;
     }
   } else if (invite.status === "accepted") {
-    return renderGroupMessageRow({
-      id: `call_acc_${invite.inviteId || Date.now()}`,
-      type: "text",
-      nickname: invite.takerName || "Member",
-      inviterName: invite.inviterName || "Member",
-      mode: invite.mode || "text",
-      isCallConnectedMsg: true,
-      reactions: {}
-    }, false);
+    extraBubbleCls = "v2-call-connected-bubble";
+    actionHtml = buildInviteJoinedBadgeHtml(invite.takerName);
   } else {
-    // Expired status logic:
     if (isSelf) {
-      statusClass = "expired";
-      statusText = "⚪ " + (window.t ? window.t("invite.expired", "Expired") : "Expired");
-      actionBtnHtml = `<div class="v2-btn-join-call-action" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.4); cursor: default;">
-        <i class="fa-solid fa-clock-rotate-left"></i> ${window.t ? window.t("invite.invite_expired", "Invite Expired") : "Invite Expired"}
-      </div>`;
-      // Sender: retain for 10s then fade out and remove
+      const expText = window.t ? window.t("invite.expired_title", "Invite expired") : "Invite expired";
+      const resendText = window.t ? window.t("invite.resend_btn", "Resend") : "Resend";
+      actionHtml = `<span class="v2-invite-expired-lbl">⚪ ${expText}</span><button type="button" class="v2-invite-resend-btn" onclick="resendExpiredCallInvite('${invite.inviteId}', '${mode}')"><i class="fa-solid fa-rotate-right"></i> ${resendText}</button>`;
       setTimeout(() => {
-        card.classList.add("fade-out");
-        setTimeout(() => { if (card.parentNode) card.remove(); }, 400);
-      }, 10000);
+        row.classList.add("fade-out");
+        setTimeout(() => { if (row.parentNode) row.remove(); }, 400);
+      }, 12000);
     } else {
-      // For other lobby members: Expired cards from history are not rendered
-      card.style.display = "none";
-      setTimeout(() => { if (card.parentNode) card.remove(); }, 0);
+      row.style.display = "none";
+      setTimeout(() => { if (row.parentNode) row.remove(); }, 0);
     }
   }
 
-  card.className = `v2-feed-call-card ${statusClass}`;
-  card.id = `card-${invite.inviteId}`;
-
-  const sourceGangTag = invite.sourceGangName
-    ? `<span style="margin-left:6px; font-size:0.68rem; padding:2px 7px; border-radius:999px; background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.38); color:#7dd3fc;">📍 ${escapeHtml(invite.sourceGangName)}</span>`
-    : "";
-  card.innerHTML = `
-    <div class="v2-call-card-top">
-      <span class="v2-card-mode-pill ${invite.mode}">
-        <i class="fa-solid fa-${modeIcon}"></i> ${window.t ? window.t("invite.private_mode", "Private {{mode}}", { mode: window.t("invite.mode_" + invite.mode, invite.mode) }) : ("Private " + invite.mode)}
-      </span>
-      ${sourceGangTag}
-      <span class="v2-card-status-text" id="status-${invite.inviteId}">
-        ${statusText}
-      </span>
+  row.innerHTML = `
+    ${senderLabel}
+    <div class="v2-msg-bubble has-avatar-badge v2-invite-msg-bubble mode-${mode} ${extraBubbleCls}">
+      <div class="v2-invite-msg-text">${modeEmoji} ${promptText}</div>
+      <div class="v2-invite-action-row">${actionHtml}</div>
     </div>
-    <div class="v2-call-card-desc">
-      ${window.t ? window.t("invite.invited_group", "<strong>{{name}}</strong> invited the group to a private {{mode}} chat!", { name: escapeHtml(invite.inviterName || "Member"), mode: window.t("invite.mode_" + invite.mode, invite.mode) }) : `<strong>${escapeHtml(invite.inviterName || "Member")}</strong> invited the group to a private ${invite.mode} chat!`}
-    </div>
-    ${actionBtnHtml}
   `;
 
-  // Client-side visual auto-expiry guard (mode-based lifetime from invite creation)
   if (invite.status === "open") {
     const elapsed = Date.now() - (invite.createdAt || Date.now());
     const remainingMs = Math.max(0, modeDurationMs - elapsed);
@@ -8810,33 +8849,12 @@ function renderCallInviteCard(invite) {
     setTimeout(() => {
       const cardEl = document.getElementById(`card-${invite.inviteId}`);
       if (cardEl && !cardEl.classList.contains("taken")) {
-        const statusEl = document.getElementById(`status-${invite.inviteId}`);
-        const btn = cardEl.querySelector(".v2-btn-join-call-action");
-        if (isSelf) {
-          clearActiveInviteCooldown();
-          cardEl.className = "v2-feed-call-card expired";
-          if (statusEl) statusEl.textContent = `⚪ ${window.t ? window.t("invite.expired_short", "Expired") : "Expired"}`;
-          if (btn) {
-            btn.outerHTML = `<div class="v2-btn-join-call-action" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.4); cursor: default;"><i class="fa-solid fa-clock-rotate-left"></i> ${window.t ? window.t("invite.expired_title", "Invite Expired") : "Invite Expired"}</div>`;
-          }
-          // Sender: retain for 10s then fade out and remove
-          if (!cardEl.hasAttribute("data-removal-scheduled")) {
-            cardEl.setAttribute("data-removal-scheduled", "true");
-            setTimeout(() => {
-              cardEl.classList.add("fade-out");
-              setTimeout(() => { if (cardEl.parentNode) cardEl.remove(); }, 400);
-            }, 10000);
-          }
-        } else {
-          // Other lobby members: Smooth fade-out and remove immediately (No fake connection!)
-          cardEl.classList.add("fade-out");
-          setTimeout(() => { if (cardEl.parentNode) cardEl.remove(); }, 400);
-        }
+        handleExpiredInviteBubble(cardEl, invite.inviteId, mode, isSelf);
       }
     }, remainingMs);
   }
 
-  return card;
+  return row;
 }
 
 function renderLudoWinnerFeedCard(msg) {

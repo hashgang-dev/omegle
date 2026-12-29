@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "แชร์ / คัดลอกลิงก์",
   "gangs.share_invite_msg": "🔥 เข้าร่วม #GANG ส่วนตัว \"{{name}}\" บน HashGANG! แชทกับเพื่อนโดยไม่ต้องล็อกอิน 👇",
   "gangs.gate_unlocked": "✅ ปลดล็อกแชทแล้ว! เพื่อนสามารถเข้าร่วมผ่านลิงก์ของคุณได้",
-  "gangs.gate_toast": "🔒 ชวนเพื่อนอย่างน้อย 1 คนก่อนเพื่อปลดล็อกแชท!"
+  "gangs.gate_toast": "🔒 ชวนเพื่อนอย่างน้อย 1 คนก่อนเพื่อปลดล็อกแชท!",
+  "invite.looking_video": "กำลังหาวิดีโอคอลส่วนตัว!",
+  "invite.looking_audio": "กำลังหาสายเสียงส่วนตัว!",
+  "invite.looking_text": "กำลังหาแชทข้อความส่วนตัว!",
+  "invite.waiting_short": "กำลังรอ",
+  "invite.join_short": "เข้าร่วม {{mode}}",
+  "invite.resend_btn": "ส่งอีกครั้ง",
+  "invite.joined_by_badge": "{{name}} เข้าร่วมแล้ว"
 }

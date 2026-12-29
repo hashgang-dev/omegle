@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "اشتراک‌گذاری / کپی لینک",
   "gangs.share_invite_msg": "🔥 به #GANG خصوصی \"{{name}}\" در HashGANG بپیوندید! چت با دوستان بدون نیاز به ورود 👇",
   "gangs.gate_unlocked": "✅ چت باز شد! دوستان با لینک شما می‌توانند عضو شوند.",
-  "gangs.gate_toast": "🔒 ابتدا حداقل ۱ دوست را دعوت کنید تا چت باز شود!"
+  "gangs.gate_toast": "🔒 ابتدا حداقل ۱ دوست را دعوت کنید تا چت باز شود!",
+  "invite.looking_video": "در جستجوی تماس ویدیویی خصوصی!",
+  "invite.looking_audio": "در جستجوی تماس صوتی خصوصی!",
+  "invite.looking_text": "در جستجوی گفتگوی متنی خصوصی!",
+  "invite.waiting_short": "در حال انتظار",
+  "invite.join_short": "پیوستن {{mode}}",
+  "invite.resend_btn": "ارسال مجدد",
+  "invite.joined_by_badge": "{{name}} پیوست"
 }

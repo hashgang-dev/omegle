@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "Condividi / Copia link",
   "gangs.share_invite_msg": "🔥 Unisciti al #GANG privato \"{{name}}\" su HashGANG! Chatta con gli amici senza login 👇",
   "gangs.gate_unlocked": "✅ Chat sbloccata! Gli amici possono unirsi tramite il tuo link.",
-  "gangs.gate_toast": "🔒 Invita prima almeno 1 amico per sbloccare la chat!"
+  "gangs.gate_toast": "🔒 Invita prima almeno 1 amico per sbloccare la chat!",
+  "invite.looking_video": "Cerco una videochiamata privata!",
+  "invite.looking_audio": "Cerco una chiamata vocale privata!",
+  "invite.looking_text": "Cerco una chat di testo privata!",
+  "invite.waiting_short": "In attesa",
+  "invite.join_short": "Unisciti {{mode}}",
+  "invite.resend_btn": "Invia di nuovo",
+  "invite.joined_by_badge": "{{name}} si è unito"
 }

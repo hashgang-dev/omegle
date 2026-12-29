@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "Delen / Link kopiëren",
   "gangs.share_invite_msg": "🔥 Word lid van de privé \"{{name}}\" #GANG op HashGANG! Chat met vrienden zonder inloggen 👇",
   "gangs.gate_unlocked": "✅ Chat ontgrendeld! Vrienden kunnen meedoen via jouw link.",
-  "gangs.gate_toast": "🔒 Nodig eerst minimaal 1 vriend uit om de chat te ontgrendelen!"
+  "gangs.gate_toast": "🔒 Nodig eerst minimaal 1 vriend uit om de chat te ontgrendelen!",
+  "invite.looking_video": "Op zoek naar een privé videogesprek!",
+  "invite.looking_audio": "Op zoek naar een privé spraakoproep!",
+  "invite.looking_text": "Op zoek naar een privé tekstchat!",
+  "invite.waiting_short": "Wachten",
+  "invite.join_short": "Deelnemen {{mode}}",
+  "invite.resend_btn": "Opnieuw sturen",
+  "invite.joined_by_badge": "{{name}} doet mee"
 }

@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "I-share / Kopyahin ang Link",
   "gangs.share_invite_msg": "🔥 Sumali sa Pribadong \"{{name}}\" #GANG sa HashGANG! Makipag-chat sa mga kaibigan nang walang login 👇",
   "gangs.gate_unlocked": "✅ Na-unlock ang chat! Pwedeng sumali ang mga kaibigan gamit ang iyong link.",
-  "gangs.gate_toast": "🔒 Mag-imbita muna ng kahit 1 kaibigan para ma-unlock ang chat!"
+  "gangs.gate_toast": "🔒 Mag-imbita muna ng kahit 1 kaibigan para ma-unlock ang chat!",
+  "invite.looking_video": "Naghahanap ng Pribadong Video Call!",
+  "invite.looking_audio": "Naghahanap ng Pribadong Voice Call!",
+  "invite.looking_text": "Naghahanap ng Pribadong Text Chat!",
+  "invite.waiting_short": "Naghihintay",
+  "invite.join_short": "Sumali {{mode}}",
+  "invite.resend_btn": "Ipadala muli",
+  "invite.joined_by_badge": "Sumali si {{name}}"
 }

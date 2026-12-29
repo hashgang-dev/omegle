@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "分享 / 复制链接",
   "gangs.share_invite_msg": "🔥 加入 HashGANG 上的私密 \"{{name}}\" #GANG！无需登录即可与好友畅聊 👇",
   "gangs.gate_unlocked": "✅ 聊天已解锁！好友可通过你的链接加入。",
-  "gangs.gate_toast": "🔒 请先至少邀请 1 位好友以解锁聊天！"
+  "gangs.gate_toast": "🔒 请先至少邀请 1 位好友以解锁聊天！",
+  "invite.looking_video": "想进行私密视频通话！",
+  "invite.looking_audio": "想进行私密语音通话！",
+  "invite.looking_text": "想进行私密文字聊天！",
+  "invite.waiting_short": "等待中",
+  "invite.join_short": "加入 {{mode}}",
+  "invite.resend_btn": "重发",
+  "invite.joined_by_badge": "{{name}} 已加入"
 }

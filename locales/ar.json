@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "مشاركة / نسخ الرابط",
   "gangs.share_invite_msg": "🔥 انضم إلى #GANG الخاص \"{{name}}\" على HashGANG! دردش مع الأصدقاء بدون تسجيل دخول 👇",
   "gangs.gate_unlocked": "✅ تم فتح الدردشة! يمكن للأصدقاء الانضمام عبر رابطك.",
-  "gangs.gate_toast": "🔒 ادعُ صديقاً واحداً على الأقل أولاً لفتح الدردشة!"
+  "gangs.gate_toast": "🔒 ادعُ صديقاً واحداً على الأقل أولاً لفتح الدردشة!",
+  "invite.looking_video": "يبحث عن مكالمة فيديو خاصة!",
+  "invite.looking_audio": "يبحث عن مكالمة صوتية خاصة!",
+  "invite.looking_text": "يبحث عن دردشة نصية خاصة!",
+  "invite.waiting_short": "في الانتظار",
+  "invite.join_short": "انضم {{mode}}",
+  "invite.resend_btn": "إعادة إرسال",
+  "invite.joined_by_badge": "انضم {{name}}"
 }

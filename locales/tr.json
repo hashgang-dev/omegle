@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "Paylaş / Bağlantıyı Kopyala",
   "gangs.share_invite_msg": "🔥 HashGANG'de özel \"{{name}}\" #GANG'ine katıl! Giriş yapmadan arkadaşlarınla sohbet et 👇",
   "gangs.gate_unlocked": "✅ Sohbet açıldı! Arkadaşların bağlantınla katılabilir.",
-  "gangs.gate_toast": "🔒 Sohbeti açmak için önce en az 1 arkadaşını davet et!"
+  "gangs.gate_toast": "🔒 Sohbeti açmak için önce en az 1 arkadaşını davet et!",
+  "invite.looking_video": "Özel Görüntülü Arama arıyor!",
+  "invite.looking_audio": "Özel Sesli Arama arıyor!",
+  "invite.looking_text": "Özel Metin Sohbeti arıyor!",
+  "invite.waiting_short": "Bekleniyor",
+  "invite.join_short": "{{mode}} Katıl",
+  "invite.resend_btn": "Tekrar Gönder",
+  "invite.joined_by_badge": "{{name}} katıldı"
 }

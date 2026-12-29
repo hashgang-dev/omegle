@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "Chia sẻ / Sao chép liên kết",
   "gangs.share_invite_msg": "🔥 Tham gia #GANG Riêng tư \"{{name}}\" trên HashGANG! Trò chuyện với bạn bè không cần đăng nhập 👇",
   "gangs.gate_unlocked": "✅ Đã mở khóa trò chuyện! Bạn bè có thể tham gia qua liên kết của bạn.",
-  "gangs.gate_toast": "🔒 Hãy mời ít nhất 1 người bạn trước để mở khóa trò chuyện!"
+  "gangs.gate_toast": "🔒 Hãy mời ít nhất 1 người bạn trước để mở khóa trò chuyện!",
+  "invite.looking_video": "Đang tìm cuộc gọi Video riêng tư!",
+  "invite.looking_audio": "Đang tìm cuộc gọi Thoại riêng tư!",
+  "invite.looking_text": "Đang tìm trò chuyện Văn bản riêng tư!",
+  "invite.waiting_short": "Đang chờ",
+  "invite.join_short": "Tham gia {{mode}}",
+  "invite.resend_btn": "Gửi lại",
+  "invite.joined_by_badge": "{{name}} đã tham gia"
 }

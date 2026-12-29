@@ -967,5 +967,12 @@
   "gangs.share_link_btn": "Bagikan / Salin Tautan",
   "gangs.share_invite_msg": "🔥 Gabung #GANG Privat \"{{name}}\" di HashGANG! Chat dengan teman tanpa login 👇",
   "gangs.gate_unlocked": "✅ Obrolan terbuka! Teman dapat bergabung lewat tautanmu.",
-  "gangs.gate_toast": "🔒 Undang minimal 1 teman dulu untuk membuka obrolan!"
+  "gangs.gate_toast": "🔒 Undang minimal 1 teman dulu untuk membuka obrolan!",
+  "invite.looking_video": "Mencari Panggilan Video Pribadi!",
+  "invite.looking_audio": "Mencari Panggilan Suara Pribadi!",
+  "invite.looking_text": "Mencari Obrolan Teks Pribadi!",
+  "invite.waiting_short": "Menunggu",
+  "invite.join_short": "Gabung {{mode}}",
+  "invite.resend_btn": "Kirim ulang",
+  "invite.joined_by_badge": "{{name}} bergabung"
 }

@@ -3678,7 +3678,8 @@ html, body {
   box-shadow: none;
 }
 
-.v2-feed-call-card.fade-out {
+.v2-feed-call-card.fade-out,
+.v2-invite-msg-row.fade-out {
   opacity: 0 !important;
   transform: translateY(-10px) scale(0.96) !important;
   max-height: 0 !important;
@@ -3690,6 +3691,118 @@ html, body {
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
   overflow: hidden !important;
   pointer-events: none !important;
+}
+
+.v2-invite-source-pill {
+  font-size: 0.68rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  color: #7dd3fc;
+  margin-left: 4px;
+}
+
+.v2-invite-msg-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 12px !important;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95)) !important;
+}
+
+.v2-invite-msg-bubble.mode-video { border-left: 3.5px solid #06b6d4 !important; }
+.v2-invite-msg-bubble.mode-audio { border-left: 3.5px solid #10b981 !important; }
+.v2-invite-msg-bubble.mode-text  { border-left: 3.5px solid #a855f7 !important; }
+
+.v2-invite-msg-text {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  line-height: 1.3;
+}
+
+.v2-invite-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v2-invite-msg-row.expired .v2-invite-action-row {
+  justify-content: space-between;
+}
+
+.v2-invite-joined-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.v2-invite-join-pill {
+  border: none;
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.v2-invite-join-pill:hover { transform: translateY(-1px); filter: brightness(1.1); }
+.v2-invite-join-pill.mode-video { background: linear-gradient(135deg, #0891b2, #2563eb); }
+.v2-invite-join-pill.mode-audio { background: linear-gradient(135deg, #059669, #0d9488); }
+.v2-invite-join-pill.mode-text  { background: linear-gradient(135deg, #7c3aed, #db2777); }
+
+.v2-invite-wait-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4px 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.v2-invite-expired-lbl {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.v2-invite-resend-btn {
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.v2-invite-resend-btn:hover { background: rgba(56, 189, 248, 0.28); }
+
+.v2-msg-bubble.v2-call-connected-bubble {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.12)) !important;
+  border: 1px solid rgba(16, 185, 129, 0.32) !important;
+  border-left: 3.5px solid #10b981 !important;
+  color: #ecfdf5 !important;
+  font-weight: 600;
 }
 
 .v2-call-card-top {
