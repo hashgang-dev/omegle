@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v537";
+const APP_CLIENT_VERSION = "v538";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -9355,6 +9355,8 @@ const MAX_GROUP_AADS_PER_DAY = 1;
 const AADS_WINDOW_MS = 86400000;
 const GROUP_EZMOB_HOURLY_KEY = "v2_group_ezmob_hourly";
 const MAX_GROUP_EZMOB_PER_HOUR = 6;
+const GROUP_CLICKADU_HOURLY_KEY = "v2_group_clickadu_hourly";
+const MAX_GROUP_CLICKADU_PER_HOUR = 6;
 const AD_WATERFALL_RR_CURSOR_KEY = "v2_ad_waterfall_rr_cursor";
 let houseCardCycleIndex = 0;
 
@@ -9594,6 +9596,13 @@ function getAdProviderQuotaConfig(provider) {
       windowMs: Number(provider.windowMs) || 3600000
     };
   }
+  if (provider.id === "clickadu_300x250") {
+    return {
+      storageKey: GROUP_CLICKADU_HOURLY_KEY,
+      maxCount: Number(provider.hourlyCapPerUser) || MAX_GROUP_CLICKADU_PER_HOUR,
+      windowMs: Number(provider.windowMs) || 3600000
+    };
+  }
   const hasDaily = Number(provider.dailyCapPerUser) > 0 && !Number(provider.hourlyCapPerUser);
   return {
     storageKey: provider.quotaKey || `v2_ad_quota_${provider.id}`,
@@ -9618,6 +9627,10 @@ function injectMediationProviderBanner(provider, container, context = "group") {
   }
   if (provider.id === "ezmob_300x250") {
     injectEzMobBanner(container, context, provider);
+    return true;
+  }
+  if (provider.id === "clickadu_300x250") {
+    injectClickaduBanner(container, context, provider);
     return true;
   }
   if (provider.type === "iframe" && provider.iframeUrl) {
@@ -9764,6 +9777,64 @@ function injectEzMobBanner(container, context = "group", provider = null) {
       slot.appendChild(iframe);
     } catch (e) {
       console.warn("⚠️ [EZMob Ad] Notice:", e);
+    }
+  }, 350);
+}
+
+function injectClickaduBanner(container, context = "group", provider = null) {
+  inFeedAdSequence++;
+  const slotId = `v2-clickadu-slot-${inFeedAdSequence}`;
+  const wrapperClass = context === "private" ? "v2-chat-inline-card ad" : "v2-infeed-ad-wrapper";
+  const spotId = escapeHtml((provider && provider.spotId) || "2181932");
+  const scriptUrl = escapeHtml((provider && provider.scriptUrl) || "https://guidepaparazzisurface.com/bn.js");
+
+  const adBox = document.createElement("div");
+  adBox.className = wrapperClass;
+  adBox.innerHTML = `
+    <span class="v2-micro-ad-badge">Advertisement</span>
+    <div id="${slotId}" class="v2-infeed-ad-slot">
+      <div class="v2-infeed-ad-placeholder">
+        <span class="v2-ad-loading-text"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading Ad...</span>
+      </div>
+    </div>
+  `;
+  container.appendChild(adBox);
+
+  setTimeout(() => {
+    try {
+      const slot = document.getElementById(slotId);
+      if (!slot) return;
+      const iframe = document.createElement("iframe");
+      iframe.width = "300";
+      iframe.height = "250";
+      iframe.style.border = "none";
+      iframe.style.overflow = "hidden";
+      iframe.style.borderRadius = "8px";
+      iframe.style.background = "transparent";
+      iframe.setAttribute("scrolling", "no");
+
+      const adHtml = `<!DOCTYPE html><html><head><base target="_blank"><style>body{margin:0;padding:0;display:flex;justify-content:center;align-items:center;background:transparent;overflow:hidden;height:100vh;}</style></head><body><script async data-cfasync="false" data-clbaid="" src="${scriptUrl}"></script><div data-cl-spot="${spotId}"></div></body></html>`;
+
+      if ("srcdoc" in iframe) {
+        iframe.srcdoc = adHtml;
+      } else if (iframe.contentWindow) {
+        try {
+          const doc = iframe.contentWindow.document;
+          doc.open();
+          doc.write(adHtml);
+          doc.close();
+        } catch (e) {}
+      }
+      iframe.onload = () => {
+        if (slot) slot.classList.add("loaded");
+      };
+      setTimeout(() => {
+        if (slot) slot.classList.add("loaded");
+      }, 1200);
+
+      slot.appendChild(iframe);
+    } catch (e) {
+      console.warn("⚠️ [Clickadu Ad] Notice:", e);
     }
   }, 350);
 }

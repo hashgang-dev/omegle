@@ -69,6 +69,18 @@ window.AD_MEDIATION_CONFIG = {
       width: 300,
       height: 250,
     },
+    {
+      id: "clickadu_300x250",
+      name: "Clickadu",
+      enabled: true,
+      hourlyCapPerUser: 6, // Balanced 6/hr cap per Clickadu viewability/IVT best practices
+      windowMs: 3600000,
+      type: "script_iframe",
+      spotId: "2181932",
+      scriptUrl: "https://guidepaparazzisurface.com/bn.js",
+      width: 300,
+      height: 250,
+    },
   ],
 
   /**
