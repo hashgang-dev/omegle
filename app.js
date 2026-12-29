@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v535";
+const APP_CLIENT_VERSION = "v536";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -2001,6 +2001,9 @@ function initSocketConnection() {
           : ("🟢 " + (window.t ? window.t("call.connected_stranger", "Connected with stranger! Say Hi 👋") : "Connected with stranger! Say Hi 👋"))
         );
         appendSafetyWarningCard();
+        if (currentChatMode === "text" && el.chatMessages) {
+          injectWaterfallAdBanner(el.chatMessages, "private");
+        }
         updateToolbarForMode("active");
         playAudioChime("connect");
         triggerHapticPulse([100, 50, 100]);
@@ -2417,6 +2420,9 @@ function initSocketConnection() {
               lastSenderId = currentSender;
               lastMsgTime = msgTime;
             }
+            if (messages.length >= 6 && idx === Math.floor(messages.length / 2)) {
+              feed.appendChild(renderGroupSafetyCard());
+            }
           } catch (errItem) {
             console.warn("⚠️ [Group Chat] Skipped item due to render error:", errItem);
           }
@@ -2435,10 +2441,9 @@ function initSocketConnection() {
           });
         }
 
-        // 2. Inline Welcome Card & Safety Advisory placed at the VERY BOTTOM of feed!
+        // 2. Inline Welcome Card placed at bottom of feed on every launch (Safety Notice lives in message flow)
         try {
           feed.appendChild(renderWelcomeKnowledgeCard(activeGroupRoomNumber));
-          feed.appendChild(renderGroupSafetyCard());
         } catch (eCard) {
           console.warn("⚠️ [Group Chat] Welcome card render notice:", eCard);
         }
@@ -2523,7 +2528,6 @@ function initSocketConnection() {
         }
 
         feed.appendChild(renderWelcomeKnowledgeCard(activeGroupRoomNumber));
-        feed.appendChild(renderGroupSafetyCard());
         feed.scrollTop = feed.scrollHeight;
         hideGroupScrollBottomBtn();
         ensureInputFieldsVisibility();
@@ -9635,14 +9639,10 @@ function injectWaterfallAdBanner(container, context = "group") {
   const skipLocal = mediationConfig.settings && mediationConfig.settings.skipOnLocalhost;
 
   // On localhost dev mode with skipOnLocalhost: true, skip third-party ad networks
-  // and directly serve rotational House Ads so developers can visually verify pacing!
+  // and directly serve rotational 300x250 House/DB Ads so developers can visually verify pacing!
   if (isLocalhost && skipLocal) {
-    if (context === "private") {
-      container.appendChild(renderPrivateChatHouseInlineCard());
-    } else {
-      container.appendChild(renderHousePromoFeedCard());
-    }
-    console.log(`💼 [Ad Waterfall] Localhost dev mode: Served Rotational House Ad in ${context}`);
+    container.appendChild(renderHousePromoFeedCard());
+    console.log(`💼 [Ad Waterfall] Localhost dev mode: Served 300x250 Rotational House/DB Ad in ${context}`);
     return;
   }
 
@@ -9687,13 +9687,9 @@ function injectWaterfallAdBanner(container, context = "group") {
     }
   }
 
-  // 3. Rotational House / Admin DB Ads (Zero Wasted Space Fallback)
-  if (context === "private") {
-    container.appendChild(renderPrivateChatHouseInlineCard());
-  } else {
-    container.appendChild(renderHousePromoFeedCard());
-  }
-  console.log(`💼 [Ad Waterfall] Paid CPM caps reached. Served Rotational House/DB Ad in ${context}`);
+  // 3. Rotational 300x250 House / Admin DB Ads (Zero Wasted Space Fallback)
+  container.appendChild(renderHousePromoFeedCard());
+  console.log(`💼 [Ad Waterfall] Paid CPM caps reached. Served 300x250 Rotational House/DB Ad in ${context}`);
 }
 
 function injectAadsBanner(container, context = "group", provider = null) {
@@ -9780,6 +9776,9 @@ function handleInFeedPacingInjection(feed, currentCount) {
   if (count > 0 && count % 15 === 0) {
     injectWaterfallAdBanner(feed, "group");
     console.log(`🎯 [Group Feed Pacing] Injected Waterfall Ad at message ${count}`);
+  } else if (count >= 25 && (count - 25) % 30 === 0) {
+    feed.appendChild(renderGroupSafetyCard());
+    console.log(`🛡️ [Group Feed Pacing] Injected Safety Notice at message ${count}`);
   }
 }
 
