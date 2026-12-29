@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v534";
+const APP_CLIENT_VERSION = "v535";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -8763,22 +8763,21 @@ function renderCallInviteCard(invite) {
 
   const inviterNickRaw = invite.inviterName || "Member";
   const inviterNick = escapeHtml(inviterNickRaw);
+  const targetUid = invite.inviterUid || (isSelf && typeof getOrCreateAnonUserId === "function" ? getOrCreateAnonUserId() : null);
   const senderColor = isSelf ? "#38bdf8" : getUserAccentColor(inviterNickRaw);
   const avatarInitial = escapeHtml((inviterNickRaw || "M").trim().charAt(0).toUpperCase() || "M");
   const myLocalProf = isSelf && typeof getSavedUserProfile === "function" ? getSavedUserProfile() : null;
   const rawAvatarChoice = invite.inviterAvatarEmoji || (myLocalProf && myLocalProf.avatarEmoji) || null;
-  const resolvedEmoji = rawAvatarChoice === "LETTER" ? null : (rawAvatarChoice || (typeof getDefaultAvatarEmoji === "function" ? getDefaultAvatarEmoji(inviterNickRaw) : null));
+  const resolvedEmoji = rawAvatarChoice === "LETTER" ? null : (rawAvatarChoice || (typeof getDefaultAvatarEmoji === "function" ? getDefaultAvatarEmoji(targetUid || inviterNickRaw) : null));
   const avatarDisplay = resolvedEmoji ? escapeHtml(resolvedEmoji) : avatarInitial;
 
   const sourceGangTag = invite.sourceGangName
     ? `<span class="v2-invite-source-pill">📍 ${escapeHtml(invite.sourceGangName)}</span>`
     : "";
 
-  const avatarBtnHtml = `
-    <span class="v2-msg-profile-btn ${resolvedEmoji ? "is-emoji" : ""}" style="--avatar-accent: ${senderColor}; cursor: default;">
-      <span class="v2-avatar-initial">${avatarDisplay}</span>
-    </span>
-  `;
+  const avatarBtnHtml = targetUid
+    ? `<button type="button" class="v2-msg-profile-btn ${resolvedEmoji ? "is-emoji" : ""}" style="--avatar-accent: ${senderColor};" onclick="openUserProfileCard('${escapeHtml(targetUid)}', '${encodeURIComponent(inviterNickRaw)}', event)" title="${window.t ? window.t("profile.view_card", "View Profile Card") : "View Profile Card"}"><span class="v2-avatar-initial">${avatarDisplay}</span></button>`
+    : `<span class="v2-msg-profile-btn ${resolvedEmoji ? "is-emoji" : ""}" style="--avatar-accent: ${senderColor}; cursor: default;"><span class="v2-avatar-initial">${avatarDisplay}</span></span>`;
 
   const senderLabel = isSelf
     ? `<div class="v2-msg-author-block self"><span class="v2-msg-sender-wrap"><span class="v2-msg-sender-name self"><span class="v2-you-pill">${window.t ? window.t("game.you_lbl", "You") : "You"}</span> ${inviterNick}</span>${avatarBtnHtml}</span></div>`
