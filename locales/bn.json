@@ -974,5 +974,6 @@
   "invite.waiting_short": "অপেক্ষায়",
   "invite.join_short": "{{mode}} যোগ দিন",
   "invite.resend_btn": "আবার পাঠান",
-  "invite.joined_by_badge": "{{name}} যোগ দিয়েছেন"
+  "invite.joined_by_badge": "{{name}} যোগ দিয়েছেন",
+  "feed.installed_app_msg": "আমি HashGANG অ্যাপ ইনস্টল করেছি!"
 }

@@ -974,5 +974,6 @@
   "invite.waiting_short": "Naghihintay",
   "invite.join_short": "Sumali {{mode}}",
   "invite.resend_btn": "Ipadala muli",
-  "invite.joined_by_badge": "Sumali si {{name}}"
+  "invite.joined_by_badge": "Sumali si {{name}}",
+  "feed.installed_app_msg": "Na-install ko na ang HashGANG App!"
 }

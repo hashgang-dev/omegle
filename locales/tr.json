@@ -974,5 +974,6 @@
   "invite.waiting_short": "Bekleniyor",
   "invite.join_short": "{{mode}} Katıl",
   "invite.resend_btn": "Tekrar Gönder",
-  "invite.joined_by_badge": "{{name}} katıldı"
+  "invite.joined_by_badge": "{{name}} katıldı",
+  "feed.installed_app_msg": "HashGANG Uygulamasını yükledim!"
 }

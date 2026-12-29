@@ -974,5 +974,6 @@
   "invite.waiting_short": "Inasubiri",
   "invite.join_short": "Jiunge {{mode}}",
   "invite.resend_btn": "Tuma tena",
-  "invite.joined_by_badge": "{{name}} amejiunga"
+  "invite.joined_by_badge": "{{name}} amejiunga",
+  "feed.installed_app_msg": "Nimesakinisha Programu ya HashGANG!"
 }

@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v536";
+const APP_CLIENT_VERSION = "v537";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -11317,49 +11317,66 @@ function updateGroupStrikeIndicator(strike, max = 3) {
 }
 window.updateGroupStrikeIndicator = updateGroupStrikeIndicator;
 
-function renderFavoritePillRow(msg) {
-  const wrap = document.createElement("div");
-  wrap.className = "v2-group-favorite-pill-wrap";
-  if (msg && msg.id) wrap.id = `msg-${msg.id}`;
+function buildHashGangOfficialAuthorHtml() {
+  const avatarBtnHtml = `<span class="v2-msg-profile-btn v2-hashgang-official-avatar" style="cursor: default;"><img src="logo-sm.webp" alt="HashGANG" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" /></span>`;
+  return `<div class="v2-msg-author-block"><span class="v2-msg-sender-wrap">${avatarBtnHtml}<span class="v2-msg-sender-name v2-hashgang-official-name">HashGANG</span></span></div>`;
+}
 
-  const targetNick = msg.targetNick || msg.nick || msg.nickname || "Stranger";
-  const targetUid = msg.targetUid || ("usr_" + String(targetNick).toLowerCase());
+function renderFavoritePillRow(msg) {
+  const row = document.createElement("div");
+  row.className = "v2-group-msg-row other v2-follow-msg-row";
+  if (msg && msg.id) row.id = `msg-${msg.id}`;
+
+  const targetNick = (msg && (msg.targetNick || msg.nick || msg.nickname)) || "Stranger";
+  const targetUid = (msg && msg.targetUid) || ("usr_" + String(targetNick).toLowerCase());
   const isFavorited = isUserFavorited(targetUid, targetNick);
 
-  wrap.innerHTML = `
-    <div class="v2-group-favorite-pill">
-      <span class="v2-fav-pill-text">${window.t ? window.t("feed.followed_user", "Someone followed <strong>{{name}}</strong> to get alerts when online!", { name: escapeHtml(targetNick) }) : `Someone followed <strong>${escapeHtml(targetNick)}</strong> to get alerts when online!`}</span>
-      <button type="button" class="v2-fav-pill-action-btn ${isFavorited ? 'favorited' : ''}" 
-              data-target-uid="${escapeHtml(targetUid)}" 
-              data-target-nick="${escapeHtml(targetNick)}" 
-              onclick="handleStarBtnClick(event, this)">
-        ${isFavorited ? ('<i class="fa-solid fa-user-minus"></i> ' + (window.t ? window.t("feed.btn_unfollow", "Unfollow") : "Unfollow")) : ('<i class="fa-solid fa-user-plus"></i> ' + (window.t ? window.t("feed.btn_follow_user", "Follow {{name}}", { name: escapeHtml(targetNick) }) : ("Follow " + escapeHtml(targetNick))))}
-      </button>
+  const msgText = window.t
+    ? window.t("feed.followed_user", "Someone followed <strong>{{name}}</strong> to get alerts when online!", { name: escapeHtml(targetNick) })
+    : `Someone followed <strong>${escapeHtml(targetNick)}</strong> to get alerts when online!`;
+  const btnText = isFavorited
+    ? ('<i class="fa-solid fa-user-minus"></i> ' + (window.t ? window.t("feed.btn_unfollow", "Unfollow") : "Unfollow"))
+    : ('<i class="fa-solid fa-user-plus"></i> ' + (window.t ? window.t("feed.btn_follow_user", "Follow {{name}}", { name: escapeHtml(targetNick) }) : ("Follow " + escapeHtml(targetNick))));
+
+  row.innerHTML = `
+    ${buildHashGangOfficialAuthorHtml()}
+    <div class="v2-msg-bubble has-avatar-badge v2-follow-msg-bubble">
+      <div class="v2-invite-msg-text">⭐ ${msgText}</div>
+      <div class="v2-invite-action-row">
+        <button type="button" class="v2-fav-pill-action-btn ${isFavorited ? 'favorited' : ''}"
+                data-target-uid="${escapeHtml(targetUid)}"
+                data-target-nick="${escapeHtml(targetNick)}"
+                onclick="handleStarBtnClick(event, this)">${btnText}</button>
+      </div>
     </div>
   `;
-  return wrap;
+  return row;
 }
 window.renderFavoritePillRow = renderFavoritePillRow;
 
 function renderAppInstallPillRow(msg) {
-  const wrap = document.createElement("div");
-  wrap.className = "v2-group-favorite-pill-wrap v2-group-install-pill-wrap";
-  if (msg && msg.id) wrap.id = `msg-${msg.id}`;
+  if (typeof isPwaInstalled === "function" && isPwaInstalled()) {
+    return document.createDocumentFragment();
+  }
+  const row = document.createElement("div");
+  row.className = "v2-group-msg-row other v2-install-msg-row";
+  if (msg && msg.id) row.id = `msg-${msg.id}`;
 
-  const nick = msg.nick || msg.nickname || "Someone";
-  const safeNick = escapeHtml(nick);
-  const isInstalled = isPwaInstalled();
+  const nickRaw = (msg && (msg.nick || msg.nickname)) || "Someone";
+  const safeNick = escapeHtml(nickRaw);
+  const msgText = window.t ? window.t("feed.installed_app", "<strong>{{name}}</strong> installed HashGANG App!", { name: safeNick }) : `<strong>${safeNick}</strong> installed HashGANG App!`;
+  const installBtnText = window.t ? window.t("feed.btn_install", "📲 Install") : "📲 Install";
 
-  wrap.innerHTML = `
-    <div class="v2-group-favorite-pill v2-group-install-pill v2-app-install-pill">
-      <span class="v2-fav-pill-text">${window.t ? window.t("feed.installed_app", "<strong>{{name}}</strong> installed HashGANG App!", { name: safeNick }) : `<strong>${safeNick}</strong> installed HashGANG App!`}</span>
-      <button type="button" class="v2-fav-pill-action-btn v2-btn-install-app-action ${isInstalled ? 'installed' : ''}" 
-              onclick="handlePwaInstallPrompt(event)">
-        ${isInstalled ? (window.t ? window.t("feed.btn_installed", "✓ Installed") : "✓ Installed") : (window.t ? window.t("feed.btn_install", "📲 Install") : "📲 Install")}
-      </button>
+  row.innerHTML = `
+    ${buildHashGangOfficialAuthorHtml()}
+    <div class="v2-msg-bubble has-avatar-badge v2-install-msg-bubble">
+      <div class="v2-invite-msg-text">📲 ${msgText}</div>
+      <div class="v2-invite-action-row">
+        <button type="button" class="v2-install-msg-btn" onclick="handlePwaInstallPrompt(event)">${installBtnText}</button>
+      </div>
     </div>
   `;
-  return wrap;
+  return row;
 }
 window.renderAppInstallPillRow = renderAppInstallPillRow;
 

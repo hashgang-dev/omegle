@@ -974,5 +974,6 @@
   "invite.waiting_short": "في الانتظار",
   "invite.join_short": "انضم {{mode}}",
   "invite.resend_btn": "إعادة إرسال",
-  "invite.joined_by_badge": "انضم {{name}}"
+  "invite.joined_by_badge": "انضم {{name}}",
+  "feed.installed_app_msg": "لقد قمت بتثبيت تطبيق HashGANG!"
 }

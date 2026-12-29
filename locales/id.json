@@ -974,5 +974,6 @@
   "invite.waiting_short": "Menunggu",
   "invite.join_short": "Gabung {{mode}}",
   "invite.resend_btn": "Kirim ulang",
-  "invite.joined_by_badge": "{{name}} bergabung"
+  "invite.joined_by_badge": "{{name}} bergabung",
+  "feed.installed_app_msg": "Saya menginstal Aplikasi HashGANG!"
 }

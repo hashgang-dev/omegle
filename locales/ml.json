@@ -974,5 +974,6 @@
   "invite.waiting_short": "കാത്തിരിക്കുന്നു",
   "invite.join_short": "{{mode}} ചേരുക",
   "invite.resend_btn": "വീണ്ടും അയയ്ക്കുക",
-  "invite.joined_by_badge": "{{name}} ചേർന്നു"
+  "invite.joined_by_badge": "{{name}} ചേർന്നു",
+  "feed.installed_app_msg": "ഞാൻ HashGANG ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്തു!"
 }

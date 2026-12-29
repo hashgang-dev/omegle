@@ -974,5 +974,6 @@
   "invite.waiting_short": "待機中",
   "invite.join_short": "{{mode}}に参加",
   "invite.resend_btn": "再送信",
-  "invite.joined_by_badge": "{{name}} が参加しました"
+  "invite.joined_by_badge": "{{name}} が参加しました",
+  "feed.installed_app_msg": "HashGANG アプリをインストールしました！"
 }

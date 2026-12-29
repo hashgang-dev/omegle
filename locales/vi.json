@@ -974,5 +974,6 @@
   "invite.waiting_short": "Đang chờ",
   "invite.join_short": "Tham gia {{mode}}",
   "invite.resend_btn": "Gửi lại",
-  "invite.joined_by_badge": "{{name}} đã tham gia"
+  "invite.joined_by_badge": "{{name}} đã tham gia",
+  "feed.installed_app_msg": "Tôi đã cài đặt ứng dụng HashGANG!"
 }

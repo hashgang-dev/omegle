@@ -974,5 +974,6 @@
   "invite.waiting_short": "వేచి ఉంది",
   "invite.join_short": "{{mode}} జాయిన్",
   "invite.resend_btn": "మళ్ళీ పంపు",
-  "invite.joined_by_badge": "{{name}} జాయిన్ అయ్యారు"
+  "invite.joined_by_badge": "{{name}} జాయిన్ అయ్యారు",
+  "feed.installed_app_msg": "నేను HashGANG యాప్ ఇన్‌స్టాల్ చేశాను!"
 }

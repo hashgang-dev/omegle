@@ -974,5 +974,6 @@
   "invite.waiting_short": "Wachten",
   "invite.join_short": "Deelnemen {{mode}}",
   "invite.resend_btn": "Opnieuw sturen",
-  "invite.joined_by_badge": "{{name}} doet mee"
+  "invite.joined_by_badge": "{{name}} doet mee",
+  "feed.installed_app_msg": "Ik heb de HashGANG-app geïnstalleerd!"
 }

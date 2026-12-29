@@ -974,5 +974,6 @@
   "invite.waiting_short": "Αναμονή",
   "invite.join_short": "Συμμετοχή {{mode}}",
   "invite.resend_btn": "Επαναποστολή",
-  "invite.joined_by_badge": "Ο/Η {{name}} συνδέθηκε"
+  "invite.joined_by_badge": "Ο/Η {{name}} συνδέθηκε",
+  "feed.installed_app_msg": "Εγκατέστησα την εφαρμογή HashGANG!"
 }

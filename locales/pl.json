@@ -974,5 +974,6 @@
   "invite.waiting_short": "Oczekiwanie",
   "invite.join_short": "Dołącz {{mode}}",
   "invite.resend_btn": "Wyślij ponownie",
-  "invite.joined_by_badge": "{{name}} dołączył(a)"
+  "invite.joined_by_badge": "{{name}} dołączył(a)",
+  "feed.installed_app_msg": "Zainstalowałem(am) aplikację HashGANG!"
 }

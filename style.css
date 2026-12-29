@@ -3805,6 +3805,49 @@ html, body {
   font-weight: 600;
 }
 
+.v2-msg-bubble.v2-install-msg-bubble,
+.v2-msg-bubble.v2-follow-msg-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 12px !important;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95)) !important;
+  border-left: 3.5px solid #38bdf8 !important;
+}
+
+.v2-msg-bubble.v2-follow-msg-bubble {
+  border-left-color: #f59e0b !important;
+}
+
+.v2-hashgang-official-avatar {
+  border-radius: 8px !important;
+  border-color: rgba(56, 189, 248, 0.7) !important;
+  background: #0f172a !important;
+  padding: 2px !important;
+  overflow: hidden;
+}
+
+.v2-hashgang-official-name {
+  color: #38bdf8 !important;
+  font-weight: 800 !important;
+}
+
+.v2-install-msg-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.v2-install-msg-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
 .v2-call-card-top {
   display: flex;
   align-items: center;
