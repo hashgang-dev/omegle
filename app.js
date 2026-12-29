@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v538";
+const APP_CLIENT_VERSION = "v539";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -7109,6 +7109,18 @@ async function fetchSelfBrandAdsFromBackend() {
   const mergeMediationPreservingHouse = (incoming) => {
     const cur = window.AD_MEDIATION_CONFIG || {};
     const merged = Object.assign({}, cur, incoming || {});
+    if (Array.isArray(cur.providers) && Array.isArray(incoming && incoming.providers)) {
+      const incMap = new Map(incoming.providers.filter((p) => p && p.id).map((p) => [p.id, p]));
+      const mergedProviders = cur.providers.map((p) => (p && p.id && incMap.has(p.id) ? Object.assign({}, p, incMap.get(p.id)) : p));
+      incoming.providers.forEach((p) => {
+        if (p && p.id && !mergedProviders.some((mp) => mp && mp.id === p.id)) {
+          mergedProviders.push(p);
+        }
+      });
+      merged.providers = mergedProviders;
+    } else if (Array.isArray(cur.providers)) {
+      merged.providers = cur.providers;
+    }
     if (incoming && incoming.hasDynamicAds && Array.isArray(incoming.houseAds) && incoming.houseAds.length > 0) {
       merged.houseAds = incoming.houseAds;
       if (incoming.selfBrandFallback) merged.selfBrandFallback = incoming.selfBrandFallback;
@@ -9705,6 +9717,27 @@ function injectWaterfallAdBanner(container, context = "group") {
   console.log(`💼 [Ad Waterfall] Paid CPM caps reached. Served 300x250 Rotational House/DB Ad in ${context}`);
 }
 
+function attachBlankAdFallbackGuard(adBox, iframe, label = "PaidAd") {
+  setTimeout(() => {
+    try {
+      if (!adBox || !adBox.parentNode || !iframe) return;
+      const doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+      if (!doc || !doc.body) return;
+      const hasCreativeNode = Boolean(
+        doc.body.querySelector("iframe, img, a, ins, svg, canvas, video, object, embed")
+      );
+      const children = Array.from(doc.body.children || []).filter((el) => el.tagName !== "SCRIPT" && el.tagName !== "STYLE");
+      const hasSizedChild = children.some((el) => (el.offsetHeight || 0) >= 30 || (el.innerText || "").trim().length > 0);
+      if (!hasCreativeNode && !hasSizedChild) {
+        console.warn(`⚠️ [${label}] Empty fill detected — swapping to 300x250 House/DB banner.`);
+        if (typeof renderHousePromoFeedCard === "function") {
+          adBox.replaceWith(renderHousePromoFeedCard());
+        }
+      }
+    } catch (e) {}
+  }, 2800);
+}
+
 function injectAadsBanner(container, context = "group", provider = null) {
   inFeedAdSequence++;
   const unitId = escapeHtml((provider && provider.unitId) || "2467526");
@@ -9775,6 +9808,7 @@ function injectEzMobBanner(container, context = "group", provider = null) {
       }, 1200);
 
       slot.appendChild(iframe);
+      attachBlankAdFallbackGuard(adBox, iframe, "EZMob");
     } catch (e) {
       console.warn("⚠️ [EZMob Ad] Notice:", e);
     }
@@ -9833,6 +9867,7 @@ function injectClickaduBanner(container, context = "group", provider = null) {
       }, 1200);
 
       slot.appendChild(iframe);
+      attachBlankAdFallbackGuard(adBox, iframe, "Clickadu");
     } catch (e) {
       console.warn("⚠️ [Clickadu Ad] Notice:", e);
     }
@@ -9909,6 +9944,7 @@ function injectInFeedAdsterraBanner(container) {
       }, 1200);
 
       slot.appendChild(iframe);
+      attachBlankAdFallbackGuard(adBox, iframe, "Adsterra");
     } catch (e) {
       console.warn("⚠️ [In-Feed Adsterra] Notice:", e);
     }
@@ -10058,6 +10094,7 @@ function injectPrivateChatAdsterraBanner(container) {
       };
       slot.innerHTML = "";
       slot.appendChild(iframe);
+      attachBlankAdFallbackGuard(adBox, iframe, "Adsterra1v1");
     } catch (e) {
       console.warn("⚠️ [1v1 Adsterra Injection] Failed loading banner:", e);
     }
