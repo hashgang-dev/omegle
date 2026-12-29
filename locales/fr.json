@@ -228,6 +228,7 @@
   "invite.join_btn": "Rejoindre le chat privé {{mode}} ⚡",
   "invite.joined_by": "{{name}} a rejoint",
   "invite.connected_private": "Connecté en appel privé",
+  "invite.joined_private_msg": "J'ai rejoint le chat privé {{mode}} de {{name}} !",
   "invite.expired": "Expirée",
   "invite.invite_expired": "Invitation expirée",
   "invite.private_mode": "{{mode}} Privé",

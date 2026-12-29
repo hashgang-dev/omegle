@@ -228,6 +228,7 @@
   "invite.join_btn": "Συμμετοχή σε ιδιωτική συνομιλία {{mode}} ⚡",
   "invite.joined_by": "Συμμετείχε ο/η {{name}}",
   "invite.connected_private": "Συνδέθηκε σε ιδιωτική κλήση",
+  "invite.joined_private_msg": "Μπήκα στην ιδιωτική συνομιλία {{mode}} του/της {{name}}!",
   "invite.expired": "Έληξε",
   "invite.invite_expired": "Η πρόσκληση έληξε",
   "invite.private_mode": "Ιδιωτικό {{mode}}",

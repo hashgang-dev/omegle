@@ -228,6 +228,7 @@
   "invite.join_btn": "Увійти в приватний {{mode}}-чат ⚡",
   "invite.joined_by": "Приєднався {{name}}",
   "invite.connected_private": "Підключено у приватному дзвінку",
+  "invite.joined_private_msg": "Я приєднався(лася) до приватного {{mode}}-чату {{name}}!",
   "invite.expired": "Термін вийшов",
   "invite.invite_expired": "Запрошення недійсне",
   "invite.private_mode": "Приватний {{mode}}",

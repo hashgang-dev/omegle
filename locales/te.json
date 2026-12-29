@@ -228,6 +228,7 @@
   "invite.join_btn": "ప్రైవేట్ {{mode}} చాట్‌లో చేరండి ⚡",
   "invite.joined_by": "{{name}} చేరారు",
   "invite.connected_private": "ప్రైవేట్ కాల్‌లో కనెక్ట్ అయ్యారు",
+  "invite.joined_private_msg": "నేను {{name}} ప్రైవేట్ {{mode}} చాట్‌లో జాయిన్ అయ్యాను!",
   "invite.expired": "గడువు ముగిసింది",
   "invite.invite_expired": "ఆహ్వానం గడువు ముగిసింది",
   "invite.private_mode": "ప్రైవేట్ {{mode}}",

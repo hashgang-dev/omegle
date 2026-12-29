@@ -228,6 +228,7 @@
   "invite.join_btn": "ಖಾಸಗಿ {{mode}} ಚಾಟ್ ಸೇರಿ ⚡",
   "invite.joined_by": "{{name}} ಸೇರಿದ್ದಾರೆ",
   "invite.connected_private": "ಖಾಸಗಿ ಕರೆಯಲ್ಲಿ ಸಂಪರ್ಕಗೊಂಡಿದೆ",
+  "invite.joined_private_msg": "ನಾನು {{name}} ಅವರ ಖಾಸಗಿ {{mode}} ಚಾಟ್‌ಗೆ ಸೇರಿದ್ದೇನೆ!",
   "invite.expired": "ಅವಧಿ ಮುಗಿದಿದೆ",
   "invite.invite_expired": "ಆಹ್ವಾನದ ಅವಧಿ ಮುಗಿದಿದೆ",
   "invite.private_mode": "ಖಾಸಗಿ {{mode}}",

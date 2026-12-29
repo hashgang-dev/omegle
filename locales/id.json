@@ -228,6 +228,7 @@
   "invite.join_btn": "Gabung Chat {{mode}} Pribadi ⚡",
   "invite.joined_by": "Diikuti oleh {{name}}",
   "invite.connected_private": "Terhubung di Panggilan Pribadi",
+  "invite.joined_private_msg": "Saya bergabung ke Obrolan {{mode}} Pribadi {{name}}!",
   "invite.expired": "Kedaluwarsa",
   "invite.invite_expired": "Undangan Kedaluwarsa",
   "invite.private_mode": "{{mode}} Pribadi",

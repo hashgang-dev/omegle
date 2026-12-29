@@ -228,6 +228,7 @@
   "invite.join_btn": "Özel {{mode}} Sohbete Katıl ⚡",
   "invite.joined_by": "Katılan: {{name}}",
   "invite.connected_private": "Özel Aramada Bağlandı",
+  "invite.joined_private_msg": "{{name}}'ın Özel {{mode}} Sohbetine katıldım!",
   "invite.expired": "Süresi Doldu",
   "invite.invite_expired": "Davet Süresi Doldu",
   "invite.private_mode": "Özel {{mode}}",

@@ -228,6 +228,7 @@
   "invite.join_btn": "Sumali sa Pribadong {{mode}} Chat ⚡",
   "invite.joined_by": "Sinalihan ni {{name}}",
   "invite.connected_private": "Nakakonekta sa Pribadong Tawag",
+  "invite.joined_private_msg": "Sumali ako sa Pribadong {{mode}} Chat ni {{name}}!",
   "invite.expired": "Nag-expire",
   "invite.invite_expired": "Nag-expire ang Imbitasyon",
   "invite.private_mode": "Pribadong {{mode}}",

@@ -228,6 +228,7 @@
   "invite.join_btn": "தனிப்பட்ட {{mode}} அரட்டையில் சேர் ⚡",
   "invite.joined_by": "{{name}} இணைந்தார்",
   "invite.connected_private": "தனிப்பட்ட அழைப்பில் இணைக்கப்பட்டது",
+  "invite.joined_private_msg": "நான் {{name}} இன் தனிப்பட்ட {{mode}} அரட்டையில் இணைந்தேன்!",
   "invite.expired": "காலாவதியானது",
   "invite.invite_expired": "அழைப்பு காலாவதியானது",
   "invite.private_mode": "தனிப்பட்ட {{mode}}",

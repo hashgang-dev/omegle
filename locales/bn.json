@@ -228,6 +228,7 @@
   "invite.join_btn": "ব্যক্তিগত {{mode}} চ্যাটে যোগ দিন ⚡",
   "invite.joined_by": "{{name}} যোগ দিয়েছেন",
   "invite.connected_private": "ব্যক্তিগত কলে সংযুক্ত",
+  "invite.joined_private_msg": "আমি {{name}}-এর প্রাইভেট {{mode}} চ্যাটে যোগ দিয়েছি!",
   "invite.expired": "মেয়াদ শেষ",
   "invite.invite_expired": "আমন্ত্রণের মেয়াদ শেষ",
   "invite.private_mode": "ব্যক্তিগত {{mode}}",

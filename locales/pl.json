@@ -228,6 +228,7 @@
   "invite.join_btn": "Dołącz do prywatnego czatu ({{mode}}) ⚡",
   "invite.joined_by": "Dołączył(a): {{name}}",
   "invite.connected_private": "Połączono w rozmowie prywatnej",
+  "invite.joined_private_msg": "Dołączyłem/am do prywatnego czatu {{mode}} użytkownika {{name}}!",
   "invite.expired": "Wygasło",
   "invite.invite_expired": "Zaproszenie wygasło",
   "invite.private_mode": "Prywatny {{mode}}",

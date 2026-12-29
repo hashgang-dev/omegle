@@ -228,6 +228,7 @@
   "invite.join_btn": "プライベート{{mode}}チャットに参加 ⚡",
   "invite.joined_by": "{{name}} さんが参加しました",
   "invite.connected_private": "プライベート通話に接続済み",
+  "invite.joined_private_msg": "{{name}} のプライベート {{mode}} チャットに参加しました！",
   "invite.expired": "期限切れ",
   "invite.invite_expired": "招待の期限切れ",
   "invite.private_mode": "プライベート{{mode}}",

@@ -228,6 +228,7 @@
   "invite.join_btn": "Deelnemen aan privé-{{mode}}chat ⚡",
   "invite.joined_by": "Deelgenomen door {{name}}",
   "invite.connected_private": "Verbonden in privégesprek",
+  "invite.joined_private_msg": "Ik doe mee aan de privé {{mode}}-chat van {{name}}!",
   "invite.expired": "Verlopen",
   "invite.invite_expired": "Uitnodiging verlopen",
   "invite.private_mode": "Privé-{{mode}}",

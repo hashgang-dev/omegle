@@ -228,6 +228,7 @@
   "invite.join_btn": "Войти в приватный чат ({{mode}}) ⚡",
   "invite.joined_by": "Присоединился {{name}}",
   "invite.connected_private": "Подключено в приватном звонке",
+  "invite.joined_private_msg": "Я присоединился(ась) к приватному {{mode}}-чату {{name}}!",
   "invite.expired": "Истекло",
   "invite.invite_expired": "Приглашение истекло",
   "invite.private_mode": "Приватный ({{mode}})",

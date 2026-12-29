@@ -228,6 +228,7 @@
   "invite.join_btn": "نجی {{mode}} چیٹ میں شامل ہوں ⚡",
   "invite.joined_by": "{{name}} شامل ہوئے",
   "invite.connected_private": "نجی کال میں منسلک",
+  "invite.joined_private_msg": "میں {{name}} کی پرائیویٹ {{mode}} چیٹ میں شامل ہو گیا ہوں!",
   "invite.expired": "ختم ہو گیا",
   "invite.invite_expired": "دعوت ختم ہو گئی",
   "invite.private_mode": "نجی {{mode}}",

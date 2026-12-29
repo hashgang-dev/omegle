@@ -228,6 +228,7 @@
   "invite.join_btn": "സ്വകാര്യ {{mode}} ചാറ്റിൽ ചേരുക ⚡",
   "invite.joined_by": "{{name}} ചേർന്നു",
   "invite.connected_private": "സ്വകാര്യ കോളിൽ കണക്റ്റുചെയ്തു",
+  "invite.joined_private_msg": "ഞാൻ {{name}}-ന്റെ പ്രൈവറ്റ് {{mode}} ചാറ്റിൽ ചേർന്നു!",
   "invite.expired": "കാലഹരണപ്പെട്ടു",
   "invite.invite_expired": "ക്ഷണം കാലഹരണപ്പെട്ടു",
   "invite.private_mode": "സ്വകാര്യ {{mode}}",

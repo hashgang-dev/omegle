@@ -228,6 +228,7 @@
   "invite.join_btn": "เข้าร่วมแชท{{mode}}ส่วนตัว ⚡",
   "invite.joined_by": "{{name}} เข้าร่วมแล้ว",
   "invite.connected_private": "เชื่อมต่อในสายส่วนตัวแล้ว",
+  "invite.joined_private_msg": "ฉันเข้าร่วมแชท{{mode}}ส่วนตัวของ {{name}} แล้ว!",
   "invite.expired": "หมดอายุ",
   "invite.invite_expired": "คำเชิญหมดอายุแล้ว",
   "invite.private_mode": "{{mode}}ส่วนตัว",

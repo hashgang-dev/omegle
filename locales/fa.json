@@ -228,6 +228,7 @@
   "invite.join_btn": "پیوستن به چت خصوصی {{mode}} ⚡",
   "invite.joined_by": "پیوسته توسط {{name}}",
   "invite.connected_private": "متصل در تماس خصوصی",
+  "invite.joined_private_msg": "من به گفتگوی خصوصی {{mode}} {{name}} پیوستم!",
   "invite.expired": "منقضی شده",
   "invite.invite_expired": "دعوت‌نامه منقضی شد",
   "invite.private_mode": "{{mode}} خصوصی",

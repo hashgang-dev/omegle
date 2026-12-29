@@ -546,7 +546,7 @@ function initV2App() {
   }, 100000);
 }
 
-const APP_CLIENT_VERSION = "v531";
+const APP_CLIENT_VERSION = "v532";
 
 // Parse ?gang=CODE deep-link on initial boot
 try {
@@ -2849,14 +2849,8 @@ function initSocketConnection() {
     socket.on("call_invite_taken", (data) => {
       const card = document.getElementById(`card-${data.inviteId}`);
       if (card) {
-        card.className = "v2-feed-call-card taken";
-        const statusEl = document.getElementById(`status-${data.inviteId}`);
-        const taker = data.takerName ? escapeHtml(data.takerName) : (window.t ? window.t("invite.group_member", "Group Member") : "Group Member");
-        if (statusEl) statusEl.textContent = `🔒 ${window.t ? window.t("invite.joined_by", "Joined by {{name}}", { name: taker }) : `Joined by ${taker}`}`;
-        const btn = card.querySelector(".v2-btn-join-call-action");
-        if (btn) {
-          btn.outerHTML = `<div class="v2-btn-join-call-action" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.5); cursor: default;"><i class="fa-solid fa-check"></i> ${window.t ? window.t("invite.connected_private", "Connected in Private Call") : "Connected in Private Call"}</div>`;
-        }
+        card.classList.add("fade-out");
+        setTimeout(() => { if (card.parentNode) card.remove(); }, 250);
       }
       if (typeof isMyRecentInviteId === "function" && isMyRecentInviteId(data.inviteId)) {
         // Clear lingering mode/duration so 40s audio or 60s video does not carry over to return cooldown
@@ -7943,6 +7937,15 @@ function renderGroupMessageRow(msg, isConsecutive = false) {
     return renderOldMessagesNoticeRow(msg);
   }
 
+  if (msg && msg.isCallConnectedMsg && msg.inviterName) {
+    const modeKey = msg.mode === "video" ? "invite.mode_video" : (msg.mode === "audio" ? "invite.mode_audio" : "invite.mode_text");
+    const modeWord = window.t ? window.t(modeKey, msg.mode || "chat") : (msg.mode || "chat");
+    const icon = msg.mode === "video" ? "📹" : (msg.mode === "audio" ? "🎙️" : "💬");
+    msg.text = `${icon} ` + (window.t
+      ? window.t("invite.joined_private_msg", "I joined {{name}}'s Private {{mode}} Chat!", { name: msg.inviterName, mode: modeWord })
+      : `I joined ${msg.inviterName}'s Private ${modeWord} Chat!`);
+  }
+
   // Frontend Gender Neutralization & Explicit Keyword Masking for all messages & replies
   if (msg && typeof msg.text === "string") {
     msg.text = maskExplicitKeywords(sanitizeGroupGenderWords(msg.text));
@@ -8734,12 +8737,15 @@ function renderCallInviteCard(invite) {
       </button>`;
     }
   } else if (invite.status === "accepted") {
-    statusClass = "taken";
-    const taker = invite.takerName ? escapeHtml(invite.takerName) : "Member";
-    statusText = `🔒 ${window.t ? window.t("invite.joined_by", "Joined by {{name}}", { name: taker }) : ("Joined by " + taker)}`;
-    actionBtnHtml = `<div class="v2-btn-join-call-action" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.5); cursor: default;">
-      <i class="fa-solid fa-check"></i> ${window.t ? window.t("invite.connected_private", "Connected in Private Call") : "Connected in Private Call"}
-    </div>`;
+    return renderGroupMessageRow({
+      id: `call_acc_${invite.inviteId || Date.now()}`,
+      type: "text",
+      nickname: invite.takerName || "Member",
+      inviterName: invite.inviterName || "Member",
+      mode: invite.mode || "text",
+      isCallConnectedMsg: true,
+      reactions: {}
+    }, false);
   } else {
     // Expired status logic:
     if (isSelf) {

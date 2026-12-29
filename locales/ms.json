@@ -228,6 +228,7 @@
   "invite.join_btn": "Sertai Sembang {{mode}} Peribadi ⚡",
   "invite.joined_by": "Disertai oleh {{name}}",
   "invite.connected_private": "Disambungkan dalam Panggilan Peribadi",
+  "invite.joined_private_msg": "Saya menyertai Sembang {{mode}} Peribadi {{name}}!",
   "invite.expired": "Tamat Tempoh",
   "invite.invite_expired": "Jemputan Tamat Tempoh",
   "invite.private_mode": "{{mode}} Peribadi",

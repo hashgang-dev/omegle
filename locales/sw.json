@@ -228,6 +228,7 @@
   "invite.join_btn": "Jiunge na Gumzo la Faragha la {{mode}} ⚡",
   "invite.joined_by": "Amejiunga na {{name}}",
   "invite.connected_private": "Imeunganishwa kwenye Simu ya Faragha",
+  "invite.joined_private_msg": "Nimejiunga na gumzo la faragha la {{mode}} la {{name}}!",
   "invite.expired": "Imeisha Muda",
   "invite.invite_expired": "Mwaliko Umeisha Muda",
   "invite.private_mode": "{{mode}} ya Faragha",

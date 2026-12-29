@@ -228,6 +228,7 @@
   "invite.join_btn": "Entra in Chat {{mode}} Privata ⚡",
   "invite.joined_by": "Partecipante: {{name}}",
   "invite.connected_private": "Connesso in Chiamata Privata",
+  "invite.joined_private_msg": "Mi sono unito alla chat privata {{mode}} di {{name}}!",
   "invite.expired": "Scaduto",
   "invite.invite_expired": "Invito Scaduto",
   "invite.private_mode": "{{mode}} Privato",

@@ -228,6 +228,7 @@
   "invite.join_btn": "प्राइवेट {{mode}} चैट में जुड़ें ⚡",
   "invite.joined_by": "{{name}} जुड़े",
   "invite.connected_private": "प्राइवेट कॉल में जुड़े",
+  "invite.joined_private_msg": "मैं {{name}} की प्राइवेट {{mode}} चैट में शामिल हुआ!",
   "invite.expired": "समय समाप्त",
   "invite.invite_expired": "आमंत्रण समाप्त हो गया",
   "invite.private_mode": "प्राइवेट {{mode}}",

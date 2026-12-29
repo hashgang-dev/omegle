@@ -228,6 +228,7 @@
   "invite.join_btn": "Tham gia Chat {{mode}} riêng tư ⚡",
   "invite.joined_by": "{{name}} đã tham gia",
   "invite.connected_private": "Đã kết nối cuộc gọi riêng tư",
+  "invite.joined_private_msg": "Tôi đã tham gia trò chuyện {{mode}} riêng tư của {{name}}!",
   "invite.expired": "Đã hết hạn",
   "invite.invite_expired": "Lời mời đã hết hạn",
   "invite.private_mode": "{{mode}} riêng tư",

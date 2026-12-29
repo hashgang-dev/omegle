@@ -228,6 +228,7 @@
   "invite.join_btn": "加入私密{{mode}}聊天 ⚡",
   "invite.joined_by": "{{name}} 已加入",
   "invite.connected_private": "已连接私密通话",
+  "invite.joined_private_msg": "我加入了 {{name}} 的私密{{mode}}聊天！",
   "invite.expired": "已过期",
   "invite.invite_expired": "邀请已过期",
   "invite.private_mode": "私密{{mode}}",

@@ -228,6 +228,7 @@
   "invite.join_btn": "انضم لدردشة {{mode}} خاصة ⚡",
   "invite.joined_by": "انضم {{name}}",
   "invite.connected_private": "متصل في مكالمة خاصة",
+  "invite.joined_private_msg": "انضممت إلى دردشة {{name}} الخاصة ({{mode}})!",
   "invite.expired": "منتهي",
   "invite.invite_expired": "انتهت صلاحية الدعوة",
   "invite.private_mode": "{{mode}} خاص",

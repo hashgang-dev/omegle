@@ -228,6 +228,7 @@
   "invite.join_btn": "खाजगी {{mode}} चॅटमध्ये सामील व्हा ⚡",
   "invite.joined_by": "{{name}} सामील झाले",
   "invite.connected_private": "खाजगी कॉलमध्ये कनेक्ट झाले",
+  "invite.joined_private_msg": "मी {{name}} च्या खाजगी {{mode}} चॅटमध्ये सामील झालो!",
   "invite.expired": "कालबाह्य",
   "invite.invite_expired": "आमंत्रण कालबाह्य झाले",
   "invite.private_mode": "खाजगी {{mode}}",

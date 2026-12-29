@@ -228,6 +228,7 @@
   "invite.join_btn": "1:1 {{mode}} 채팅 참여 ⚡",
   "invite.joined_by": "{{name}} 님 참여",
   "invite.connected_private": "1:1 통화 연결됨",
+  "invite.joined_private_msg": "{{name}} 님의 비공개 {{mode}} 채팅에 참여했어요!",
   "invite.expired": "만료됨",
   "invite.invite_expired": "초대 만료됨",
   "invite.private_mode": "1:1 {{mode}}",
