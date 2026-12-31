@@ -975,5 +975,8 @@
   "invite.join_short": "Deelnemen {{mode}}",
   "invite.resend_btn": "Opnieuw sturen",
   "invite.joined_by_badge": "{{name}} doet mee",
-  "feed.installed_app_msg": "Ik heb de HashGANG-app geïnstalleerd!"
+  "feed.installed_app_msg": "Ik heb de HashGANG-app geïnstalleerd!",
+  "invite.join_video_call": "Deelnemen aan videogesprek",
+  "invite.join_voice_call": "Deelnemen aan spraakoproep",
+  "invite.join_text_chat": "Deelnemen aan tekstchat"
 }

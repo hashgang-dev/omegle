@@ -975,5 +975,8 @@
   "invite.join_short": "加入 {{mode}}",
   "invite.resend_btn": "重发",
   "invite.joined_by_badge": "{{name}} 已加入",
-  "feed.installed_app_msg": "我安装了 HashGANG 应用！"
+  "feed.installed_app_msg": "我安装了 HashGANG 应用！",
+  "invite.join_video_call": "加入视频通话",
+  "invite.join_voice_call": "加入语音通话",
+  "invite.join_text_chat": "加入文字聊天"
 }

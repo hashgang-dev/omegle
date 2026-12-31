@@ -975,5 +975,8 @@
   "invite.join_short": "Gabung {{mode}}",
   "invite.resend_btn": "Kirim ulang",
   "invite.joined_by_badge": "{{name}} bergabung",
-  "feed.installed_app_msg": "Saya menginstal Aplikasi HashGANG!"
+  "feed.installed_app_msg": "Saya menginstal Aplikasi HashGANG!",
+  "invite.join_video_call": "Gabung Panggilan Video",
+  "invite.join_voice_call": "Gabung Panggilan Suara",
+  "invite.join_text_chat": "Gabung Obrolan Teks"
 }

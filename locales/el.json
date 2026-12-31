@@ -975,5 +975,8 @@
   "invite.join_short": "Συμμετοχή {{mode}}",
   "invite.resend_btn": "Επαναποστολή",
   "invite.joined_by_badge": "Ο/Η {{name}} συνδέθηκε",
-  "feed.installed_app_msg": "Εγκατέστησα την εφαρμογή HashGANG!"
+  "feed.installed_app_msg": "Εγκατέστησα την εφαρμογή HashGANG!",
+  "invite.join_video_call": "Συμμετοχή σε Βιντεοκλήση",
+  "invite.join_voice_call": "Συμμετοχή σε Φωνητική Κλήση",
+  "invite.join_text_chat": "Συμμετοχή σε Συνομιλία"
 }

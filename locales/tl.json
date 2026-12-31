@@ -975,5 +975,8 @@
   "invite.join_short": "Sumali {{mode}}",
   "invite.resend_btn": "Ipadala muli",
   "invite.joined_by_badge": "Sumali si {{name}}",
-  "feed.installed_app_msg": "Na-install ko na ang HashGANG App!"
+  "feed.installed_app_msg": "Na-install ko na ang HashGANG App!",
+  "invite.join_video_call": "Sumali sa Video Call",
+  "invite.join_voice_call": "Sumali sa Voice Call",
+  "invite.join_text_chat": "Sumali sa Text Chat"
 }

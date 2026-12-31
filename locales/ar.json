@@ -975,5 +975,8 @@
   "invite.join_short": "انضم {{mode}}",
   "invite.resend_btn": "إعادة إرسال",
   "invite.joined_by_badge": "انضم {{name}}",
-  "feed.installed_app_msg": "لقد قمت بتثبيت تطبيق HashGANG!"
+  "feed.installed_app_msg": "لقد قمت بتثبيت تطبيق HashGANG!",
+  "invite.join_video_call": "انضم لمكالمة الفيديو",
+  "invite.join_voice_call": "انضم للمكالمة الصوتية",
+  "invite.join_text_chat": "انضم للدردشة النصية"
 }

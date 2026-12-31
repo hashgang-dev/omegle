@@ -975,5 +975,8 @@
   "invite.join_short": "Sertai {{mode}}",
   "invite.resend_btn": "Hantar semula",
   "invite.joined_by_badge": "{{name}} menyertai",
-  "feed.installed_app_msg": "Saya telah memasang Aplikasi HashGANG!"
+  "feed.installed_app_msg": "Saya telah memasang Aplikasi HashGANG!",
+  "invite.join_video_call": "Sertai Panggilan Video",
+  "invite.join_voice_call": "Sertai Panggilan Suara",
+  "invite.join_text_chat": "Sertai Sembang Teks"
 }

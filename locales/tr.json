@@ -975,5 +975,8 @@
   "invite.join_short": "{{mode}} Katıl",
   "invite.resend_btn": "Tekrar Gönder",
   "invite.joined_by_badge": "{{name}} katıldı",
-  "feed.installed_app_msg": "HashGANG Uygulamasını yükledim!"
+  "feed.installed_app_msg": "HashGANG Uygulamasını yükledim!",
+  "invite.join_video_call": "Görüntülü Aramaya Katıl",
+  "invite.join_voice_call": "Sesli Aramaya Katıl",
+  "invite.join_text_chat": "Metin Sohbetine Katıl"
 }

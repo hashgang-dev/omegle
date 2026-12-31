@@ -975,5 +975,8 @@
   "invite.join_short": "เข้าร่วม {{mode}}",
   "invite.resend_btn": "ส่งอีกครั้ง",
   "invite.joined_by_badge": "{{name}} เข้าร่วมแล้ว",
-  "feed.installed_app_msg": "ฉันติดตั้งแอป HashGANG แล้ว!"
+  "feed.installed_app_msg": "ฉันติดตั้งแอป HashGANG แล้ว!",
+  "invite.join_video_call": "เข้าร่วมวิดีโอคอล",
+  "invite.join_voice_call": "เข้าร่วมสายเสียง",
+  "invite.join_text_chat": "เข้าร่วมแชทข้อความ"
 }

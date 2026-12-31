@@ -975,5 +975,8 @@
   "invite.join_short": "Войти {{mode}}",
   "invite.resend_btn": "Повторить",
   "invite.joined_by_badge": "{{name}} присоединился(ась)",
-  "feed.installed_app_msg": "Я установил(а) приложение HashGANG!"
+  "feed.installed_app_msg": "Я установил(а) приложение HashGANG!",
+  "invite.join_video_call": "Присоединиться к видеозвонку",
+  "invite.join_voice_call": "Присоединиться к аудиозвонку",
+  "invite.join_text_chat": "Присоединиться к чату"
 }

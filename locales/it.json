@@ -975,5 +975,8 @@
   "invite.join_short": "Unisciti {{mode}}",
   "invite.resend_btn": "Invia di nuovo",
   "invite.joined_by_badge": "{{name}} si è unito",
-  "feed.installed_app_msg": "Ho installato l'app HashGANG!"
+  "feed.installed_app_msg": "Ho installato l'app HashGANG!",
+  "invite.join_video_call": "Unisciti alla Videochiamata",
+  "invite.join_voice_call": "Unisciti alla Chiamata Vocale",
+  "invite.join_text_chat": "Unisciti alla Chat"
 }

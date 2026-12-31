@@ -975,5 +975,8 @@
   "invite.join_short": "پیوستن {{mode}}",
   "invite.resend_btn": "ارسال مجدد",
   "invite.joined_by_badge": "{{name}} پیوست",
-  "feed.installed_app_msg": "من اپلیکیشن HashGANG را نصب کردم!"
+  "feed.installed_app_msg": "من اپلیکیشن HashGANG را نصب کردم!",
+  "invite.join_video_call": "پیوستن به تماس ویدیویی",
+  "invite.join_voice_call": "پیوستن به تماس صوتی",
+  "invite.join_text_chat": "پیوستن به چت متنی"
 }

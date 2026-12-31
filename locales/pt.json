@@ -975,5 +975,8 @@
   "invite.join_short": "Entrar {{mode}}",
   "invite.resend_btn": "Reenviar",
   "invite.joined_by_badge": "{{name}} entrou",
-  "feed.installed_app_msg": "Eu instalei o app HashGANG!"
+  "feed.installed_app_msg": "Eu instalei o app HashGANG!",
+  "invite.join_video_call": "Entrar na Chamada de Vídeo",
+  "invite.join_voice_call": "Entrar na Chamada de Voz",
+  "invite.join_text_chat": "Entrar no Chat de Texto"
 }

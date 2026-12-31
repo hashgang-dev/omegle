@@ -975,5 +975,8 @@
   "invite.join_short": "{{mode}} सामील व्हा",
   "invite.resend_btn": "पुन्हा पाठवा",
   "invite.joined_by_badge": "{{name}} सामील झाले",
-  "feed.installed_app_msg": "मी HashGANG अ‍ॅप इन्स्टॉल केले आहे!"
+  "feed.installed_app_msg": "मी HashGANG अ‍ॅप इन्स्टॉल केले आहे!",
+  "invite.join_video_call": "व्हिडिओ कॉलमध्ये सामील व्हा",
+  "invite.join_voice_call": "व्हॉइस कॉलमध्ये सामील व्हा",
+  "invite.join_text_chat": "टेक्स्ट चॅटमध्ये सामील व्हा"
 }

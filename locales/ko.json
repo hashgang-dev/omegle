@@ -975,5 +975,8 @@
   "invite.join_short": "{{mode}} 참여",
   "invite.resend_btn": "재전송",
   "invite.joined_by_badge": "{{name}} 님이 참여함",
-  "feed.installed_app_msg": "HashGANG 앱을 설치했어요!"
+  "feed.installed_app_msg": "HashGANG 앱을 설치했어요!",
+  "invite.join_video_call": "영상 통화 참여",
+  "invite.join_voice_call": "음성 통화 참여",
+  "invite.join_text_chat": "문자 채팅 참여"
 }

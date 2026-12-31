@@ -975,5 +975,8 @@
   "invite.join_short": "{{mode}} சேர்",
   "invite.resend_btn": "மீண்டும் அனுப்பு",
   "invite.joined_by_badge": "{{name}} இணைந்தார்",
-  "feed.installed_app_msg": "நான் HashGANG செயலியை நிறுவினேன்!"
+  "feed.installed_app_msg": "நான் HashGANG செயலியை நிறுவினேன்!",
+  "invite.join_video_call": "வீடியோ அழைப்பில் சேரவும்",
+  "invite.join_voice_call": "குரல் அழைப்பில் சேரவும்",
+  "invite.join_text_chat": "உரை அரட்டையில் சேரவும்"
 }

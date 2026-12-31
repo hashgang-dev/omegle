@@ -975,5 +975,8 @@
   "invite.join_short": "Dołącz {{mode}}",
   "invite.resend_btn": "Wyślij ponownie",
   "invite.joined_by_badge": "{{name}} dołączył(a)",
-  "feed.installed_app_msg": "Zainstalowałem(am) aplikację HashGANG!"
+  "feed.installed_app_msg": "Zainstalowałem(am) aplikację HashGANG!",
+  "invite.join_video_call": "Dołącz do wideo",
+  "invite.join_voice_call": "Dołącz do głosowej",
+  "invite.join_text_chat": "Dołącz do czatu"
 }
